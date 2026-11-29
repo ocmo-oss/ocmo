@@ -1,4 +1,5 @@
 from ._common import *
+lazy from . import TreeManager
 
 
 class TreePropagationMixin:
@@ -188,8 +189,6 @@ class TreePropagationMixin:
     @staticmethod
     def get_webhooks_config_version(namespace) -> Optional[tuple[str, int]]:
         """Return active (tag, version_number) for namespace ``_webhooks``, or None."""
-        from . import TreeManager
-
         config_item = TreeManager(namespace, "_webhooks", auth=None).get_item("config")
         if config_item is None:
             return None

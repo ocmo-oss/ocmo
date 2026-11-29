@@ -30,7 +30,7 @@ class ChangeRequestAnchorSchema(_ChangeRequestInputSchema):
     )
 
     @model_validator(mode="after")
-    def end_line_not_before_start(self) -> "ChangeRequestAnchorSchema":
+    def end_line_not_before_start(self) -> ChangeRequestAnchorSchema:
         if self.end_line is not None and self.end_line < self.start_line:
             raise ValueError("end_line must be greater than or equal to start_line")
         return self
@@ -127,7 +127,7 @@ class ChangeRequestMetadataPatchSchema(_ChangeRequestInputSchema):
         return value.strip()
 
     @model_validator(mode="after")
-    def at_least_one_field(self) -> "ChangeRequestMetadataPatchSchema":
+    def at_least_one_field(self) -> ChangeRequestMetadataPatchSchema:
         if self.title is None and self.description is None:
             raise ValueError("At least one of title or description must be provided")
         return self

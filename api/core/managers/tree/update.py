@@ -1,4 +1,5 @@
 from ._common import *
+lazy from ..change_request import ChangeRequestManager
 
 
 class TreeUpdateMixin:
@@ -49,8 +50,6 @@ class TreeUpdateMixin:
                 and not skip_change_request_auto_reject
                 and self.item.node_type in ("config", "template", "secret")
             ):
-                from ..change_request import ChangeRequestManager
-
                 ChangeRequestManager.on_version_created(self.namespace, self.item)
         return self._finalize_content_update(
             content_changed,

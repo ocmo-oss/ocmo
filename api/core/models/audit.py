@@ -44,7 +44,7 @@ class AuditEvent(models.Model):
 
     namespace = models.ForeignKey(
         "Namespace",
-        on_delete=models.SET_NULL,
+        on_delete=models.DB_SET_NULL,
         null=True,
         blank=True,
         related_name="audit_events",
@@ -76,7 +76,7 @@ class AuditEvent(models.Model):
 
     parent_event = models.ForeignKey(
         "self",
-        on_delete=models.SET_NULL,
+        on_delete=models.DB_SET_NULL,
         null=True,
         blank=True,
         related_name="participants",

@@ -102,7 +102,7 @@ def require_permissions(
                 for name, p in sig.parameters.items()
                 if name != "self" and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)
             ]
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             func_params = []
 
         @functools.wraps(func)

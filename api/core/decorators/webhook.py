@@ -12,7 +12,7 @@ from .binding import bind_args
 
 logger = logging.getLogger(__name__)
 
-_UNSET = object()
+_UNSET = sentinel("_UNSET")
 
 
 def webhook(
@@ -34,7 +34,7 @@ def webhook(
             func_params = [
                 n for n, p in sig.parameters.items() if n != "self" and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)
             ]
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             func_params = []
 
         @functools.wraps(func)

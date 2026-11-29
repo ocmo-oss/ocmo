@@ -136,7 +136,7 @@ class ChangeRequestManager:
         tm = TreeManager(self.namespace, self.path, auth=None)
         try:
             item = tm.get_or_raise(list(_VERSIONED_TYPES))
-        except (TreeItem.DoesNotExist, NotFound):
+        except TreeItem.DoesNotExist, NotFound:
             raise ChangeRequestNotFound(f"Item {self.path!r} not found")
         if item.node_type not in _VERSIONED_TYPES:
             raise ChangeRequestNotFound(f"Change requests are not supported for {item.node_type!r}")

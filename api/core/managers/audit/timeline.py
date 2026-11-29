@@ -168,7 +168,7 @@ def _parse_propagation_payload(subresource: str | None) -> dict[str, Any]:
         return {}
     try:
         data = json.loads(raw)
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return {"trigger": raw}
     return data if isinstance(data, dict) else {"trigger": raw}
 

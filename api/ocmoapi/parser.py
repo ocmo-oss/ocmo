@@ -88,6 +88,11 @@ def patch_body_model_parse_errors() -> None:
     - any other unexpected exception -> HttpError(400, ...) as before (with detail in DEBUG)
 
     Called once at import time so it applies before the API serves traffic.
+
+    Verified compatible with django-ninja 1.8.0: ninja.params.models.BodyModel.get_request_data
+    has the same classmethod signature (request, api, path_params) and the same broad
+    ``except Exception -> 400`` catch that this patch narrows to ``ValueError -> 422``.
+    Re-verify after any django-ninja upgrade by checking ninja/params/models.py:BodyModel.
     """
 
     def get_request_data(

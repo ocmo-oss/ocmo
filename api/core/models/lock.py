@@ -7,7 +7,7 @@ class TreeLock(models.Model):
 
     namespace = models.ForeignKey(
         "core.Namespace",
-        on_delete=models.CASCADE,
+        on_delete=models.DB_CASCADE,
         related_name="tree_locks",
     )
     path = models.CharField(max_length=4096)

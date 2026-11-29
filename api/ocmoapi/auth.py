@@ -4,12 +4,13 @@ from typing import Any
 import jwt
 import requests
 from django.conf import settings as django_settings
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 from jwt import PyJWKClient
 from ninja import NinjaAPI
 from ninja.errors import HttpError
-from ninja.openapi.docs import HttpRequest, HttpResponse, Swagger, _csrf_needed
+from ninja.openapi.docs import Swagger, _csrf_needed
 from ninja.security.apikey import APIKeyBase
 from ninja.security.base import AuthBase, SecuritySchema
 from ninja.types import DictStrAny
@@ -114,7 +115,7 @@ class SwaggerOAuth2(Swagger):
         self.auth = auth
         super().__init__(settings)
 
-    def render_page(self, request: HttpRequest, api: "NinjaAPI", **kwargs: Any) -> HttpResponse:
+    def render_page(self, request: HttpRequest, api: NinjaAPI, **kwargs: Any) -> HttpResponse:
         self.settings["url"] = self.get_openapi_url(api, kwargs)
 
         context = {

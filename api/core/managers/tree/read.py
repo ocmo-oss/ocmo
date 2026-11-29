@@ -1,4 +1,5 @@
 from ._common import *
+lazy from ..change_request import ChangeRequestManager
 
 
 class TreeReadMixin:
@@ -22,8 +23,6 @@ class TreeReadMixin:
         """Return a config with version data."""
         item = self.get_or_raise(["config"])
         if is_change_request_ref(version):
-            from ..change_request import ChangeRequestManager
-
             crm = ChangeRequestManager(self.namespace, self.path, auth=self.auth)
             crm._require_feature()
             view = crm.get_cr_version_view(item, version)
@@ -58,8 +57,6 @@ class TreeReadMixin:
         """Return a template with version data."""
         item = self.get_or_raise(["template"])
         if is_change_request_ref(version):
-            from ..change_request import ChangeRequestManager
-
             crm = ChangeRequestManager(self.namespace, self.path, auth=self.auth)
             crm._require_feature()
             view = crm.get_cr_version_view(item, version)
@@ -91,15 +88,11 @@ class TreeReadMixin:
         """Return a secret with version data and optional decrypted content."""
         item = self.get_or_raise(["secret"])
         if is_change_request_ref(version):
-            from ..change_request import ChangeRequestManager
-
             crm = ChangeRequestManager(self.namespace, self.path, auth=self.auth)
             crm._require_feature()
             view = crm.get_cr_version_view(item, version)
             item._requested_version = version
             if reveal:
-                from ...models import ChangeRequest
-
                 cr = ChangeRequest.objects.get(tree_item=item, number=view.version)
                 item._decrypted_plaintext = crm._plaintext_content(cr)
             enrich_audit(operation=read_operation_for_type(item.node_type), object_version=view.version)

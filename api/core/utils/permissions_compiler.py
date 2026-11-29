@@ -27,6 +27,8 @@ from django.conf import settings
 
 from ..exceptions import BrokenNamespace
 from ..shortcuts import safe_yaml_load
+lazy from ..managers.global_permissions import GlobalPermissionsManager
+lazy from ..managers.tree import TreeManager
 
 # ---------------------------------------------------------------------------
 # Compiled data structures
@@ -452,7 +454,7 @@ class PermissionsCompiler:
                 sh, sm = map(int, start_str.strip().split(":"))
                 eh, em = map(int, end_str.strip().split(":"))
                 time_ranges.append((sh * 60 + sm, eh * 60 + em))
-            except (ValueError, AttributeError):
+            except ValueError, AttributeError:
                 pass
 
         return CompiledConditions(ip_networks=ip_networks, time_ranges=time_ranges)
@@ -581,8 +583,6 @@ class PermissionsCompiler:
     @staticmethod
     def load_policy_set(namespace) -> CompiledPolicySet:
         """Return the compiled policy set for namespace's active _permissions version."""
-        from ..managers.tree import TreeManager
-
         perm_config = TreeManager(namespace, "_permissions", auth=None).get_item("config")
         if perm_config is None:
             raise BrokenNamespace(f"Broken namespace: {namespace.name}")
@@ -610,8 +610,6 @@ class PermissionsCompiler:
     @staticmethod
     def load_global_rules() -> CompiledGlobalRules:
         """Return compiled Global Permission rules (cached by count + max updated_at)."""
-        from ..managers.global_permissions import GlobalPermissionsManager
-
         count, latest_ms = GlobalPermissionsManager.cache_signature()
         if count == 0:
             return _EMPTY_GLOBAL_RULES

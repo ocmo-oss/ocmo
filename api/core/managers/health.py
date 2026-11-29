@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.conf import settings
 from django.core.cache import caches
 from django.db import connection
+lazy import redis
 
 
 class HealthManager:
@@ -44,8 +45,6 @@ class HealthManager:
 
     def _check_resolve_artifact_redis(self) -> dict:
         try:
-            import redis
-
             client = redis.from_url(
                 settings.OCMO_RESOLVE_ARTIFACT_REDIS_URL,
                 decode_responses=False,

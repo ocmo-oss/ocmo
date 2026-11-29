@@ -25,7 +25,7 @@ def _callable_extra_params(fn: Callable) -> tuple[str, ...]:
         sig = inspect.signature(fn)
         params = list(sig.parameters.values())
         return tuple(p.name for p in params[1:] if p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD))
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return ()
 
 

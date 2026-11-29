@@ -58,6 +58,7 @@ from . import (
     secret,
     template,
     tree,
+    webhooks,
 )
 from .errors import (
     create_error_response,
@@ -81,6 +82,7 @@ router.add_router("", lock.router)
 router.add_router("", propagation.router)
 router.add_router("", audit.router)
 router.add_router("", change_request.router)
+router.add_router("", webhooks.router)
 
 
 def register_exception_handlers(api):

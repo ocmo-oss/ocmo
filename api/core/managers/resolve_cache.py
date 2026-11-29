@@ -108,10 +108,12 @@ from django.core.cache import caches
 
 from ..exceptions import VersionNotFound
 from ..models import ChangeRequest
+from ..schemas.requests import normalize_extend_ref
 from ..shortcuts import change_request_number_from_ref, is_change_request_ref
 from ..utils.change_request_content import change_request_cache_stamp
 from .artifacts import get_backend
 from .tree import TreeManager
+lazy from .change_request import ChangeRequestManager
 
 logger = logging.getLogger(__name__)
 
@@ -126,8 +128,6 @@ def extend_cache_fingerprint(metadata) -> str:
         return ""
     configs: list[dict[str, object]] = []
     for ref in metadata.extend.configs:
-        from ..schemas.requests import normalize_extend_ref
-
         norm = normalize_extend_ref(ref)
         configs.append(
             {
@@ -223,8 +223,6 @@ def _check_participant(participant: dict[str, Any], namespace) -> bool:
             cr = ChangeRequest.objects.filter(tree_item_id=item.pk, number=number).first()
             if cr is None:
                 return False
-            from .change_request import ChangeRequestManager
-
             plaintext = ChangeRequestManager(namespace, path, auth=None)._plaintext_content(cr)
             current_stamp = change_request_cache_stamp(cr.updated_at, plaintext)
             return current_stamp == stored_stamp
