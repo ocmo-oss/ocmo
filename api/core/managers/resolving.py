@@ -219,7 +219,7 @@ class ResolvePipelineManager:
             else:
                 try:
                     self.config_obj = TreeManager(namespace, normalized_path, auth=None).get_or_raise(["config"])
-                except (TreeItem.DoesNotExist, NotFound):
+                except TreeItem.DoesNotExist, NotFound:
                     name = normalized_path.split("/")[-1]
                     self.config_obj = _MockConfig(path=normalized_path, name=name)
             self.version_obj = _DraftVersion(data=draft_content, version=0)

@@ -452,7 +452,7 @@ class PermissionsCompiler:
                 sh, sm = map(int, start_str.strip().split(":"))
                 eh, em = map(int, end_str.strip().split(":"))
                 time_ranges.append((sh * 60 + sm, eh * 60 + em))
-            except (ValueError, AttributeError):
+            except ValueError, AttributeError:
                 pass
 
         return CompiledConditions(ip_networks=ip_networks, time_ranges=time_ranges)

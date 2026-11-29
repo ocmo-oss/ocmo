@@ -175,7 +175,7 @@ class TreeConfigOpsMixin:
                     raise CapabilityDenied(f"Config '{normalize_tree_path(resolved)}' cannot be used in extend")
                 try:
                     item = type(self)(self.namespace, _db_path(resolved), auth=None).get_or_raise(["config"])
-                except (TreeItem.DoesNotExist, NotFound):
+                except TreeItem.DoesNotExist, NotFound:
                     raise ValidationError(f"Config {resolved!r} not found")
                 _require_version(item, version)
                 del item
@@ -186,7 +186,7 @@ class TreeConfigOpsMixin:
                 resolved = resolve_relative_path(base_folder, path)
                 try:
                     item = type(self)(self.namespace, _db_path(resolved), auth=None).get_or_raise(["template"])
-                except (TreeItem.DoesNotExist, NotFound):
+                except TreeItem.DoesNotExist, NotFound:
                     raise ValidationError(f"Template {resolved!r} not found")
                 _require_version(item, version)
                 del item
@@ -208,7 +208,7 @@ class TreeConfigOpsMixin:
                 )
             try:
                 item = type(self)(self.namespace, _db_path(resolved), auth=None).get_or_raise(["secret"])
-            except (TreeItem.DoesNotExist, NotFound):
+            except TreeItem.DoesNotExist, NotFound:
                 raise ValidationError(f"Secret {resolved!r} not found")
             _require_version(item, version)
             del item
@@ -220,7 +220,7 @@ class TreeConfigOpsMixin:
             db_path = _db_path(resolved)
             try:
                 item = type(self)(self.namespace, db_path, auth=None).get_or_raise(["config"])
-            except (TreeItem.DoesNotExist, NotFound):
+            except TreeItem.DoesNotExist, NotFound:
                 raise ValidationError(f"Schema config {resolved!r} not found")
             _require_version(item, version)
             schema_mgr = type(self)(self.namespace, db_path, auth=None)

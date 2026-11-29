@@ -553,7 +553,7 @@ class AuditManager:
         if resolved_version is not None and resolved_version != "":
             try:
                 self._draft.object_version = int(resolved_version)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 pass
 
         resolved_sr_type = self._resolve_post_value(subresource_type, manager, bound_args, result)

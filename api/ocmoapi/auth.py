@@ -115,7 +115,7 @@ class SwaggerOAuth2(Swagger):
         self.auth = auth
         super().__init__(settings)
 
-    def render_page(self, request: HttpRequest, api: "NinjaAPI", **kwargs: Any) -> HttpResponse:
+    def render_page(self, request: HttpRequest, api: NinjaAPI, **kwargs: Any) -> HttpResponse:
         self.settings["url"] = self.get_openapi_url(api, kwargs)
 
         context = {
