@@ -10,9 +10,7 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        gcc \
-        libpq-dev \
-        python3-dev \
+        libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir uv
