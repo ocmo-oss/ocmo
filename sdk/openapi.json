@@ -1830,6 +1830,14 @@
               "schema": {
                 "$ref": "#/components/schemas/ConfigDocument",
                 "description": "Config YAML document.",
+                "examples": {
+                  "application/json": {
+                    "baz": 42,
+                    "foo": "bar"
+                  },
+                  "application/octet-stream": "config.yaml",
+                  "application/yaml": "foo: bar\nbaz: 42"
+                },
                 "format": "textarea",
                 "title": "ConfigDocument",
                 "type": "string"
@@ -1842,6 +1850,14 @@
             "application/yaml": {
               "schema": {
                 "description": "Config YAML document.",
+                "examples": {
+                  "application/json": {
+                    "baz": 42,
+                    "foo": "bar"
+                  },
+                  "application/octet-stream": "config.yaml",
+                  "application/yaml": "foo: bar\nbaz: 42"
+                },
                 "format": "textarea",
                 "title": "ConfigDocument",
                 "type": "string"
@@ -1971,6 +1987,14 @@
               "schema": {
                 "$ref": "#/components/schemas/ConfigDocument",
                 "description": "Config YAML document.",
+                "examples": {
+                  "application/json": {
+                    "baz": 42,
+                    "foo": "bar"
+                  },
+                  "application/octet-stream": "config.yaml",
+                  "application/yaml": "foo: bar\nbaz: 42"
+                },
                 "format": "textarea",
                 "title": "ConfigDocument",
                 "type": "string"
@@ -1983,6 +2007,14 @@
             "application/yaml": {
               "schema": {
                 "description": "Config YAML document.",
+                "examples": {
+                  "application/json": {
+                    "baz": 42,
+                    "foo": "bar"
+                  },
+                  "application/octet-stream": "config.yaml",
+                  "application/yaml": "foo: bar\nbaz: 42"
+                },
                 "format": "textarea",
                 "title": "ConfigDocument",
                 "type": "string"
@@ -2116,6 +2148,11 @@
             "text/plain": {
               "schema": {
                 "description": "Jinja2 template source.",
+                "examples": {
+                  "application/octet-stream": "template.j2",
+                  "text/plain": "foo:{{ bar }}\n",
+                  "text/x-jinja2": "foo: {{ bar }}\n"
+                },
                 "format": "textarea",
                 "title": "TemplateDocument",
                 "type": "string"
@@ -2125,6 +2162,11 @@
             "text/x-jinja2": {
               "schema": {
                 "description": "Jinja2 template source.",
+                "examples": {
+                  "application/octet-stream": "template.j2",
+                  "text/plain": "foo:{{ bar }}\n",
+                  "text/x-jinja2": "foo: {{ bar }}\n"
+                },
                 "format": "textarea",
                 "title": "TemplateDocument",
                 "type": "string"
@@ -2258,6 +2300,11 @@
             "text/plain": {
               "schema": {
                 "description": "Jinja2 template source.",
+                "examples": {
+                  "application/octet-stream": "template.j2",
+                  "text/plain": "foo:{{ bar }}\n",
+                  "text/x-jinja2": "foo: {{ bar }}\n"
+                },
                 "format": "textarea",
                 "title": "TemplateDocument",
                 "type": "string"
@@ -2267,6 +2314,11 @@
             "text/x-jinja2": {
               "schema": {
                 "description": "Jinja2 template source.",
+                "examples": {
+                  "application/octet-stream": "template.j2",
+                  "text/plain": "foo:{{ bar }}\n",
+                  "text/x-jinja2": "foo: {{ bar }}\n"
+                },
                 "format": "textarea",
                 "title": "TemplateDocument",
                 "type": "string"
@@ -2396,6 +2448,14 @@
               "schema": {
                 "$ref": "#/components/schemas/SecretDocument",
                 "description": "Secret credential document (YAML/JSON).",
+                "examples": {
+                  "application/json": {
+                    "password": "s3cr3t",
+                    "user": "alice"
+                  },
+                  "application/octet-stream": "secret.yaml",
+                  "application/yaml": "user: alice\npassword: s3cr3t"
+                },
                 "format": "textarea",
                 "title": "SecretDocument",
                 "type": "string"
@@ -2408,6 +2468,14 @@
             "application/yaml": {
               "schema": {
                 "description": "Secret credential document (YAML/JSON).",
+                "examples": {
+                  "application/json": {
+                    "password": "s3cr3t",
+                    "user": "alice"
+                  },
+                  "application/octet-stream": "secret.yaml",
+                  "application/yaml": "user: alice\npassword: s3cr3t"
+                },
                 "format": "textarea",
                 "title": "SecretDocument",
                 "type": "string"
@@ -2537,6 +2605,14 @@
               "schema": {
                 "$ref": "#/components/schemas/SecretDocument",
                 "description": "Secret credential document (YAML/JSON).",
+                "examples": {
+                  "application/json": {
+                    "password": "s3cr3t",
+                    "user": "alice"
+                  },
+                  "application/octet-stream": "secret.yaml",
+                  "application/yaml": "user: alice\npassword: s3cr3t"
+                },
                 "format": "textarea",
                 "title": "SecretDocument",
                 "type": "string"
@@ -2549,6 +2625,14 @@
             "application/yaml": {
               "schema": {
                 "description": "Secret credential document (YAML/JSON).",
+                "examples": {
+                  "application/json": {
+                    "password": "s3cr3t",
+                    "user": "alice"
+                  },
+                  "application/octet-stream": "secret.yaml",
+                  "application/yaml": "user: alice\npassword: s3cr3t"
+                },
                 "format": "textarea",
                 "title": "SecretDocument",
                 "type": "string"
@@ -2676,6 +2760,28 @@
                 ],
                 "default": "",
                 "description": "Resolver configuration YAML.",
+                "examples": {
+                  "application/json": {
+                    "cast": {
+                      "format": "env",
+                      "options": {
+                        "export": true,
+                        "type": "unix"
+                      }
+                    },
+                    "include": [
+                      "*/prod/**"
+                    ],
+                    "parameters": {
+                      "region": "us-east-1",
+                      "replicas": 3
+                    },
+                    "post_resolve": "systemctl reload nginx",
+                    "validate": "nginx -t -c {!conf}"
+                  },
+                  "application/octet-stream": "resolver-config.yaml",
+                  "application/yaml": "cast:\n  format: env\n  options:\n    type: unix\n    export: true\nparameters:\n  replicas: 3\n  region: us-east-1\ninclude:\n  - \"*/prod/**\"\nvalidate: \"nginx -t -c {!conf}\"\npost_resolve: \"systemctl reload nginx\"\n"
+                },
                 "format": "textarea",
                 "title": "ResolverDocument",
                 "type": "string"
@@ -2703,6 +2809,28 @@
               "schema": {
                 "default": "",
                 "description": "Resolver configuration YAML.",
+                "examples": {
+                  "application/json": {
+                    "cast": {
+                      "format": "env",
+                      "options": {
+                        "export": true,
+                        "type": "unix"
+                      }
+                    },
+                    "include": [
+                      "*/prod/**"
+                    ],
+                    "parameters": {
+                      "region": "us-east-1",
+                      "replicas": 3
+                    },
+                    "post_resolve": "systemctl reload nginx",
+                    "validate": "nginx -t -c {!conf}"
+                  },
+                  "application/octet-stream": "resolver-config.yaml",
+                  "application/yaml": "cast:\n  format: env\n  options:\n    type: unix\n    export: true\nparameters:\n  replicas: 3\n  region: us-east-1\ninclude:\n  - \"*/prod/**\"\nvalidate: \"nginx -t -c {!conf}\"\npost_resolve: \"systemctl reload nginx\"\n"
+                },
                 "format": "textarea",
                 "title": "ResolverDocument",
                 "type": "string"
@@ -2800,6 +2928,28 @@
                 ],
                 "default": "",
                 "description": "Resolver configuration YAML.",
+                "examples": {
+                  "application/json": {
+                    "cast": {
+                      "format": "env",
+                      "options": {
+                        "export": true,
+                        "type": "unix"
+                      }
+                    },
+                    "include": [
+                      "*/prod/**"
+                    ],
+                    "parameters": {
+                      "region": "us-east-1",
+                      "replicas": 3
+                    },
+                    "post_resolve": "systemctl reload nginx",
+                    "validate": "nginx -t -c {!conf}"
+                  },
+                  "application/octet-stream": "resolver-config.yaml",
+                  "application/yaml": "cast:\n  format: env\n  options:\n    type: unix\n    export: true\nparameters:\n  replicas: 3\n  region: us-east-1\ninclude:\n  - \"*/prod/**\"\nvalidate: \"nginx -t -c {!conf}\"\npost_resolve: \"systemctl reload nginx\"\n"
+                },
                 "format": "textarea",
                 "title": "ResolverDocument",
                 "type": "string"
@@ -2827,6 +2977,28 @@
               "schema": {
                 "default": "",
                 "description": "Resolver configuration YAML.",
+                "examples": {
+                  "application/json": {
+                    "cast": {
+                      "format": "env",
+                      "options": {
+                        "export": true,
+                        "type": "unix"
+                      }
+                    },
+                    "include": [
+                      "*/prod/**"
+                    ],
+                    "parameters": {
+                      "region": "us-east-1",
+                      "replicas": 3
+                    },
+                    "post_resolve": "systemctl reload nginx",
+                    "validate": "nginx -t -c {!conf}"
+                  },
+                  "application/octet-stream": "resolver-config.yaml",
+                  "application/yaml": "cast:\n  format: env\n  options:\n    type: unix\n    export: true\nparameters:\n  replicas: 3\n  region: us-east-1\ninclude:\n  - \"*/prod/**\"\nvalidate: \"nginx -t -c {!conf}\"\npost_resolve: \"systemctl reload nginx\"\n"
+                },
                 "format": "textarea",
                 "title": "ResolverDocument",
                 "type": "string"
@@ -3458,6 +3630,14 @@
               "schema": {
                 "$ref": "#/components/schemas/ConfigDocument",
                 "description": "Config YAML document.",
+                "examples": {
+                  "application/json": {
+                    "baz": 42,
+                    "foo": "bar"
+                  },
+                  "application/octet-stream": "config.yaml",
+                  "application/yaml": "foo: bar\nbaz: 42"
+                },
                 "format": "textarea",
                 "title": "ConfigDocument",
                 "type": "string"
@@ -3470,6 +3650,14 @@
             "application/yaml": {
               "schema": {
                 "description": "Config YAML document.",
+                "examples": {
+                  "application/json": {
+                    "baz": 42,
+                    "foo": "bar"
+                  },
+                  "application/octet-stream": "config.yaml",
+                  "application/yaml": "foo: bar\nbaz: 42"
+                },
                 "format": "textarea",
                 "title": "ConfigDocument",
                 "type": "string"
@@ -6270,6 +6458,7 @@
             "name": "limit",
             "schema": {
               "default": 100,
+              "maximum": 500,
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
@@ -6898,7 +7087,7 @@
           "version": {
             "description": "Deployed package version",
             "examples": [
-              "0.8.27"
+              "0.9.0"
             ],
             "title": "Version",
             "type": "string"
@@ -8716,18 +8905,39 @@
       },
       "ConfigDocument": {
         "description": "Config YAML document.",
+        "examples": {
+          "application/json": {
+            "baz": 42,
+            "foo": "bar"
+          },
+          "application/octet-stream": "config.yaml",
+          "application/yaml": "foo: bar\nbaz: 42"
+        },
         "format": "textarea",
         "title": "ConfigDocument",
         "type": "string"
       },
       "TemplateDocument": {
         "description": "Jinja2 template source.",
+        "examples": {
+          "application/octet-stream": "template.j2",
+          "text/plain": "foo:{{ bar }}\n",
+          "text/x-jinja2": "foo: {{ bar }}\n"
+        },
         "format": "textarea",
         "title": "TemplateDocument",
         "type": "string"
       },
       "SecretDocument": {
         "description": "Secret credential document (YAML/JSON).",
+        "examples": {
+          "application/json": {
+            "password": "s3cr3t",
+            "user": "alice"
+          },
+          "application/octet-stream": "secret.yaml",
+          "application/yaml": "user: alice\npassword: s3cr3t"
+        },
         "format": "textarea",
         "title": "SecretDocument",
         "type": "string"
@@ -8735,6 +8945,28 @@
       "ResolverDocument": {
         "default": "",
         "description": "Resolver configuration YAML.",
+        "examples": {
+          "application/json": {
+            "cast": {
+              "format": "env",
+              "options": {
+                "export": true,
+                "type": "unix"
+              }
+            },
+            "include": [
+              "*/prod/**"
+            ],
+            "parameters": {
+              "region": "us-east-1",
+              "replicas": 3
+            },
+            "post_resolve": "systemctl reload nginx",
+            "validate": "nginx -t -c {!conf}"
+          },
+          "application/octet-stream": "resolver-config.yaml",
+          "application/yaml": "cast:\n  format: env\n  options:\n    type: unix\n    export: true\nparameters:\n  replicas: 3\n  region: us-east-1\ninclude:\n  - \"*/prod/**\"\nvalidate: \"nginx -t -c {!conf}\"\npost_resolve: \"systemctl reload nginx\"\n"
+        },
         "format": "textarea",
         "title": "ResolverDocument",
         "type": "string"
@@ -10126,6 +10358,12 @@
             "title": "Can Apply",
             "type": "boolean"
           },
+          "path_locked": {
+            "default": false,
+            "description": "True when a tree lock covers this item path (apply would return 423)",
+            "title": "Path Locked",
+            "type": "boolean"
+          },
           "can_approve": {
             "title": "Can Approve",
             "type": "boolean"
@@ -10397,6 +10635,2213 @@
         },
         "title": "ChangeRequestMetadataPatchSchema",
         "type": "object"
+      },
+      "ConfigCreatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "config.created",
+            "default": "config.created",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "ConfigCreatedWebhook",
+        "type": "object"
+      },
+      "OcmoWebhookActor": {
+        "properties": {
+          "type": {
+            "description": "``user`` or ``resolver``",
+            "examples": [
+              "user"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display name or resolver name",
+            "title": "Name"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Email (users only)",
+            "examples": [
+              "alice@example.com"
+            ],
+            "title": "Email"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "OcmoWebhookActor",
+        "type": "object"
+      },
+      "ConfigUpdatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "config.updated",
+            "default": "config.updated",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "ConfigUpdatedWebhook",
+        "type": "object"
+      },
+      "ConfigDeletedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "config.deleted",
+            "default": "config.deleted",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "ConfigDeletedWebhook",
+        "type": "object"
+      },
+      "ConfigTaggedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "config.tagged",
+            "default": "config.tagged",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "ConfigTaggedWebhook",
+        "type": "object"
+      },
+      "ConfigResolvedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "config.resolved",
+            "default": "config.resolved",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "ConfigResolvedWebhook",
+        "type": "object"
+      },
+      "ResolverCreatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "resolver.created",
+            "default": "resolver.created",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "ResolverCreatedWebhook",
+        "type": "object"
+      },
+      "ResolverUpdatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "resolver.updated",
+            "default": "resolver.updated",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "ResolverUpdatedWebhook",
+        "type": "object"
+      },
+      "SecretCreatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "secret.created",
+            "default": "secret.created",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "SecretCreatedWebhook",
+        "type": "object"
+      },
+      "SecretUpdatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "secret.updated",
+            "default": "secret.updated",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "SecretUpdatedWebhook",
+        "type": "object"
+      },
+      "SecretDeletedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "secret.deleted",
+            "default": "secret.deleted",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "SecretDeletedWebhook",
+        "type": "object"
+      },
+      "SecretTaggedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "secret.tagged",
+            "default": "secret.tagged",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "SecretTaggedWebhook",
+        "type": "object"
+      },
+      "SecretResolvedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "secret.resolved",
+            "default": "secret.resolved",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/SecretResolvedWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "SecretResolvedWebhook",
+        "type": "object"
+      },
+      "SecretResolvedWebhookDetails": {
+        "properties": {
+          "config_path": {
+            "description": "Config being resolved.",
+            "title": "Config Path",
+            "type": "string"
+          },
+          "ref": {
+            "description": "Secret reference from the resolve request.",
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "config_path",
+          "ref"
+        ],
+        "title": "SecretResolvedWebhookDetails",
+        "type": "object"
+      },
+      "NamespaceUpdatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "namespace.updated",
+            "default": "namespace.updated",
+            "title": "Event",
+            "type": "string"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp"
+        ],
+        "title": "NamespaceUpdatedWebhook",
+        "type": "object"
+      },
+      "LockCreatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "lock.created",
+            "default": "lock.created",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/LockWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "LockCreatedWebhook",
+        "type": "object"
+      },
+      "LockWebhookDetails": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 8601 when the lock expires.",
+            "title": "Expires At"
+          },
+          "locked_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked By"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 8601.",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 8601.",
+            "title": "Updated At"
+          }
+        },
+        "title": "LockWebhookDetails",
+        "type": "object"
+      },
+      "LockUpdatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "lock.updated",
+            "default": "lock.updated",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/LockWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "LockUpdatedWebhook",
+        "type": "object"
+      },
+      "LockDeletedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "lock.deleted",
+            "default": "lock.deleted",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/LockWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "LockDeletedWebhook",
+        "type": "object"
+      },
+      "PropagationTriggeredWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "propagation.triggered",
+            "default": "propagation.triggered",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/PropagationResultSchema"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "PropagationTriggeredWebhook",
+        "type": "object"
+      },
+      "ChangeRequestCreatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "change_request.created",
+            "default": "change_request.created",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ChangeRequestWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "ChangeRequestCreatedWebhook",
+        "type": "object"
+      },
+      "ChangeRequestWebhookDetails": {
+        "properties": {
+          "node_type": {
+            "description": "``config``, ``template``, or ``secret``.",
+            "title": "Node Type",
+            "type": "string"
+          },
+          "number": {
+            "description": "Change-request number (same as payload ``version``).",
+            "title": "Number",
+            "type": "integer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "CR status at event time.",
+            "title": "Status"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Item version the CR was opened against.",
+            "title": "Base Version"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "update_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "content",
+                  "metadata"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present on ``change_request.updated`` — which fields changed.",
+            "title": "Update Kind"
+          },
+          "reject_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "user",
+                  "system",
+                  "withdrawn"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present on ``change_request.rejected``.",
+            "title": "Reject Kind"
+          },
+          "rejected_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Human or system reason when rejected.",
+            "title": "Rejected Reason"
+          },
+          "rejected_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Actor email or ``system``.",
+            "title": "Rejected By"
+          },
+          "approval_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Approvals recorded after approve/unapprove.",
+            "title": "Approval Count"
+          },
+          "required_approvals": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Namespace ``change_requests_required_approvals`` at event time.",
+            "title": "Required Approvals"
+          },
+          "applied_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New item version after apply.",
+            "title": "Applied Version"
+          },
+          "applied_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied By"
+          },
+          "comment_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New comment id on ``change_request.comment.created``.",
+            "title": "Comment Id"
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comment author email on ``change_request.comment.created``.",
+            "title": "Author"
+          }
+        },
+        "required": [
+          "node_type",
+          "number"
+        ],
+        "title": "ChangeRequestWebhookDetails",
+        "type": "object"
+      },
+      "ChangeRequestUpdatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "change_request.updated",
+            "default": "change_request.updated",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ChangeRequestWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "ChangeRequestUpdatedWebhook",
+        "type": "object"
+      },
+      "ChangeRequestApprovedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "change_request.approved",
+            "default": "change_request.approved",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ChangeRequestWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "ChangeRequestApprovedWebhook",
+        "type": "object"
+      },
+      "ChangeRequestUnapprovedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "change_request.unapproved",
+            "default": "change_request.unapproved",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ChangeRequestWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "ChangeRequestUnapprovedWebhook",
+        "type": "object"
+      },
+      "ChangeRequestRejectedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "change_request.rejected",
+            "default": "change_request.rejected",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ChangeRequestWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "ChangeRequestRejectedWebhook",
+        "type": "object"
+      },
+      "ChangeRequestAppliedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "change_request.applied",
+            "default": "change_request.applied",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ChangeRequestWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "ChangeRequestAppliedWebhook",
+        "type": "object"
+      },
+      "ChangeRequestCommentCreatedWebhook": {
+        "properties": {
+          "namespace": {
+            "examples": [
+              "prod"
+            ],
+            "title": "Namespace",
+            "type": "string"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Affected tree path without a leading slash. ``null`` for ``namespace.updated``.",
+            "examples": [
+              "app/web"
+            ],
+            "title": "Path"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config/template/secret/resolver version, or change-request number for ``change_request.*``.",
+            "examples": [
+              8
+            ],
+            "title": "Version"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tag name for ``*.tagged`` events (set or removed). Omitted when not applicable.",
+            "title": "Tag"
+          },
+          "actor": {
+            "$ref": "#/components/schemas/OcmoWebhookActor"
+          },
+          "timestamp": {
+            "description": "ISO 8601 UTC.",
+            "examples": [
+              "2026-08-24T18:42:11Z"
+            ],
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "event": {
+            "const": "change_request.comment.created",
+            "default": "change_request.comment.created",
+            "title": "Event",
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/ChangeRequestWebhookDetails"
+          }
+        },
+        "required": [
+          "namespace",
+          "actor",
+          "timestamp",
+          "details"
+        ],
+        "title": "ChangeRequestCommentCreatedWebhook",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -10422,5 +12867,583 @@
       }
     }
   },
-  "servers": []
+  "servers": [],
+  "webhooks": {
+    "config.created": {
+      "post": {
+        "summary": "Config or template created",
+        "description": "Emitted when a new config or template path is created (same event name for both).",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigCreatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "config.updated": {
+      "post": {
+        "summary": "Config or template updated",
+        "description": "Emitted when config or template content changes (new version).",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigUpdatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "config.deleted": {
+      "post": {
+        "summary": "Config, template, or version deleted",
+        "description": "Emitted after a successful delete (not on preview-only calls).",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigDeletedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "config.tagged": {
+      "post": {
+        "summary": "Config or template tag changed",
+        "description": "Tag set points ``version`` at the tagged revision; tag delete leaves ``version`` unset.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigTaggedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "config.resolved": {
+      "post": {
+        "summary": "Config resolved",
+        "description": "Emitted after a successful ``~resolve`` (skipped for trace-only or draft resolves).",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigResolvedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "resolver.created": {
+      "post": {
+        "summary": "Resolver created",
+        "description": "New resolver path under the namespace.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolverCreatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "resolver.updated": {
+      "post": {
+        "summary": "Resolver updated",
+        "description": "Resolver configuration content changed.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolverUpdatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "secret.created": {
+      "post": {
+        "summary": "Secret created",
+        "description": "Secret value is never included in the payload.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretCreatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "secret.updated": {
+      "post": {
+        "summary": "Secret updated",
+        "description": "New secret version saved; plaintext is never included.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretUpdatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "secret.deleted": {
+      "post": {
+        "summary": "Secret or version deleted",
+        "description": "Emitted after a successful delete.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretDeletedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "secret.tagged": {
+      "post": {
+        "summary": "Secret tag changed",
+        "description": "Same semantics as ``config.tagged`` for secrets.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretTaggedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "secret.resolved": {
+      "post": {
+        "summary": "Secret resolved during config resolve",
+        "description": "Fires when credentials are used in resolve (not with ``no-creds``).",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretResolvedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "namespace.updated": {
+      "post": {
+        "summary": "Namespace metadata or tag pointers updated",
+        "description": "``path`` is null. Includes changes to ``permissions_tag``, ``webhooks_tag``, etc.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NamespaceUpdatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "lock.created": {
+      "post": {
+        "summary": "Tree lock created",
+        "description": "``path`` is the locked tree path.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockCreatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "lock.updated": {
+      "post": {
+        "summary": "Tree lock replaced",
+        "description": "Same lock path with new expiry or reason.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockUpdatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "lock.deleted": {
+      "post": {
+        "summary": "Tree lock removed",
+        "description": "Details reflect the removed lock.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockDeletedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "propagation.triggered": {
+      "post": {
+        "summary": "Manual propagation completed",
+        "description": "``details`` is the propagation result (source, trigger, per-target status).",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PropagationTriggeredWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "change_request.created": {
+      "post": {
+        "summary": "Change request opened",
+        "description": "``version`` is the CR number. ``details`` identifies the target item.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestCreatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "change_request.updated": {
+      "post": {
+        "summary": "Change request updated",
+        "description": "``details.update_kind`` is ``content`` or ``metadata``.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestUpdatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "change_request.approved": {
+      "post": {
+        "summary": "Change request approved",
+        "description": "``details.approval_count`` and ``required_approvals`` reflect quorum progress.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestApprovedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "change_request.unapproved": {
+      "post": {
+        "summary": "Change request approval withdrawn",
+        "description": "``details.approval_count`` updated after removal.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestUnapprovedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "change_request.rejected": {
+      "post": {
+        "summary": "Change request rejected or withdrawn",
+        "description": "``details.reject_kind`` is ``user``, ``system``, or ``withdrawn``.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestRejectedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "change_request.applied": {
+      "post": {
+        "summary": "Change request merged",
+        "description": "``details.applied_version`` is the new item version.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestAppliedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "change_request.comment.created": {
+      "post": {
+        "summary": "Change request comment added",
+        "description": "Not fired for the initial description on create. Includes ``comment_id`` and ``author``.",
+        "tags": [
+          "v1"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestCommentCreatedWebhook"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
 }

@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from `1.0.0` onward.
 Before `1.0.0`, minor releases may include breaking API or behavior changes.
 
+## [0.9.0]
+
+### Added
+
+- **[feat] API:** OpenAPI 3.1 webhook documentation with per-event payload schemas (typed `details` for locks, change requests, propagation, `secret.resolved`).
+- **[feat] API:** PEP 810 `lazy` imports for circular manager dependencies; Python 3.15 runtime (`sentinel()`, canonical multi-`except` syntax).
+
+### Changed
+
+- **[chore] API:** Django 6.1.3, django-ninja 1.8, pydantic 2.14; PostgreSQL via `psycopg[binary]` 3.x; ruff 0.17; slimmer API Docker images.
+- **[chore] API:** FK `on_delete` chain uses `DB_CASCADE` / `DB_SET_NULL` (`0020_db_cascade_fks`).
+- **[chore] Docs:** webhook event list matches runtime (`config.*` for templates; remove `template.*`).
+
+### Fixed
+
+- **[fix] API:** data migrations `0014`/`0016`/`0017` build live `Namespace` rows from historical models (fresh CI DB / Django 6 FK checks).
+
 ## [0.8.27]
 
 ### Fixed

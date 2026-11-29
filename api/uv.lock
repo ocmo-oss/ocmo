@@ -441,7 +441,7 @@ wheels = [
 
 [[package]]
 name = "ocmo-api"
-version = "0.8.27"
+version = "0.9.0"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
