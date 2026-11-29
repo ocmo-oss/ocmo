@@ -2,6 +2,7 @@ from typing import Literal
 
 from ._common import *
 from .mutate import TreeMutateMixin
+lazy from ..change_request import ChangeRequestManager
 
 ExtendSourceStatus = Literal["present", "missing", "invalid"]
 
@@ -185,8 +186,6 @@ class TreeManagerBaseMixin:
     def resolve_version(item, version_ref: str):
         """Resolve a tag name, numeric version, or change-request suffix ``~N``."""
         if is_change_request_ref(version_ref):
-            from ..change_request import ChangeRequestManager
-
             return ChangeRequestManager(item.namespace, item.path, auth=None).get_cr_version_view(item, version_ref)
 
         version_number = item.tags.get(version_ref)

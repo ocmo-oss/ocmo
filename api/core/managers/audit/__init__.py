@@ -40,6 +40,7 @@ from .timeline import (
 from .timeline import (
     read_operation_for_type as read_operation_for_type,
 )
+lazy from ..tree import TreeManager
 
 if TYPE_CHECKING:
     from ..resolving import CacheParticipant
@@ -828,8 +829,6 @@ class AuditManager:
         return Q(object_id__in=paths)
 
     def _validate_timeline_object(self, object_id: str, object_type: str) -> None:
-        from ..tree import TreeManager
-
         if self.namespace is None:
             raise ValueError("item timeline requires a namespace")
 

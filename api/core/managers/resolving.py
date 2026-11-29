@@ -77,6 +77,7 @@ from .config_validation import ConfigValidationManager
 from .resolve_parameters import ResolveParametersManager
 from .tree import TreeManager
 from .tree_capabilities import normalize_tree_path
+lazy from .change_request import ChangeRequestManager
 
 logger = logging.getLogger(__name__)
 
@@ -353,9 +354,6 @@ class ResolvePipelineManager:
             )
 
         # Record this config as a cache participant.
-        from ..models import Config
-        from .change_request import ChangeRequestManager
-
         cr_stamp = (
             ChangeRequestManager.cache_stamp_for(self.config_obj, self.requested_version)
             if isinstance(self.config_obj, Config)
@@ -392,8 +390,6 @@ class ResolvePipelineManager:
 
         # Record resolved secrets as cache participants and add to trace.
         for sec in params_mgr.resolved_secrets:
-            from .change_request import ChangeRequestManager
-
             secret_item = TreeManager(self.namespace, sec["path"], auth=None).get_item("secret")
             cr_stamp = (
                 ChangeRequestManager.cache_stamp_for(secret_item, sec["ref"]) if secret_item is not None else None
@@ -723,8 +719,6 @@ class ResolvePipelineManager:
             version_obj = self.load_render_template(resolved_path, version)
             trace[f"{resolved_path}@{version_obj.version}"] = {}
             tmpl_item = TreeManager(self.namespace, resolved_path, auth=None).get_item("template")
-            from .change_request import ChangeRequestManager
-
             cr_stamp = ChangeRequestManager.cache_stamp_for(tmpl_item, version) if tmpl_item is not None else None
             self._participants.append(
                 CacheParticipant(

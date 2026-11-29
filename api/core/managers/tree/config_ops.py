@@ -2,6 +2,7 @@ from collections.abc import Callable
 
 from ..tree_capabilities import is_builtin_namespace_config_path
 from ._common import *
+lazy from ..change_request import ChangeRequestManager
 
 
 def collect_ocmo_reference_paths(
@@ -142,8 +143,6 @@ class TreeConfigOpsMixin:
                     raise ValidationError(
                         f"Change request references ({version!r}) are not allowed in published versions",
                     )
-                from ..change_request import ChangeRequestManager
-
                 ChangeRequestManager(self.namespace, item.path, auth=self.auth).get_cr_version_view(item, version)
                 return
             try:
