@@ -11,6 +11,7 @@ class Resolver(TreeItem):
     Supports dual-token rotation for zero-downtime credential updates.
     """
 
+    treeitem_ptr = models.OneToOneField(TreeItem, on_delete=models.DB_CASCADE, parent_link=True, primary_key=True)
     # Tokens stored encrypted; token*_lookup holds HMAC fingerprint for auth lookup.
     token1 = models.TextField(null=True, blank=True)
     token1_lookup = models.CharField(max_length=64, null=True, blank=True, db_index=True)

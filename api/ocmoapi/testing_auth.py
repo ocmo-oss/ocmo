@@ -5,8 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from django.conf import settings as django_settings
+from django.http import HttpRequest
 from ninja.errors import HttpError
-from ninja.openapi.docs import HttpRequest
 from ninja.security.base import AuthBase, SecuritySchema
 
 _test_auth_deny = False

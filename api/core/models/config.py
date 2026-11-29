@@ -11,6 +11,7 @@ class Config(TreeItem):
     Stores generic information and tags; version-specific data in ConfigVersion.
     """
 
+    treeitem_ptr = models.OneToOneField(TreeItem, on_delete=models.DB_CASCADE, parent_link=True, primary_key=True)
     # Tags stored as JSONB: {tag_name: version_number}
     tags = models.JSONField(default=dict)
 
@@ -25,6 +26,7 @@ class Template(TreeItem):
     Stores generic information and tags; version-specific data in ConfigVersion.
     """
 
+    treeitem_ptr = models.OneToOneField(TreeItem, on_delete=models.DB_CASCADE, parent_link=True, primary_key=True)
     # Tags stored as JSONB: {tag_name: version_number}
     tags = models.JSONField(default=dict)
 
@@ -39,7 +41,7 @@ class ConfigVersion(models.Model):
     All fields are immutable after creation - updates are prevented at the model level.
     """
 
-    config = models.ForeignKey("Config", on_delete=models.CASCADE, related_name="versions")
+    config = models.ForeignKey("Config", on_delete=models.DB_CASCADE, related_name="versions")
     version = models.PositiveIntegerField(editable=False)
     data = models.TextField()  # YAML doc - immutable
     updater = models.TextField()
@@ -89,7 +91,7 @@ class TemplateVersion(models.Model):
     All fields are immutable after creation - updates are prevented at the model level.
     """
 
-    config = models.ForeignKey("Template", on_delete=models.CASCADE, related_name="versions")
+    config = models.ForeignKey("Template", on_delete=models.DB_CASCADE, related_name="versions")
     version = models.PositiveIntegerField(editable=False)
     data = models.TextField()  # Jinja2 template - immutable
     updater = models.TextField()
