@@ -21,6 +21,7 @@ from ..shortcuts import (
     load_yaml_with_comments,
     to_plain,
 )
+lazy from .tree import TreeManager
 
 
 @dataclass(frozen=True)
@@ -48,8 +49,6 @@ class PropagationManager:
     )
     @require_permissions(PermCheck("config:read", resource="source_path"))
     def propagate_manual(self, version_ref: str = "latest") -> dict:
-        from .tree import TreeManager
-
         return TreeManager(self.namespace, self.source_path, auth=self.auth).propagate_config(
             version_ref=version_ref, trigger="manual"
         )

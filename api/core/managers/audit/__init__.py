@@ -40,6 +40,7 @@ from .timeline import (
 from .timeline import (
     read_operation_for_type as read_operation_for_type,
 )
+lazy from ..tree import TreeManager
 
 if TYPE_CHECKING:
     from ..resolving import CacheParticipant
@@ -553,7 +554,7 @@ class AuditManager:
         if resolved_version is not None and resolved_version != "":
             try:
                 self._draft.object_version = int(resolved_version)
-            except (TypeError, ValueError):
+            except TypeError, ValueError:
                 pass
 
         resolved_sr_type = self._resolve_post_value(subresource_type, manager, bound_args, result)
@@ -828,8 +829,6 @@ class AuditManager:
         return Q(object_id__in=paths)
 
     def _validate_timeline_object(self, object_id: str, object_type: str) -> None:
-        from ..tree import TreeManager
-
         if self.namespace is None:
             raise ValueError("item timeline requires a namespace")
 

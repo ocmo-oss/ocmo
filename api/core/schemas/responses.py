@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Annotated, Any, Literal, Optional
+from typing import Annotated, Any, Literal
 
 from ninja import Schema
 from pydantic import ConfigDict, Field
@@ -249,7 +249,7 @@ class ProductVersionSchema(Schema):
     version: str = Field(
         ...,
         description="Deployed package version",
-        examples=["0.8.27"],
+        examples=["0.9.0"],
     )
     license: str = Field(
         ...,
@@ -407,7 +407,7 @@ class SecretVersionSchema(Schema):
 
 class ConfigSchemaExtended(ConfigSchema):
     version_data: VersionSchema
-    propagation: Optional["PropagationResultSchema"] = None
+    propagation: PropagationResultSchema | None = None
 
     @staticmethod
     def resolve_version_data(obj, context):

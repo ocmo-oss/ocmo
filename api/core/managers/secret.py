@@ -5,12 +5,13 @@ from django.db import transaction
 from ..decorators import PermCheck, audit, enrich_audit, require_permissions, webhook
 from ..exceptions import NotFound, SecretParameterError, TreeItemConflict
 from ..models import Secret, SecretVersion, TreeItem
-from ..shortcuts import safe_yaml_load, validate_path_characters
+from ..shortcuts import is_change_request_ref, safe_yaml_load, validate_path_characters
 from .auth import AuthManager
 from .crypto import CryptoManager
 from .lock import LockManager
 from .tree import TreeManager
 from .webhook import WebhookManager
+lazy from .change_request import ChangeRequestManager
 
 logger = logging.getLogger(__name__)
 
@@ -42,8 +43,6 @@ class SecretManager:
     def resolve_plaintext_at_version(self, version_ref: str) -> tuple[int, str]:
         """Return (version_number, plaintext) for the secret at this manager's path."""
         secret = self.get_or_raise()
-        from ..shortcuts import is_change_request_ref
-
         if is_change_request_ref(version_ref):
             version_obj = TreeManager.resolve_version(secret, version_ref)
             if not version_obj.encrypted_data:
@@ -134,8 +133,6 @@ class SecretManager:
             secret.tags["latest"] = version.version
             secret.save()
             if not skip_change_request_auto_reject:
-                from .change_request import ChangeRequestManager
-
                 ChangeRequestManager.on_version_created(self.namespace, secret)
 
         self._new_version_num = version.version

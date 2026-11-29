@@ -13,10 +13,6 @@ Webhooks deliver HTTP push notifications to external systems when config events 
 | `config.deleted` | Config or version deleted |
 | `config.tagged` | Tag set or removed on a config |
 | `config.resolved` | Config resolved via `~resolve` |
-| `template.created` | Template created |
-| `template.updated` | Template updated |
-| `template.deleted` | Template or version deleted |
-| `template.tagged` | Tag set or removed on a template |
 | `resolver.created` | Resolver created |
 | `resolver.updated` | Resolver updated |
 | `secret.created` | Secret created (value never included) |
@@ -36,7 +32,9 @@ Webhooks deliver HTTP push notifications to external systems when config events 
 | `change_request.applied` | CR merged; new item version in `details.applied_version` |
 | `change_request.comment.created` | Discussion comment added (not the initial description on create) |
 
-For change request events, `version` in the payload is the CR number (`~N`). `details` includes `node_type`, `number`, `status`, `base_version`, and `title` where applicable.
+Templates emit the same `config.created`, `config.updated`, `config.deleted`, and `config.tagged` event names as configs (not separate `template.*` names).
+
+For change request events, `version` in the payload is the CR number (`~N`). `details` includes `node_type`, `number`, `status`, `base_version`, and `title` where applicable. See each webhook in the API docs (OpenAPI **Webhooks** section) for typed `details` per event.
 
 ---
 

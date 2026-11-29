@@ -19,6 +19,7 @@ from typing import Any
 import yaml
 from pydantic import ValidationError as PydanticValidationError
 from ruamel.yaml import YAML
+lazy from ruamel.yaml.representer import RoundTripRepresenter
 
 from ..exceptions import (
     CannotCast,
@@ -145,8 +146,6 @@ class CastManager:
     @staticmethod
     def _configure_yaml_emitter(ry: YAML, opts: dict[str, Any] | None = None) -> None:
         """Emit Python ``None`` as explicit YAML ``null`` (not a bare key)."""
-        from ruamel.yaml.representer import RoundTripRepresenter
-
         # Reset mapping/sequence representers so flow-style handlers from a
         # prior cast cannot leak into later YAML emissions in the same process.
         ry.representer.add_representer(dict, RoundTripRepresenter.represent_dict)

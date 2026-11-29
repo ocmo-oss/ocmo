@@ -17,7 +17,7 @@ class ChangeRequest(models.Model):
         (STATUS_APPLIED, "applied"),
     ]
 
-    tree_item = models.ForeignKey(TreeItem, on_delete=models.CASCADE, related_name="change_requests")
+    tree_item = models.ForeignKey(TreeItem, on_delete=models.DB_CASCADE, related_name="change_requests")
     number = models.PositiveIntegerField(editable=False)
     status = models.CharField(max_length=16, choices=STATUS_CHOICES, default=STATUS_OPEN, db_index=True)
     base_version = models.PositiveIntegerField()
@@ -54,7 +54,7 @@ class ChangeRequest(models.Model):
 
 
 class ChangeRequestApproval(models.Model):
-    change_request = models.ForeignKey(ChangeRequest, on_delete=models.CASCADE, related_name="approvals")
+    change_request = models.ForeignKey(ChangeRequest, on_delete=models.DB_CASCADE, related_name="approvals")
     approver = models.CharField(max_length=512)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -68,7 +68,7 @@ class ChangeRequestApproval(models.Model):
 
 
 class ChangeRequestComment(models.Model):
-    change_request = models.ForeignKey(ChangeRequest, on_delete=models.CASCADE, related_name="comments")
+    change_request = models.ForeignKey(ChangeRequest, on_delete=models.DB_CASCADE, related_name="comments")
     author = models.CharField(max_length=512)
     body = models.TextField(max_length=8192)
     anchor = models.JSONField(null=True, blank=True)

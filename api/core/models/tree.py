@@ -1,14 +1,26 @@
 from django.contrib.postgres.indexes import GistIndex
 from django.db import models
+from tree_queries.fields import TreeNodeForeignKey
 from tree_queries.models import TreeNode
 
 
 class TreeItem(TreeNode):
     """The 'Node' that holds the tree logic."""
 
+    # Override TreeNode.parent (abstract, Python-level CASCADE) to keep the
+    # whole FK chain uniformly DB-level as required by Django 6.1 E323/E050.
+    parent = TreeNodeForeignKey(
+        "self",
+        blank=True,
+        null=True,
+        on_delete=models.DB_CASCADE,
+        verbose_name="parent",
+        related_name="children",
+    )
+
     name = models.CharField(max_length=255)
     path = models.CharField(max_length=4096)
-    namespace = models.ForeignKey("core.Namespace", on_delete=models.CASCADE, related_name="tree")
+    namespace = models.ForeignKey("core.Namespace", on_delete=models.DB_CASCADE, related_name="tree")
     description = models.TextField(max_length=4096)
     node_type = models.CharField(max_length=255)
     author = models.TextField()

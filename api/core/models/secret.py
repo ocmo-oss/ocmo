@@ -12,6 +12,7 @@ class Secret(TreeItem):
     Content is never returned unless the caller explicitly requests reveal=true.
     """
 
+    treeitem_ptr = models.OneToOneField(TreeItem, on_delete=models.DB_CASCADE, parent_link=True, primary_key=True)
     tags = models.JSONField(default=dict)
 
     def __str__(self):
@@ -26,7 +27,7 @@ class SecretVersion(models.Model):
     persisted. Identical immutability rules as ConfigVersion apply.
     """
 
-    secret = models.ForeignKey("Secret", on_delete=models.CASCADE, related_name="versions")
+    secret = models.ForeignKey("Secret", on_delete=models.DB_CASCADE, related_name="versions")
     version = models.PositiveIntegerField(editable=False)
     # AES-256-GCM: 12-byte nonce || ciphertext || 16-byte tag
     encrypted_data = models.BinaryField(null=True, blank=True)
