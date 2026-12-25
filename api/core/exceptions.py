@@ -199,9 +199,7 @@ class TaskInspectionUnavailable(TaskError):
     """Valkey-backed inspection is not available (e.g. Django TESTING=1)."""
 
     def __init__(self) -> None:
-        super().__init__(
-            "Background task inspection requires Valkey and is unavailable in synchronous test mode"
-        )
+        super().__init__("Background task inspection requires Valkey and is unavailable in synchronous test mode")
 
 
 class TaskNotFound(TaskError):

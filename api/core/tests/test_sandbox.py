@@ -72,9 +72,7 @@ class SandboxIsolationTests(SimpleTestCase):
         self._assert_blocked("open('/usr/local/lib/python3.15/pwned','w').write('x')\nreturn config")
 
     def test_socket_blocked(self):
-        self._assert_blocked(
-            "__import__('socket').socket().connect(('127.0.0.1', 80))\nreturn config"
-        )
+        self._assert_blocked("__import__('socket').socket().connect(('127.0.0.1', 80))\nreturn config")
 
     def test_subprocess_style_os_system_blocked(self):
         self._assert_blocked("__import__('os').system('id')\nreturn config")

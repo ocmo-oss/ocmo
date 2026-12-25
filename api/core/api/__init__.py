@@ -33,6 +33,10 @@ from ..exceptions import (
     ResolverDisabled,
     ResolverNamespaceMismatch,
     SecretParameterError,
+    TaskInspectionUnavailable,
+    TaskNotCancellable,
+    TaskNotFound,
+    TaskNotRetriable,
     TemplateRenderError,
     TreeItemConflict,
     Unauthenticated,
@@ -42,10 +46,6 @@ from ..exceptions import (
     VersionNotFound,
     WrongCopyTargetException,
     WrongMoveTargetException,
-    TaskInspectionUnavailable,
-    TaskNotCancellable,
-    TaskNotFound,
-    TaskNotRetriable,
 )
 from ..models import GlobalPermissionRule, Namespace, TreeItem, TreeLock
 from . import (

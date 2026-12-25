@@ -225,3 +225,6 @@ __marimo__/
 # Local design prototypes (workspace sibling)
 ../prototypes/
 
+# CPython WASI runtime from `ocmo-api sandbox install` (OCMO_SANDBOX_DIR)
+.sandbox-wasm/
+

@@ -99,7 +99,6 @@ def worker_cmd(queues: tuple[str, ...], burst: bool, with_cron: bool) -> None:
     """Run an RQ worker (and by default the task cron loop) against Valkey / Redis."""
     _django_setup()
     import core.tasks  # noqa: F401 — register @ocmo_task allowlist in this process
-
     from core.tasks.broker import OcmoWorker, ensure_queue, get_redis_connection, tasks_run_sync
     from core.tasks.serializer import EncryptedJSONSerializer
 
@@ -147,8 +146,7 @@ def tasks_list(queue: str | None, status: str | None, limit: int) -> None:
     items = TaskManager().list(queue=queue, status=status, limit=limit)
     for item in items:
         click.echo(
-            f"{item.id}\t{item.status}\t{item.queue}\t{item.name}\t"
-            f"{item.enqueued_at or ''}\t{item.error_summary or ''}"
+            f"{item.id}\t{item.status}\t{item.queue}\t{item.name}\t{item.enqueued_at or ''}\t{item.error_summary or ''}"
         )
 
 
