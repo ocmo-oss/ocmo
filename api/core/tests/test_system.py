@@ -88,6 +88,13 @@ class HealthEndpointTests(TestCase):
         self.assertNotIn("resolve_cache_redis", data["checks"])
         self.assertNotIn("resolve_artifact_redis", data["checks"])
 
+    def test_health_reports_broker_failure_without_failing(self):
+        with patch("core.managers.health.get_redis_connection", side_effect=RuntimeError("broker down")):
+            response = self.client.get("/api/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "ok")
+        self.assertEqual(response.json()["checks"]["task_broker"]["status"], "error")
+
     def test_health_does_not_require_auth(self):
         response = self.client.get("/api/health")
         self.assertEqual(response.status_code, 200)

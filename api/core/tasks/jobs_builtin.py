@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import logging
+import time
+from typing import cast
+
+from django.conf import settings
 
 from .registry import ocmo_task
 
@@ -26,29 +30,39 @@ def _present_transformation(args: tuple, kwargs: dict) -> dict:
     name="tasks_housekeeping",
     task_type="System",
     timeout=600,
+    result_ttl=3600,  # deduplicates cron ticks, see cron.CRON_GRACE_SECONDS
     on_commit=False,
 )
 def tasks_housekeeping() -> int:
     """Trim RQ registries and drop stale canceled job records."""
-    from redis import Redis
+    from rq.exceptions import NoSuchJobError
+    from rq.job import Job
     from rq.registry import CanceledJobRegistry, FailedJobRegistry, FinishedJobRegistry
+    from rq.utils import as_text
 
-    from .broker import get_queue, get_redis_connection
+    from .broker import get_queue
+    from .serializer import EncryptedJSONSerializer
 
     removed = 0
-    conn = get_redis_connection()
+    canceled_cutoff = time.time() - int(getattr(settings, "OCMO_TASKS_FAILURE_TTL", 86400))
     for queue_name in ("default", "sandbox"):
-        try:
-            queue = get_queue(queue_name)
-        except Exception:
-            continue
-        for registry_cls in (FinishedJobRegistry, FailedJobRegistry, CanceledJobRegistry):
+        queue = get_queue(queue_name)
+        for registry_cls in (FinishedJobRegistry, FailedJobRegistry):
             registry = registry_cls(queue=queue)
-            cleaned = registry.cleanup()
-            if cleaned:
-                removed += cleaned
-    if isinstance(conn, Redis):
-        conn.delete("ocmo:tasks:housekeeping:last")
+            before = registry.get_job_count(cleanup=False)
+            registry.cleanup()
+            removed += before - registry.get_job_count(cleanup=False)
+
+        # RQ never expires canceled entries (scored by cancel time).
+        canceled = CanceledJobRegistry(queue=queue)
+        for entry in queue.connection.zrangebyscore(canceled.key, 0, canceled_cutoff):
+            job_id = as_text(cast(bytes, entry))
+            try:
+                Job.fetch(job_id, connection=queue.connection, serializer=EncryptedJSONSerializer).delete()
+            except NoSuchJobError:
+                pass
+            queue.connection.zrem(canceled.key, job_id)
+            removed += 1
     logger.info("Task housekeeping removed %s expired registry entries", removed)
     return removed
 

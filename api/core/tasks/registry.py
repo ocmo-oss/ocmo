@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import inspect
+import logging
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -15,6 +16,8 @@ from django.db import transaction
 
 from .allowlist import register_task
 from .broker import get_queue, tasks_run_sync
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -60,7 +63,7 @@ class BoundTask:
         job_id = self.job_id or uuid.uuid4().hex
         submit = functools.partial(_submit, spec, job_id, args, kwargs, meta, self.run_after)
         if spec.on_commit:
-            transaction.on_commit(submit)
+            transaction.on_commit(functools.partial(_submit_logged, submit, spec.name, job_id))
         else:
             submit()
         return TaskHandle(job_id=job_id, queue_name=spec.queue)
@@ -103,6 +106,15 @@ class TaskDescriptor(BoundTask):
         if instance is None:
             return self
         return BoundTask(spec=self.spec, owner=instance)
+
+
+def _submit_logged(submit: Callable[[], None], name: str, job_id: str) -> None:
+    """Enqueue after commit: the write already happened, so a broker failure must not fail the request."""
+    try:
+        submit()
+    except Exception as exc:
+        # No message or traceback: broker errors can echo job data (webhook bodies, signature headers).
+        logger.error("Task %r (job %s) was not enqueued: %s", name, job_id, type(exc).__name__)
 
 
 def _submit(

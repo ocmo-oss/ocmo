@@ -69,13 +69,14 @@ OpenAPI/Swagger UI: <http://localhost:8080/api/docs>
 
 ## Standalone (no Docker)
 
-Use this when you already have Postgres and an OIDC provider running.
+Use this when you already have Postgres, Valkey (or Redis), and an OIDC provider running.
 
 ### Prerequisites
 
 - Python 3.13+
 - `uv` ([install](https://docs.astral.sh/uv/getting-started/installation/))
 - PostgreSQL 14+
+- Valkey or Redis (background task queue, required for webhook delivery)
 - An OIDC provider (Dex, Keycloak, Okta, Auth0, etc.)
 
 ### Install
@@ -96,6 +97,10 @@ export POSTGRES_PORT=5432
 export POSTGRES_DB=ocmoapi
 export POSTGRES_USER=ocmoapi-user
 export POSTGRES_PASSWORD=<your-db-password>
+export REDIS_HOST=localhost
+export REDIS_PORT=6379
+export REDIS_DB=0
+# or a single URL (password, TLS): export OCMO_TASKS_REDIS_URL=rediss://:<password>@host:6379/0
 export OIDC_DISCOVERY_DOCUMENT_URL=https://your-idp.example.com/.well-known/openid-configuration
 export OIDC_CLIENT_ID=ocmo-api
 export OIDC_JWT_AUDIENCES=ocmo-api
@@ -124,6 +129,17 @@ uv run python manage.py runserver 0.0.0.0:8000     # development
 # or for production (gunicorn via ocmo-api wrapper):
 uv run ocmo-api serve                               # binds :8000
 ```
+
+### Start the worker
+
+Webhooks are delivered by a separate worker process. Run at least one, with the same environment variables as the API (the broker address and `OCMO_MASTER_KEY` must match):
+
+```bash
+cd api/
+uv run ocmo-api worker      # includes the task cron; add --no-cron on extra workers
+```
+
+Without a worker, jobs stay queued and no events are sent. If the broker is unreachable, writes still succeed, the events are dropped with an error log, and `/api/health` reports `checks.task_broker` as `error` (the overall status stays `ok`).
 
 ---
 
@@ -192,6 +208,7 @@ Before going to production, replace every default value:
 - [ ] `OCMO_MASTER_KEY` — freshly generated base64 32-byte key; back it up
 - [ ] `POSTGRES_PASSWORD` — strong password
 - [ ] OIDC config pointing at your real IdP
+- [ ] Valkey / Redis reachable and at least one `ocmo-api worker` running; monitor `checks.task_broker` in `/api/health`
 - [ ] `OCMO_PUBLIC_URL` — your public base URL (needed for signed artifact download links)
 - [ ] `OCMO_RESOLVE_ARTIFACT_BACKEND=redis` + `OCMO_RESOLVE_CACHE_BACKEND=redis` if running multiple API workers
 - [ ] `DJANGO_LOG_LEVEL=WARNING`

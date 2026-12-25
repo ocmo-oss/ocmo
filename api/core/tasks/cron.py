@@ -15,6 +15,10 @@ from .registry import BoundTask
 
 logger = logging.getLogger(__name__)
 
+# How late a tick may still be enqueued, e.g. after a worker restart. Must stay below the
+# result TTL of cron tasks: the finished job is what rejects a duplicate of the same tick.
+CRON_GRACE_SECONDS = 15 * 60
+
 
 @dataclass(frozen=True)
 class CronEntry:
@@ -38,7 +42,7 @@ CRON_JOBS: list[CronEntry] = [
 def _due_tick(cron_expr: str, now: datetime) -> int | None:
     itr = croniter(cron_expr, now)
     prev = itr.get_prev(datetime)
-    if (now - prev).total_seconds() > 60:
+    if (now - prev).total_seconds() > CRON_GRACE_SECONDS:
         return None
     return int(prev.timestamp())
 

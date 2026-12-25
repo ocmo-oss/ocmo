@@ -7109,7 +7109,7 @@
             }
           }
         },
-        "description": "List background tasks (global administrator only).",
+        "description": "List background tasks (global administrator only).\n\nFiltering and ``total`` cover the newest 500 jobs per queue and state.",
         "tags": [
           "Tasks"
         ],
@@ -7157,7 +7157,7 @@
             }
           }
         },
-        "description": "Task status totals and filter facets (global administrator only).",
+        "description": "Task status totals and filter facets (global administrator only).\n\nTotals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue and state.",
         "tags": [
           "Tasks"
         ],
@@ -7427,7 +7427,7 @@
       "HealthSchema": {
         "properties": {
           "status": {
-            "description": "Overall health: ok when all checks pass",
+            "description": "Overall health: ok when all checks pass (task_broker is informational and excluded)",
             "enum": [
               "ok",
               "error"

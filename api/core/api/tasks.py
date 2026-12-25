@@ -32,7 +32,10 @@ def list_tasks(
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=100),
 ):
-    """List background tasks (global administrator only)."""
+    """List background tasks (global administrator only).
+
+    Filtering and ``total`` cover the newest 500 jobs per queue and state.
+    """
     if status is not None and status not in STATUS_CHOICES:
         raise ValueError(f"status must be one of: {', '.join(STATUS_CHOICES)}")
     auth = AuthManager.from_request(request)
@@ -61,7 +64,10 @@ def list_tasks(
     operation_id=LIST_TASK_STATS,
 )
 def task_stats(request):
-    """Task status totals and filter facets (global administrator only)."""
+    """Task status totals and filter facets (global administrator only).
+
+    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue and state.
+    """
     auth = AuthManager.from_request(request)
     overview = TaskManager(auth=auth).stats()
     return TaskStatsSchema(

@@ -136,15 +136,13 @@ def tasks_group() -> None:
 
 
 @tasks_group.command("list")
-@click.option("--queue")
 @click.option("--status")
-@click.option("--limit", default=50, show_default=True)
-def tasks_list(queue: str | None, status: str | None, limit: int) -> None:
+@click.option("--limit", type=click.IntRange(1, 100), default=50, show_default=True)
+def tasks_list(status: str | None, limit: int) -> None:
     _django_setup()
     from core.managers.tasks import TaskManager
 
-    items = TaskManager().list(queue=queue, status=status, limit=limit)
-    for item in items:
+    for item in TaskManager().list(status=status, page_size=limit).items:
         click.echo(
             f"{item.id}\t{item.status}\t{item.queue}\t{item.name}\t{item.enqueued_at or ''}\t{item.error_summary or ''}"
         )

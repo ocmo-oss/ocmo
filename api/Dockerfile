@@ -21,9 +21,9 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY . .
+# Call the venv script directly: `uv run` would re-sync and pull the dev group into the image.
 RUN uv sync --frozen --no-dev \
-    && mkdir -p /opt/ocmo/wasm \
-    && (uv run ocmo-api sandbox install --dest /opt/ocmo/wasm || echo "WASI runtime install skipped")
+    && /app/.venv/bin/ocmo-api sandbox install --dest /opt/ocmo/wasm
 
 FROM python:3.15-slim AS runtime
 
@@ -40,6 +40,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 COPY --from=builder --chown=ocmo:ocmo /app /app
+COPY --from=builder --chown=ocmo:ocmo /opt/ocmo/wasm /opt/ocmo/wasm
 
 RUN mkdir -p /tmp/ocmo/resolved /var/log/ocmo-api/sync /tmp/git-sync \
     && chown -R ocmo:ocmo /tmp/ocmo /var/log/ocmo-api /tmp/git-sync

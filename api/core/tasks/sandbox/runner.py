@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import shutil
 import tempfile
 import threading
@@ -23,6 +22,8 @@ CPYTHON_WASI_URL_ASSETS = (
     "https://github.com/brettcannon/cpython-wasi-build/releases/download/"
     f"{CPYTHON_WASI_RELEASE}/python-3.15.2-wasi_sdk-33.zip"
 )
+# Update together with the URL; matches the digest GitHub publishes for the release asset.
+CPYTHON_WASI_SHA256 = "b8a63559c56760bbdc310dedb74fd69d10bcbafae26b705bea0ad353ad256888"
 
 
 class SandboxRunner:
@@ -96,57 +97,52 @@ class SandboxRunner:
                     return
                 time.sleep(0.05)
 
-        ticker = threading.Thread(target=_ticker, daemon=True)
-        ticker.start()
-
         module = wasmtime.Module.from_file(engine, str(module_path))
+        # Started after compilation so the timeout covers guest execution only.
+        ticker = threading.Thread(target=_ticker, daemon=True)
 
-        stdin_path = self._write_stdin(body, config, context)
-        stdout_path = tempfile.mktemp(prefix="ocmo-sandbox-", suffix=".out")
-        stderr_path = tempfile.mktemp(prefix="ocmo-sandbox-", suffix=".err")
+        with tempfile.TemporaryDirectory(prefix="ocmo-sandbox-") as tmp:
+            stdin_path, stdout_path, stderr_path = (Path(tmp) / name for name in ("stdin", "stdout", "stderr"))
+            stdin_path.write_text(json.dumps({"body": body, "config": config, "context": context}), encoding="utf-8")
 
-        wasi = wasmtime.WasiConfig()
-        wasi.argv = ["python.wasm", "/guest/entry.py"]
-        wasi.stdin_file = stdin_path
-        wasi.stdout_file = stdout_path
-        wasi.stderr_file = stderr_path
-        wasi.preopen_dir(str(lib_dir), "/usr/local/lib/python3.15", fs_mutable=False)
-        wasi.preopen_dir(str(guest_entry.parent), "/guest", fs_mutable=False)
+            wasi = wasmtime.WasiConfig()
+            wasi.argv = ["python.wasm", "/guest/entry.py"]
+            wasi.stdin_file = str(stdin_path)
+            wasi.stdout_file = str(stdout_path)
+            wasi.stderr_file = str(stderr_path)
+            wasi.preopen_dir(str(lib_dir), "/usr/local/lib/python3.15", fs_mutable=False)
+            wasi.preopen_dir(str(guest_entry.parent), "/guest", fs_mutable=False)
 
-        raw = ""
-        try:
-            store.set_wasi(wasi)
-            linker = wasmtime.Linker(engine)
-            linker.define_wasi()
-            instance = linker.instantiate(store, module)
-            exports: Any = instance.exports(store)
-            start = exports.get("_start")
-            if start is not None:
-                start(store)
-            else:
-                main = exports.get("main")
-                if main is not None:
-                    main(store)
-            out = Path(stdout_path).read_bytes()
-            if len(out) > max_output:
+            ticker.start()
+            try:
+                store.set_wasi(wasi)
+                linker = wasmtime.Linker(engine)
+                linker.define_wasi()
+                instance = linker.instantiate(store, module)
+                exports: Any = instance.exports(store)
+                start = exports.get("_start")
+                if start is not None:
+                    start(store)
+                else:
+                    main = exports.get("main")
+                    if main is not None:
+                        main(store)
+            except Exception as exc:
+                msg = str(exc)
+                if timed_out.is_set() and ("trap" in msg.lower() or "interrupted" in msg.lower()):
+                    raise SandboxTimeout(f"Sandbox exceeded {timeout}s") from exc
+                if "out of memory" in msg.lower() or "limit" in msg.lower():
+                    raise SandboxLimitExceeded("Sandbox memory limit exceeded") from exc
+                raise SandboxError(msg + self._stderr_tail(stderr_path)) from exc
+            finally:
+                stop.set()
+
+            if stdout_path.stat().st_size > max_output:
                 raise SandboxLimitExceeded(f"Sandbox output exceeded {max_output} bytes")
-            raw = out.decode("utf-8", errors="replace").strip()
-        except Exception as exc:
-            msg = str(exc)
-            if timed_out.is_set() and ("trap" in msg.lower() or "interrupted" in msg.lower()):
-                raise SandboxTimeout(f"Sandbox exceeded {timeout}s") from exc
-            if "out of memory" in msg.lower() or "limit" in msg.lower():
-                raise SandboxLimitExceeded("Sandbox memory limit exceeded") from exc
-            raise SandboxError(msg) from exc
-        finally:
-            stop.set()
-            for path in (stdin_path, stdout_path, stderr_path):
-                try:
-                    os.remove(path)
-                except OSError:
-                    pass
-        if not raw:
-            raise SandboxError("Sandbox produced no output")
+            raw = stdout_path.read_text(encoding="utf-8", errors="replace").strip()
+            if not raw:
+                raise SandboxError("Sandbox produced no output" + self._stderr_tail(stderr_path))
+
         try:
             payload = json.loads(raw.splitlines()[-1])
         except json.JSONDecodeError as exc:
@@ -158,9 +154,7 @@ class SandboxRunner:
             raise SandboxError("transform() must return a dict")
         return result
 
-    def _write_stdin(self, body: str, config: dict[str, Any], context: dict[str, Any]) -> str:
-        payload = {"body": body, "config": config, "context": context}
-        fd, path = tempfile.mkstemp(prefix="ocmo-sandbox-", suffix=".json")
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            json.dump(payload, handle)
-        return path
+    @staticmethod
+    def _stderr_tail(path: Path) -> str:
+        text = path.read_text(encoding="utf-8", errors="replace").strip() if path.exists() else ""
+        return f"; guest stderr: {text[-2000:]}" if text else ""

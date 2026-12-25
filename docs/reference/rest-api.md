@@ -18,7 +18,7 @@ Interactive docs (Swagger): `https://<ocmo-host>/api/docs`
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/api/health` | Health probe. Returns 200 when all dependencies are up. |
+| `GET` | `/api/health` | Health probe. Returns 200 when all required dependencies are up. `checks.task_broker` is informational and never fails the probe. |
 | `GET` | `/api/version` | Version and OIDC bootstrap config for clients. |
 
 ---
@@ -54,6 +54,20 @@ Interactive docs (Swagger): `https://<ocmo-host>/api/docs`
 | `PUT` | `/api/v1/global-permissions/{rule_id}` | Replace a rule |
 | `DELETE` | `/api/v1/global-permissions/{rule_id}` | Delete a rule |
 | `POST` | `/api/v1/global-permissions/{rule_id}/~move/` | Reorder |
+
+---
+
+## Background tasks (global admin only)
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/v1/tasks/` | List tasks, newest first (`?status=`, `?task_type=`, `?namespace=`, `?id=`, `?enqueued_from=`, `?enqueued_to=`, `?page=`, `?page_size=`) |
+| `GET` | `/api/v1/tasks/~stats/` | Status totals and the available task types and namespaces |
+| `GET` | `/api/v1/tasks/{task_id}` | Task details: parameters (secrets redacted), result, traceback |
+| `POST` | `/api/v1/tasks/{task_id}/~cancel/` | Cancel a queued or running task |
+| `POST` | `/api/v1/tasks/{task_id}/~retry/` | Re-enqueue a failed task |
+
+The list, its filters, `total`, and the filter options cover the newest 500 jobs per queue and state. The status totals count all retained jobs.
 
 ---
 

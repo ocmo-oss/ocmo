@@ -27,6 +27,13 @@ class SandboxRuntimeTests(SimpleTestCase):
         result = SandboxRunner().run_transformation(body, {"encoding": "utf8"}, {})
         self.assertEqual(result["encoding"], "UTF8")
 
+    @override_settings(OCMO_SANDBOX_MAX_OUTPUT_BYTES=64)
+    def test_output_limit(self):
+        from core.exceptions import SandboxLimitExceeded
+
+        with self.assertRaisesRegex(SandboxLimitExceeded, "output exceeded"):
+            SandboxRunner().run_transformation("return {'x': 'a' * 1000}", {}, {})
+
     def test_open_fails(self):
         body = "open('/etc/passwd')\nreturn config"
         with self.assertRaises(SandboxError):

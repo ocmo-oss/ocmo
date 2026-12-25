@@ -62,6 +62,9 @@ def sync_detailed(
 
      Task status totals and filter facets (global administrator only).
 
+    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue
+    and state.
+
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
@@ -87,6 +90,9 @@ def sync(
 
      Task status totals and filter facets (global administrator only).
 
+    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue
+    and state.
+
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx2.TimeoutException: If the request takes longer than Client.timeout.
@@ -107,6 +113,9 @@ async def asyncio_detailed(
     """Task Stats
 
      Task status totals and filter facets (global administrator only).
+
+    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue
+    and state.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -130,6 +139,9 @@ async def asyncio(
     """Task Stats
 
      Task status totals and filter facets (global administrator only).
+
+    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue
+    and state.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

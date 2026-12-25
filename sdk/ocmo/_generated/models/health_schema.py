@@ -19,7 +19,7 @@ T = TypeVar("T", bound="HealthSchema")
 class HealthSchema:
     """
     Attributes:
-        status (HealthSchemaStatus): Overall health: ok when all checks pass
+        status (HealthSchemaStatus): Overall health: ok when all checks pass (task_broker is informational and excluded)
         checks (HealthSchemaChecks): Per-component health results
     """
 

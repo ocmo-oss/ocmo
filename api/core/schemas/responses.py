@@ -151,7 +151,7 @@ class HealthCheckSchema(Schema):
 class HealthSchema(Schema):
     status: Literal["ok", "error"] = Field(
         ...,
-        description="Overall health: ok when all checks pass",
+        description="Overall health: ok when all checks pass (task_broker is informational and excluded)",
     )
     checks: dict[str, HealthCheckSchema] = Field(
         ...,

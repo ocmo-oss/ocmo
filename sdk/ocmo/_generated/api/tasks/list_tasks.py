@@ -136,6 +136,8 @@ def sync_detailed(
 
      List background tasks (global administrator only).
 
+    Filtering and ``total`` cover the newest 500 jobs per queue and state.
+
     Args:
         status (None | str | Unset):
         task_type (None | str | Unset):
@@ -188,6 +190,8 @@ def sync(
 
      List background tasks (global administrator only).
 
+    Filtering and ``total`` cover the newest 500 jobs per queue and state.
+
     Args:
         status (None | str | Unset):
         task_type (None | str | Unset):
@@ -234,6 +238,8 @@ async def asyncio_detailed(
     """List Tasks
 
      List background tasks (global administrator only).
+
+    Filtering and ``total`` cover the newest 500 jobs per queue and state.
 
     Args:
         status (None | str | Unset):
@@ -284,6 +290,8 @@ async def asyncio(
     """List Tasks
 
      List background tasks (global administrator only).
+
+    Filtering and ``total`` cover the newest 500 jobs per queue and state.
 
     Args:
         status (None | str | Unset):

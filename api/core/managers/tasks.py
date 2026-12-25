@@ -119,38 +119,45 @@ class TaskManager:
         return [get_queue("default"), get_queue("sandbox")]
 
     def _iter_jobs(self) -> list[Job]:
+        """Newest jobs of every queue and state, up to SCAN_LIMIT_PER_REGISTRY each."""
         seen: set[str] = set()
         jobs: list[Job] = []
         for q in self._queues():
-            if len(jobs) < SCAN_LIMIT_PER_REGISTRY * 4:
-                for job_id in q.get_job_ids(0, SCAN_LIMIT_PER_REGISTRY):
-                    if job_id in seen:
-                        continue
-                    try:
-                        job = Job.fetch(job_id, connection=q.connection, serializer=EncryptedJSONSerializer)
-                    except NoSuchJobError:
-                        continue
-                    seen.add(job_id)
-                    jobs.append(job)
-            registries = (
-                StartedJobRegistry(queue=q),
-                ScheduledJobRegistry(queue=q),
-                DeferredJobRegistry(queue=q),
-                FinishedJobRegistry(queue=q),
-                FailedJobRegistry(queue=q),
-                CanceledJobRegistry(queue=q),
+            # Queue lists append at the tail; registries are sorted sets, so read them in reverse.
+            id_batches = [q.get_job_ids(max(q.count - SCAN_LIMIT_PER_REGISTRY, 0), SCAN_LIMIT_PER_REGISTRY)]
+            registry_classes = (
+                StartedJobRegistry,
+                ScheduledJobRegistry,
+                DeferredJobRegistry,
+                FinishedJobRegistry,
+                FailedJobRegistry,
+                CanceledJobRegistry,
             )
-            for registry in registries:
-                for job_id in registry.get_job_ids(0, SCAN_LIMIT_PER_REGISTRY):
-                    if job_id in seen:
-                        continue
-                    try:
-                        job = Job.fetch(job_id, connection=registry.connection, serializer=EncryptedJSONSerializer)
-                    except NoSuchJobError:
-                        continue
-                    seen.add(job_id)
-                    jobs.append(job)
+            id_batches += [
+                registry_cls(queue=q).get_job_ids(0, SCAN_LIMIT_PER_REGISTRY - 1, desc=True)
+                for registry_cls in registry_classes
+            ]
+            for job_ids in id_batches:
+                new_ids = [job_id for job_id in dict.fromkeys(job_ids) if job_id not in seen]
+                seen.update(new_ids)
+                fetched = Job.fetch_many(new_ids, connection=q.connection, serializer=EncryptedJSONSerializer)
+                jobs.extend(job for job in fetched if job is not None)
         return jobs
+
+    def _count_totals(self) -> TaskStatusTotals:
+        """Totals from queue and registry sizes, so they are not capped by the scan window."""
+        in_queue = started = succeeded = failed = 0
+        canceled_cutoff = time.time() - int(getattr(settings, "OCMO_TASKS_FAILURE_TTL", 86400))
+        for q in self._queues():
+            in_queue += q.count
+            in_queue += ScheduledJobRegistry(queue=q).get_job_count()
+            in_queue += DeferredJobRegistry(queue=q).get_job_count()
+            started += StartedJobRegistry(queue=q).get_job_count()
+            succeeded += FinishedJobRegistry(queue=q).get_job_count()
+            failed += FailedJobRegistry(queue=q).get_job_count()
+            # RQ never expires canceled entries; skip the ones housekeeping has not trimmed yet.
+            failed += q.connection.zcount(CanceledJobRegistry(queue=q).key, canceled_cutoff, "+inf")
+        return TaskStatusTotals(in_queue=in_queue, started=started, succeeded=succeeded, failed=failed)
 
     @require_permissions("global:admin")
     def get(self, task_id: str) -> TaskDetail:
@@ -262,7 +269,6 @@ class TaskManager:
     @require_permissions("global:admin")
     def stats(self) -> TaskStatsOverview:
         self._require_inspection()
-        in_queue = started = succeeded = failed = 0
         types: set[str] = set()
         namespaces: set[str] = set()
         for job in self._iter_jobs():
@@ -270,22 +276,8 @@ class TaskManager:
             types.add(info.task_type)
             if info.namespace:
                 namespaces.add(info.namespace)
-            status = info.status
-            if status in ("queued", "scheduled", "deferred"):
-                in_queue += 1
-            elif status == "started":
-                started += 1
-            elif status == "finished":
-                succeeded += 1
-            elif status in ("failed", "canceled"):
-                failed += 1
         return TaskStatsOverview(
-            totals=TaskStatusTotals(
-                in_queue=in_queue,
-                started=started,
-                succeeded=succeeded,
-                failed=failed,
-            ),
+            totals=self._count_totals(),
             task_types=sorted(types),
             namespaces=sorted(namespaces),
         )
@@ -348,8 +340,10 @@ class TaskManager:
         return removed
 
     def _job_to_info(self, job: Job) -> TaskInfo:
+        # Already loaded with the job; refreshing would cost a round trip per listed job.
+        status = job.get_status(refresh=False)
         err = None
-        if job.is_failed:
+        if status == "failed":
             err = (job.exc_info or "")[:500] or "failed"
         origin = (job.meta or {}).get("origin")
         meta = job.meta or {}
@@ -358,7 +352,7 @@ class TaskManager:
             id=job.id,
             name=func_name,
             queue=job.origin or "",
-            status=job.get_status(),
+            status=status,
             task_type=meta_task_type(meta, func_name),
             namespace=meta_namespace(meta),
             enqueued_at=job.enqueued_at,

@@ -1,6 +1,7 @@
 .git
 .gitignore
 .venv
+.sandbox-wasm
 __pycache__
 *.py[cod]
 *.egg-info

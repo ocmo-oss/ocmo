@@ -47,7 +47,8 @@ def get_redis_connection() -> Redis:
                 _FAKE_SERVER = fakeredis.FakeServer()
         return fakeredis.FakeRedis(server=_FAKE_SERVER, decode_responses=False)
     url = getattr(settings, "OCMO_TASKS_REDIS_URL", "redis://localhost:6379/0")
-    return Redis.from_url(url, decode_responses=False)
+    # Bounded so an unreachable broker cannot hang API requests that enqueue.
+    return Redis.from_url(url, decode_responses=False, socket_connect_timeout=2)
 
 
 def get_queue(name: str = "default") -> Queue:

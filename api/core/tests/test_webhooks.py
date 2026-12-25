@@ -528,9 +528,10 @@ class WebhookDispatchUnitTests(TestCase):
 
     def test_delivery_failure_does_not_propagate(self):
         self._set_webhooks(_WEBHOOKS_CFG)
-        with patch("core.tasks.registry._submit"):
+        with patch("requests.post", side_effect=ConnectionError("connection refused")) as mock_post:
             with self.captureOnCommitCallbacks(execute=True):
                 self._mgr().dispatch(self._event("config.updated"))
+            mock_post.assert_called_once()
 
 
 @override_settings(OCMO_MASTER_KEY=_TEST_MASTER_KEY)
@@ -879,7 +880,7 @@ webhooks:
     # --- delivery failure isolation ---
 
     def test_delivery_failure_does_not_fail_api(self):
-        with patch("core.tasks.registry._submit"):
+        with patch("requests.post", side_effect=ConnectionError("connection refused")) as mock_post:
             with self.captureOnCommitCallbacks(execute=True):
                 resp = self.client.post(
                     f"/api/v1/ns/{self.ns.name}/~config/~create/app/isolated",
@@ -887,6 +888,7 @@ webhooks:
                     content_type="application/yaml",
                 )
             self.assertEqual(resp.status_code, 201)
+            mock_post.assert_called_once()
 
     # --- config.resolved / secret.resolved ---
 

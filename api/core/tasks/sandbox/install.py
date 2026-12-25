@@ -9,7 +9,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from .runner import CPYTHON_WASI_URL_ASSETS
+from .runner import CPYTHON_WASI_SHA256, CPYTHON_WASI_URL_ASSETS
 
 
 def install_sandbox_runtime(dest: Path) -> None:
@@ -17,6 +17,8 @@ def install_sandbox_runtime(dest: Path) -> None:
     with urllib.request.urlopen(CPYTHON_WASI_URL_ASSETS, timeout=120) as resp:
         data = resp.read()
     digest = hashlib.sha256(data).hexdigest()
+    if digest != CPYTHON_WASI_SHA256:
+        raise RuntimeError(f"WASI bundle checksum mismatch: expected {CPYTHON_WASI_SHA256}, got {digest}")
     staging = dest / "_staging"
     if staging.exists():
         shutil.rmtree(staging)
