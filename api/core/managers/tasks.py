@@ -170,9 +170,15 @@ class TaskManager:
                     result_val = latest.return_value
         args = job.args or ()
         kwargs = job.kwargs or {}
+        func_name = job.func_name
+        parameters = (
+            present_task_parameters(func_name, tuple(args), dict(kwargs), base.namespace)
+            if func_name is not None
+            else None
+        )
         return TaskDetail(
             **base.__dict__,
-            parameters=present_task_parameters(job.func_name, tuple(args), dict(kwargs), base.namespace),
+            parameters=parameters,
             result=present_task_result(result_val),
             stacktrace=stack,
         )
@@ -290,7 +296,7 @@ class TaskManager:
         status = job.get_status()
         if status in ("queued", "scheduled", "deferred"):
             job.cancel()
-            job.expire(ttl=int(getattr(settings, "OCMO_TASKS_FAILURE_TTL", 86400)))
+            job.cleanup(ttl=int(getattr(settings, "OCMO_TASKS_FAILURE_TTL", 86400)))
             return
         if status == "started":
             if tasks_run_sync():

@@ -27,7 +27,10 @@ CPYTHON_WASI_URL_ASSETS = (
 
 class SandboxRunner:
     def __init__(self, *, sandbox_dir: str | Path | None = None) -> None:
-        self.sandbox_dir = Path(sandbox_dir or getattr(settings, "OCMO_SANDBOX_DIR", "/opt/ocmo/wasm"))
+        if sandbox_dir is not None:
+            self.sandbox_dir = Path(sandbox_dir)
+        else:
+            self.sandbox_dir = Path(str(getattr(settings, "OCMO_SANDBOX_DIR", "/opt/ocmo/wasm")))
 
     def _require_runtime(self) -> tuple[Path, Path, Path]:
         wasm = self.sandbox_dir / "python.wasm"
@@ -116,11 +119,12 @@ class SandboxRunner:
             linker = wasmtime.Linker(engine)
             linker.define_wasi()
             instance = linker.instantiate(store, module)
-            start = instance.exports(store).get("_start")
+            exports: Any = instance.exports(store)
+            start = exports.get("_start")
             if start is not None:
                 start(store)
             else:
-                main = instance.exports(store).get("main")
+                main = exports.get("main")
                 if main is not None:
                     main(store)
             out = Path(stdout_path).read_bytes()

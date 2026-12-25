@@ -33,4 +33,7 @@ def resolve_task(func_name: str) -> Callable[..., Any]:
 class OcmoJob(Job):
     @property
     def func(self) -> Callable[..., Any]:
-        return resolve_task(self.func_name)
+        func_name = self.func_name
+        if func_name is None:
+            raise RuntimeError(f"Job {self.id!r} has no func_name")
+        return resolve_task(func_name)

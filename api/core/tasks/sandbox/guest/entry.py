@@ -68,10 +68,11 @@ def main() -> None:
 
         namespace: dict[str, Any] = {"__builtins__": _SAFE_BUILTINS}
         exec(compiled, namespace, namespace)  # noqa: S102
-        transform = namespace.get("transform")
-        if not callable(transform):
+        transform_fn = namespace.get("transform")
+        if not callable(transform_fn):
             _fail("transform() not defined")
-        result = transform(config, context)
+            raise AssertionError("unreachable")
+        result = transform_fn(config, context)
         if not isinstance(result, dict):
             _fail("transform() must return a dict")
         json.dump({"ok": True, "result": result}, sys.stdout)

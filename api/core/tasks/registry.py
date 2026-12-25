@@ -79,8 +79,15 @@ class BoundTask:
         result_ttl: int | None = None,
         failure_ttl: int | None = None,
     ) -> BoundTask:
-        overrides = {"queue": queue, "timeout": timeout, "result_ttl": result_ttl, "failure_ttl": failure_ttl}
-        spec = replace(self.spec, **{key: value for key, value in overrides.items() if value is not None})
+        spec = self.spec
+        if queue is not None:
+            spec = replace(spec, queue=queue)
+        if timeout is not None:
+            spec = replace(spec, timeout=timeout)
+        if result_ttl is not None:
+            spec = replace(spec, result_ttl=result_ttl)
+        if failure_ttl is not None:
+            spec = replace(spec, failure_ttl=failure_ttl)
         return replace(
             self,
             spec=spec,
