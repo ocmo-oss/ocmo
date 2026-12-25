@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -14,15 +17,15 @@ T = TypeVar("T", bound="GlobalPermissionRulesListSchema")
 class GlobalPermissionRulesListSchema:
     """
     Attributes:
-        rules (List['GlobalPermissionRuleSchema']):
+        rules (list[GlobalPermissionRuleSchema]):
         count (int):
     """
 
-    rules: List["GlobalPermissionRuleSchema"]
+    rules: list[GlobalPermissionRuleSchema]
     count: int
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         rules = []
         for rules_item_data in self.rules:
             rules_item = rules_item_data.to_dict()
@@ -30,7 +33,7 @@ class GlobalPermissionRulesListSchema:
 
         count = self.count
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -42,10 +45,10 @@ class GlobalPermissionRulesListSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.global_permission_rule_schema import GlobalPermissionRuleSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.global_permission_rule_schema import GlobalPermissionRuleSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         rules = []
         _rules = d.pop("rules")
         for rules_item_data in _rules:
@@ -64,7 +67,7 @@ class GlobalPermissionRulesListSchema:
         return global_permission_rules_list_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

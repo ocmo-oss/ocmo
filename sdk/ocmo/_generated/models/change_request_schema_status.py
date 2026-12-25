@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ChangeRequestSchemaStatus(str, Enum):
+class ChangeRequestSchemaStatus(StrEnum):
     APPLIED = "applied"
     OPEN = "open"
     REJECTED = "rejected"

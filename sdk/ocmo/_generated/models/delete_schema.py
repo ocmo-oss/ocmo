@@ -1,4 +1,7 @@
-from typing import Any, Dict, List, Type, TypeVar, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -10,16 +13,16 @@ T = TypeVar("T", bound="DeleteSchema")
 class DeleteSchema:
     """
     Attributes:
-        delete (List[str]):
+        delete (list[str]):
     """
 
-    delete: List[str]
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    delete: list[str]
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         delete = self.delete
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -30,9 +33,9 @@ class DeleteSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        d = src_dict.copy()
-        delete = cast(List[str], d.pop("delete"))
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
+        delete = cast(list[str], d.pop("delete"))
 
         delete_schema = cls(
             delete=delete,
@@ -42,7 +45,7 @@ class DeleteSchema:
         return delete_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

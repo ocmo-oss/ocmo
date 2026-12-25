@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -19,27 +22,27 @@ class ResolveParametersResponseSchema:
         path (str):
         version (int):
         requested_version (str):
-        parameters (Union[Unset, ResolveParametersResponseSchemaParameters]):
+        parameters (ResolveParametersResponseSchemaParameters | Unset):
     """
 
     path: str
     version: int
     requested_version: str
-    parameters: Union[Unset, "ResolveParametersResponseSchemaParameters"] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    parameters: ResolveParametersResponseSchemaParameters | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         path = self.path
 
         version = self.version
 
         requested_version = self.requested_version
 
-        parameters: Union[Unset, Dict[str, Any]] = UNSET
+        parameters: dict[str, Any] | Unset = UNSET
         if not isinstance(self.parameters, Unset):
             parameters = self.parameters.to_dict()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -54,10 +57,12 @@ class ResolveParametersResponseSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.resolve_parameters_response_schema_parameters import ResolveParametersResponseSchemaParameters
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.resolve_parameters_response_schema_parameters import (
+            ResolveParametersResponseSchemaParameters,  # noqa: PLC0415
+        )
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         path = d.pop("path")
 
         version = d.pop("version")
@@ -65,7 +70,7 @@ class ResolveParametersResponseSchema:
         requested_version = d.pop("requested_version")
 
         _parameters = d.pop("parameters", UNSET)
-        parameters: Union[Unset, ResolveParametersResponseSchemaParameters]
+        parameters: ResolveParametersResponseSchemaParameters | Unset
         if isinstance(_parameters, Unset):
             parameters = UNSET
         else:
@@ -82,7 +87,7 @@ class ResolveParametersResponseSchema:
         return resolve_parameters_response_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

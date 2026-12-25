@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class PropagationTargetResultStatus(str, Enum):
+class PropagationTargetResultStatus(StrEnum):
     ERROR = "error"
     SKIPPED = "skipped"
     UNCHANGED = "unchanged"

@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -18,23 +21,23 @@ T = TypeVar("T", bound="ResolveResponseSchema")
 class ResolveResponseSchema:
     """
     Attributes:
-        items (List['ResolvedItemSchema']):
+        items (list[ResolvedItemSchema]):
         length (int):
-        trace_only (Union[None, Unset, bool]):
-        root (Union['ResolveResponseSchemaRootType0', None, Unset]):
-        resolver (Union['EffectiveResolverSchema', None, Unset]):
+        trace_only (bool | None | Unset):
+        root (None | ResolveResponseSchemaRootType0 | Unset):
+        resolver (EffectiveResolverSchema | None | Unset):
     """
 
-    items: List["ResolvedItemSchema"]
+    items: list[ResolvedItemSchema]
     length: int
-    trace_only: Union[None, Unset, bool] = UNSET
-    root: Union["ResolveResponseSchemaRootType0", None, Unset] = UNSET
-    resolver: Union["EffectiveResolverSchema", None, Unset] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    trace_only: bool | None | Unset = UNSET
+    root: None | ResolveResponseSchemaRootType0 | Unset = UNSET
+    resolver: EffectiveResolverSchema | None | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        from ..models.effective_resolver_schema import EffectiveResolverSchema
-        from ..models.resolve_response_schema_root_type_0 import ResolveResponseSchemaRootType0
+    def to_dict(self) -> dict[str, Any]:
+        from ..models.effective_resolver_schema import EffectiveResolverSchema  # noqa: PLC0415
+        from ..models.resolve_response_schema_root_type_0 import ResolveResponseSchemaRootType0  # noqa: PLC0415
 
         items = []
         for items_item_data in self.items:
@@ -43,13 +46,13 @@ class ResolveResponseSchema:
 
         length = self.length
 
-        trace_only: Union[None, Unset, bool]
+        trace_only: bool | None | Unset
         if isinstance(self.trace_only, Unset):
             trace_only = UNSET
         else:
             trace_only = self.trace_only
 
-        root: Union[Dict[str, Any], None, Unset]
+        root: dict[str, Any] | None | Unset
         if isinstance(self.root, Unset):
             root = UNSET
         elif isinstance(self.root, ResolveResponseSchemaRootType0):
@@ -57,7 +60,7 @@ class ResolveResponseSchema:
         else:
             root = self.root
 
-        resolver: Union[Dict[str, Any], None, Unset]
+        resolver: dict[str, Any] | None | Unset
         if isinstance(self.resolver, Unset):
             resolver = UNSET
         elif isinstance(self.resolver, EffectiveResolverSchema):
@@ -65,7 +68,7 @@ class ResolveResponseSchema:
         else:
             resolver = self.resolver
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -83,12 +86,12 @@ class ResolveResponseSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.effective_resolver_schema import EffectiveResolverSchema
-        from ..models.resolve_response_schema_root_type_0 import ResolveResponseSchemaRootType0
-        from ..models.resolved_item_schema import ResolvedItemSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.effective_resolver_schema import EffectiveResolverSchema  # noqa: PLC0415
+        from ..models.resolve_response_schema_root_type_0 import ResolveResponseSchemaRootType0  # noqa: PLC0415
+        from ..models.resolved_item_schema import ResolvedItemSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         items = []
         _items = d.pop("items")
         for items_item_data in _items:
@@ -98,16 +101,16 @@ class ResolveResponseSchema:
 
         length = d.pop("length")
 
-        def _parse_trace_only(data: object) -> Union[None, Unset, bool]:
+        def _parse_trace_only(data: object) -> bool | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, bool], data)
+            return cast(bool | None | Unset, data)
 
         trace_only = _parse_trace_only(d.pop("trace_only", UNSET))
 
-        def _parse_root(data: object) -> Union["ResolveResponseSchemaRootType0", None, Unset]:
+        def _parse_root(data: object) -> None | ResolveResponseSchemaRootType0 | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -118,13 +121,13 @@ class ResolveResponseSchema:
                 root_type_0 = ResolveResponseSchemaRootType0.from_dict(data)
 
                 return root_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["ResolveResponseSchemaRootType0", None, Unset], data)
+            return cast(None | ResolveResponseSchemaRootType0 | Unset, data)
 
         root = _parse_root(d.pop("root", UNSET))
 
-        def _parse_resolver(data: object) -> Union["EffectiveResolverSchema", None, Unset]:
+        def _parse_resolver(data: object) -> EffectiveResolverSchema | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -135,9 +138,9 @@ class ResolveResponseSchema:
                 resolver_type_0 = EffectiveResolverSchema.from_dict(data)
 
                 return resolver_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["EffectiveResolverSchema", None, Unset], data)
+            return cast(EffectiveResolverSchema | None | Unset, data)
 
         resolver = _parse_resolver(d.pop("resolver", UNSET))
 
@@ -153,7 +156,7 @@ class ResolveResponseSchema:
         return resolve_response_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

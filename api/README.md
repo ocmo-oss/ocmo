@@ -87,7 +87,7 @@ Common variables:
 | `DJANGO_DEBUG` | `True` / `False` |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated host names |
 | `POSTGRES_*` | Database connection (`HOST`, `PORT`, `DB`, `USER`, `PASSWORD`) |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB` | Redis when using worker or Redis-backed resolve |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB` | Valkey/Redis (task queue; optional Redis-backed resolve/cache) |
 | `OIDC_*` | Discovery, JWKS, issuer, client ID, audiences, Swagger redirect |
 | `OCMO_MASTER_KEY` | Base64 master key for secret encryption |
 | `OCMO_PUBLIC_URL` | Public gateway URL for absolute download links |

@@ -1,7 +1,7 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -9,8 +9,8 @@ from ...models.get_config_metadata_schema_response import GetConfigMetadataSchem
 from ...types import Response
 
 
-def _get_kwargs() -> Dict[str, Any]:
-    _kwargs: Dict[str, Any] = {
+def _get_kwargs() -> dict[str, Any]:
+    _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/~config-metadata-schema",
     }
@@ -19,12 +19,13 @@ def _get_kwargs() -> Dict[str, Any]:
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[GetConfigMetadataSchemaResponse]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> GetConfigMetadataSchemaResponse | None:
     if response.status_code == 200:
         response_200 = GetConfigMetadataSchemaResponse.from_dict(response.json())
 
         return response_200
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -32,7 +33,7 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
 ) -> Response[GetConfigMetadataSchemaResponse]:
     return Response(
         status_code=HTTPStatus(response.status_code),
@@ -52,7 +53,7 @@ def sync_detailed(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[GetConfigMetadataSchemaResponse]
@@ -70,14 +71,14 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-) -> Optional[GetConfigMetadataSchemaResponse]:
+) -> GetConfigMetadataSchemaResponse | None:
     """Config metadata block JSON Schema
 
      Return JSON Schema for the top-level config metadata block (e.g. ``_ocmo``).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         GetConfigMetadataSchemaResponse
@@ -98,7 +99,7 @@ async def asyncio_detailed(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[GetConfigMetadataSchemaResponse]
@@ -114,14 +115,14 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-) -> Optional[GetConfigMetadataSchemaResponse]:
+) -> GetConfigMetadataSchemaResponse | None:
     """Config metadata block JSON Schema
 
      Return JSON Schema for the top-level config metadata block (e.g. ``_ocmo``).
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         GetConfigMetadataSchemaResponse

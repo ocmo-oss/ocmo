@@ -1,4 +1,7 @@
-from typing import Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -12,92 +15,92 @@ T = TypeVar("T", bound="NamespacePatchSchema")
 class NamespacePatchSchema:
     """
     Attributes:
-        name (Union[None, Unset, str]): New namespace name
-        description (Union[None, Unset, str]): Updated description. Markdown supported
-        permissions_tag (Union[None, Unset, str]):
-        webhooks_tag (Union[None, Unset, str]):
-        git_sync_tag (Union[None, Unset, str]):
-        change_requests_enabled (Union[None, Unset, bool]):
-        change_requests_required_approvals (Union[None, Unset, int]):
-        change_requests_auto_reject_on_new_version (Union[None, Unset, bool]):
-        change_requests_max_open_per_user_per_resource (Union[None, Unset, int]):
-        change_requests_reset_approvals_on_change (Union[None, Unset, bool]):
+        name (None | str | Unset): New namespace name
+        description (None | str | Unset): Updated description. Markdown supported
+        permissions_tag (None | str | Unset):
+        webhooks_tag (None | str | Unset):
+        git_sync_tag (None | str | Unset):
+        change_requests_enabled (bool | None | Unset):
+        change_requests_required_approvals (int | None | Unset):
+        change_requests_auto_reject_on_new_version (bool | None | Unset):
+        change_requests_max_open_per_user_per_resource (int | None | Unset):
+        change_requests_reset_approvals_on_change (bool | None | Unset):
     """
 
-    name: Union[None, Unset, str] = UNSET
-    description: Union[None, Unset, str] = UNSET
-    permissions_tag: Union[None, Unset, str] = UNSET
-    webhooks_tag: Union[None, Unset, str] = UNSET
-    git_sync_tag: Union[None, Unset, str] = UNSET
-    change_requests_enabled: Union[None, Unset, bool] = UNSET
-    change_requests_required_approvals: Union[None, Unset, int] = UNSET
-    change_requests_auto_reject_on_new_version: Union[None, Unset, bool] = UNSET
-    change_requests_max_open_per_user_per_resource: Union[None, Unset, int] = UNSET
-    change_requests_reset_approvals_on_change: Union[None, Unset, bool] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    name: None | str | Unset = UNSET
+    description: None | str | Unset = UNSET
+    permissions_tag: None | str | Unset = UNSET
+    webhooks_tag: None | str | Unset = UNSET
+    git_sync_tag: None | str | Unset = UNSET
+    change_requests_enabled: bool | None | Unset = UNSET
+    change_requests_required_approvals: int | None | Unset = UNSET
+    change_requests_auto_reject_on_new_version: bool | None | Unset = UNSET
+    change_requests_max_open_per_user_per_resource: int | None | Unset = UNSET
+    change_requests_reset_approvals_on_change: bool | None | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        name: Union[None, Unset, str]
+    def to_dict(self) -> dict[str, Any]:
+        name: None | str | Unset
         if isinstance(self.name, Unset):
             name = UNSET
         else:
             name = self.name
 
-        description: Union[None, Unset, str]
+        description: None | str | Unset
         if isinstance(self.description, Unset):
             description = UNSET
         else:
             description = self.description
 
-        permissions_tag: Union[None, Unset, str]
+        permissions_tag: None | str | Unset
         if isinstance(self.permissions_tag, Unset):
             permissions_tag = UNSET
         else:
             permissions_tag = self.permissions_tag
 
-        webhooks_tag: Union[None, Unset, str]
+        webhooks_tag: None | str | Unset
         if isinstance(self.webhooks_tag, Unset):
             webhooks_tag = UNSET
         else:
             webhooks_tag = self.webhooks_tag
 
-        git_sync_tag: Union[None, Unset, str]
+        git_sync_tag: None | str | Unset
         if isinstance(self.git_sync_tag, Unset):
             git_sync_tag = UNSET
         else:
             git_sync_tag = self.git_sync_tag
 
-        change_requests_enabled: Union[None, Unset, bool]
+        change_requests_enabled: bool | None | Unset
         if isinstance(self.change_requests_enabled, Unset):
             change_requests_enabled = UNSET
         else:
             change_requests_enabled = self.change_requests_enabled
 
-        change_requests_required_approvals: Union[None, Unset, int]
+        change_requests_required_approvals: int | None | Unset
         if isinstance(self.change_requests_required_approvals, Unset):
             change_requests_required_approvals = UNSET
         else:
             change_requests_required_approvals = self.change_requests_required_approvals
 
-        change_requests_auto_reject_on_new_version: Union[None, Unset, bool]
+        change_requests_auto_reject_on_new_version: bool | None | Unset
         if isinstance(self.change_requests_auto_reject_on_new_version, Unset):
             change_requests_auto_reject_on_new_version = UNSET
         else:
             change_requests_auto_reject_on_new_version = self.change_requests_auto_reject_on_new_version
 
-        change_requests_max_open_per_user_per_resource: Union[None, Unset, int]
+        change_requests_max_open_per_user_per_resource: int | None | Unset
         if isinstance(self.change_requests_max_open_per_user_per_resource, Unset):
             change_requests_max_open_per_user_per_resource = UNSET
         else:
             change_requests_max_open_per_user_per_resource = self.change_requests_max_open_per_user_per_resource
 
-        change_requests_reset_approvals_on_change: Union[None, Unset, bool]
+        change_requests_reset_approvals_on_change: bool | None | Unset
         if isinstance(self.change_requests_reset_approvals_on_change, Unset):
             change_requests_reset_approvals_on_change = UNSET
         else:
             change_requests_reset_approvals_on_change = self.change_requests_reset_approvals_on_change
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
         if name is not UNSET:
@@ -126,102 +129,102 @@ class NamespacePatchSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        d = src_dict.copy()
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
 
-        def _parse_name(data: object) -> Union[None, Unset, str]:
+        def _parse_name(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         name = _parse_name(d.pop("name", UNSET))
 
-        def _parse_description(data: object) -> Union[None, Unset, str]:
+        def _parse_description(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         description = _parse_description(d.pop("description", UNSET))
 
-        def _parse_permissions_tag(data: object) -> Union[None, Unset, str]:
+        def _parse_permissions_tag(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         permissions_tag = _parse_permissions_tag(d.pop("permissions_tag", UNSET))
 
-        def _parse_webhooks_tag(data: object) -> Union[None, Unset, str]:
+        def _parse_webhooks_tag(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         webhooks_tag = _parse_webhooks_tag(d.pop("webhooks_tag", UNSET))
 
-        def _parse_git_sync_tag(data: object) -> Union[None, Unset, str]:
+        def _parse_git_sync_tag(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         git_sync_tag = _parse_git_sync_tag(d.pop("git_sync_tag", UNSET))
 
-        def _parse_change_requests_enabled(data: object) -> Union[None, Unset, bool]:
+        def _parse_change_requests_enabled(data: object) -> bool | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, bool], data)
+            return cast(bool | None | Unset, data)
 
         change_requests_enabled = _parse_change_requests_enabled(d.pop("change_requests_enabled", UNSET))
 
-        def _parse_change_requests_required_approvals(data: object) -> Union[None, Unset, int]:
+        def _parse_change_requests_required_approvals(data: object) -> int | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, int], data)
+            return cast(int | None | Unset, data)
 
         change_requests_required_approvals = _parse_change_requests_required_approvals(
             d.pop("change_requests_required_approvals", UNSET)
         )
 
-        def _parse_change_requests_auto_reject_on_new_version(data: object) -> Union[None, Unset, bool]:
+        def _parse_change_requests_auto_reject_on_new_version(data: object) -> bool | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, bool], data)
+            return cast(bool | None | Unset, data)
 
         change_requests_auto_reject_on_new_version = _parse_change_requests_auto_reject_on_new_version(
             d.pop("change_requests_auto_reject_on_new_version", UNSET)
         )
 
-        def _parse_change_requests_max_open_per_user_per_resource(data: object) -> Union[None, Unset, int]:
+        def _parse_change_requests_max_open_per_user_per_resource(data: object) -> int | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, int], data)
+            return cast(int | None | Unset, data)
 
         change_requests_max_open_per_user_per_resource = _parse_change_requests_max_open_per_user_per_resource(
             d.pop("change_requests_max_open_per_user_per_resource", UNSET)
         )
 
-        def _parse_change_requests_reset_approvals_on_change(data: object) -> Union[None, Unset, bool]:
+        def _parse_change_requests_reset_approvals_on_change(data: object) -> bool | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, bool], data)
+            return cast(bool | None | Unset, data)
 
         change_requests_reset_approvals_on_change = _parse_change_requests_reset_approvals_on_change(
             d.pop("change_requests_reset_approvals_on_change", UNSET)
@@ -244,7 +247,7 @@ class NamespacePatchSchema:
         return namespace_patch_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

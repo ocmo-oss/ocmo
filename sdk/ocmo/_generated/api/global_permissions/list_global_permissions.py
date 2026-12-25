@@ -1,7 +1,7 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -11,10 +11,10 @@ from ...types import UNSET, Response, Unset
 
 def _get_kwargs(
     *,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["limit"] = limit
 
@@ -22,7 +22,7 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/global-permissions/",
         "params": params,
@@ -32,12 +32,13 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[GlobalPermissionRulesListSchema]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> GlobalPermissionRulesListSchema | None:
     if response.status_code == 200:
         response_200 = GlobalPermissionRulesListSchema.from_dict(response.json())
 
         return response_200
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -45,7 +46,7 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
 ) -> Response[GlobalPermissionRulesListSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
@@ -58,20 +59,20 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
 ) -> Response[GlobalPermissionRulesListSchema]:
     """List Global Permissions
 
      Return all Global Permission rules in evaluation order.
 
     Args:
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[GlobalPermissionRulesListSchema]
@@ -92,20 +93,20 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[GlobalPermissionRulesListSchema]:
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> GlobalPermissionRulesListSchema | None:
     """List Global Permissions
 
      Return all Global Permission rules in evaluation order.
 
     Args:
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         GlobalPermissionRulesListSchema
@@ -121,20 +122,20 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
 ) -> Response[GlobalPermissionRulesListSchema]:
     """List Global Permissions
 
      Return all Global Permission rules in evaluation order.
 
     Args:
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[GlobalPermissionRulesListSchema]
@@ -153,20 +154,20 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[GlobalPermissionRulesListSchema]:
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> GlobalPermissionRulesListSchema | None:
     """List Global Permissions
 
      Return all Global Permission rules in evaluation order.
 
     Args:
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         GlobalPermissionRulesListSchema

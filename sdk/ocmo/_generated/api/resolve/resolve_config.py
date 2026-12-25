@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -13,18 +14,18 @@ def _get_kwargs(
     namespace: str,
     path: str,
     *,
-    version: Union[Unset, str] = "latest",
-    cast: Union[None, Unset, str] = UNSET,
-    trace_only: Union[Unset, bool] = False,
-    mark_stable: Union[Unset, bool] = False,
-    ignore_configs_with_missing_tags: Union[Unset, bool] = False,
-    no_creds: Union[Unset, bool] = False,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    version: str | Unset = "latest",
+    cast: None | str | Unset = UNSET,
+    trace_only: bool | Unset = False,
+    mark_stable: bool | Unset = False,
+    ignore_configs_with_missing_tags: bool | Unset = False,
+    no_creds: bool | Unset = False,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["version"] = version
 
-    json_cast: Union[None, Unset, str]
+    json_cast: None | str | Unset
     if isinstance(cast, Unset):
         json_cast = UNSET
     else:
@@ -41,22 +42,24 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": f"/api/v1/ns/{namespace}/~resolve/{path}",
+        "url": "/api/v1/ns/{namespace}/~resolve/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
     return _kwargs
 
 
-def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[ResolveResponseSchema]:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Response) -> ResolveResponseSchema | None:
     if response.status_code == 200:
         response_200 = ResolveResponseSchema.from_dict(response.json())
 
         return response_200
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -64,7 +67,7 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
 ) -> Response[ResolveResponseSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
@@ -79,12 +82,12 @@ def sync_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    version: Union[Unset, str] = "latest",
-    cast: Union[None, Unset, str] = UNSET,
-    trace_only: Union[Unset, bool] = False,
-    mark_stable: Union[Unset, bool] = False,
-    ignore_configs_with_missing_tags: Union[Unset, bool] = False,
-    no_creds: Union[Unset, bool] = False,
+    version: str | Unset = "latest",
+    cast: None | str | Unset = UNSET,
+    trace_only: bool | Unset = False,
+    mark_stable: bool | Unset = False,
+    ignore_configs_with_missing_tags: bool | Unset = False,
+    no_creds: bool | Unset = False,
 ) -> Response[ResolveResponseSchema]:
     """Resolve Config
 
@@ -108,16 +111,16 @@ def sync_detailed(
     Args:
         namespace (str):
         path (str):
-        version (Union[Unset, str]):  Default: 'latest'.
-        cast (Union[None, Unset, str]):
-        trace_only (Union[Unset, bool]):  Default: False.
-        mark_stable (Union[Unset, bool]):  Default: False.
-        ignore_configs_with_missing_tags (Union[Unset, bool]):  Default: False.
-        no_creds (Union[Unset, bool]):  Default: False.
+        version (str | Unset):  Default: 'latest'.
+        cast (None | str | Unset):
+        trace_only (bool | Unset):  Default: False.
+        mark_stable (bool | Unset):  Default: False.
+        ignore_configs_with_missing_tags (bool | Unset):  Default: False.
+        no_creds (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[ResolveResponseSchema]
@@ -146,13 +149,13 @@ def sync(
     path: str,
     *,
     client: AuthenticatedClient,
-    version: Union[Unset, str] = "latest",
-    cast: Union[None, Unset, str] = UNSET,
-    trace_only: Union[Unset, bool] = False,
-    mark_stable: Union[Unset, bool] = False,
-    ignore_configs_with_missing_tags: Union[Unset, bool] = False,
-    no_creds: Union[Unset, bool] = False,
-) -> Optional[ResolveResponseSchema]:
+    version: str | Unset = "latest",
+    cast: None | str | Unset = UNSET,
+    trace_only: bool | Unset = False,
+    mark_stable: bool | Unset = False,
+    ignore_configs_with_missing_tags: bool | Unset = False,
+    no_creds: bool | Unset = False,
+) -> ResolveResponseSchema | None:
     """Resolve Config
 
      Resolve a Config (or every Config under a folder path) through the
@@ -175,16 +178,16 @@ def sync(
     Args:
         namespace (str):
         path (str):
-        version (Union[Unset, str]):  Default: 'latest'.
-        cast (Union[None, Unset, str]):
-        trace_only (Union[Unset, bool]):  Default: False.
-        mark_stable (Union[Unset, bool]):  Default: False.
-        ignore_configs_with_missing_tags (Union[Unset, bool]):  Default: False.
-        no_creds (Union[Unset, bool]):  Default: False.
+        version (str | Unset):  Default: 'latest'.
+        cast (None | str | Unset):
+        trace_only (bool | Unset):  Default: False.
+        mark_stable (bool | Unset):  Default: False.
+        ignore_configs_with_missing_tags (bool | Unset):  Default: False.
+        no_creds (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         ResolveResponseSchema
@@ -208,12 +211,12 @@ async def asyncio_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    version: Union[Unset, str] = "latest",
-    cast: Union[None, Unset, str] = UNSET,
-    trace_only: Union[Unset, bool] = False,
-    mark_stable: Union[Unset, bool] = False,
-    ignore_configs_with_missing_tags: Union[Unset, bool] = False,
-    no_creds: Union[Unset, bool] = False,
+    version: str | Unset = "latest",
+    cast: None | str | Unset = UNSET,
+    trace_only: bool | Unset = False,
+    mark_stable: bool | Unset = False,
+    ignore_configs_with_missing_tags: bool | Unset = False,
+    no_creds: bool | Unset = False,
 ) -> Response[ResolveResponseSchema]:
     """Resolve Config
 
@@ -237,16 +240,16 @@ async def asyncio_detailed(
     Args:
         namespace (str):
         path (str):
-        version (Union[Unset, str]):  Default: 'latest'.
-        cast (Union[None, Unset, str]):
-        trace_only (Union[Unset, bool]):  Default: False.
-        mark_stable (Union[Unset, bool]):  Default: False.
-        ignore_configs_with_missing_tags (Union[Unset, bool]):  Default: False.
-        no_creds (Union[Unset, bool]):  Default: False.
+        version (str | Unset):  Default: 'latest'.
+        cast (None | str | Unset):
+        trace_only (bool | Unset):  Default: False.
+        mark_stable (bool | Unset):  Default: False.
+        ignore_configs_with_missing_tags (bool | Unset):  Default: False.
+        no_creds (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[ResolveResponseSchema]
@@ -273,13 +276,13 @@ async def asyncio(
     path: str,
     *,
     client: AuthenticatedClient,
-    version: Union[Unset, str] = "latest",
-    cast: Union[None, Unset, str] = UNSET,
-    trace_only: Union[Unset, bool] = False,
-    mark_stable: Union[Unset, bool] = False,
-    ignore_configs_with_missing_tags: Union[Unset, bool] = False,
-    no_creds: Union[Unset, bool] = False,
-) -> Optional[ResolveResponseSchema]:
+    version: str | Unset = "latest",
+    cast: None | str | Unset = UNSET,
+    trace_only: bool | Unset = False,
+    mark_stable: bool | Unset = False,
+    ignore_configs_with_missing_tags: bool | Unset = False,
+    no_creds: bool | Unset = False,
+) -> ResolveResponseSchema | None:
     """Resolve Config
 
      Resolve a Config (or every Config under a folder path) through the
@@ -302,16 +305,16 @@ async def asyncio(
     Args:
         namespace (str):
         path (str):
-        version (Union[Unset, str]):  Default: 'latest'.
-        cast (Union[None, Unset, str]):
-        trace_only (Union[Unset, bool]):  Default: False.
-        mark_stable (Union[Unset, bool]):  Default: False.
-        ignore_configs_with_missing_tags (Union[Unset, bool]):  Default: False.
-        no_creds (Union[Unset, bool]):  Default: False.
+        version (str | Unset):  Default: 'latest'.
+        cast (None | str | Unset):
+        trace_only (bool | Unset):  Default: False.
+        mark_stable (bool | Unset):  Default: False.
+        ignore_configs_with_missing_tags (bool | Unset):  Default: False.
+        no_creds (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         ResolveResponseSchema

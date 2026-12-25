@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Type, TypeVar, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -26,10 +29,10 @@ class ResolverWhoAmISchema:
     identifier: Any
     display_name: Any
     access_scope: str
-    resolver_details: "ResolverWhoAmIDetails"
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    resolver_details: ResolverWhoAmIDetails
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         auth_type = self.auth_type
 
         identifier = self.identifier
@@ -40,7 +43,7 @@ class ResolverWhoAmISchema:
 
         resolver_details = self.resolver_details.to_dict()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -55,10 +58,10 @@ class ResolverWhoAmISchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.resolver_who_am_i_details import ResolverWhoAmIDetails
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.resolver_who_am_i_details import ResolverWhoAmIDetails  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         auth_type = cast(Literal["resolver"], d.pop("auth_type"))
         if auth_type != "resolver":
             raise ValueError(f"auth_type must match const 'resolver', got '{auth_type}'")
@@ -83,7 +86,7 @@ class ResolverWhoAmISchema:
         return resolver_who_am_i_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

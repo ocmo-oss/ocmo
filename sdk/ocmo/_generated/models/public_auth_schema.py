@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -18,13 +21,13 @@ class PublicAuthSchema:
         oidc (PublicOidcAuthSchema): Browser-facing OIDC settings for interactive clients (SPA, CLI auth code flow).
     """
 
-    oidc: "PublicOidcAuthSchema"
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    oidc: PublicOidcAuthSchema
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         oidc = self.oidc.to_dict()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -35,10 +38,10 @@ class PublicAuthSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.public_oidc_auth_schema import PublicOidcAuthSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.public_oidc_auth_schema import PublicOidcAuthSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         oidc = PublicOidcAuthSchema.from_dict(d.pop("oidc"))
 
         public_auth_schema = cls(
@@ -49,7 +52,7 @@ class PublicAuthSchema:
         return public_auth_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

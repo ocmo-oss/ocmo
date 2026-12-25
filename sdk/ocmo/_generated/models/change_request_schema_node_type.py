@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ChangeRequestSchemaNodeType(str, Enum):
+class ChangeRequestSchemaNodeType(StrEnum):
     CONFIG = "config"
     SECRET = "secret"
     TEMPLATE = "template"

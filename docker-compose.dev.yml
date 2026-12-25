@@ -3,13 +3,10 @@
 # WARNING: Insecure defaults (Dex OIDC, DJANGO_SECRET_KEY, POSTGRES_PASSWORD, OCMO_MASTER_KEY).
 # For local use only — never expose this stack to an untrusted network. See SECURITY.md.
 #
-# Includes Postgres, Redis, Dex OIDC, API, frontend, and gateway with dev images
+# Includes Postgres, Valkey, Dex OIDC, API, worker, frontend, and gateway with dev images
 # and source bind-mounts. For Vite HMR, add docker-compose.hmr.yml:
 #
 #   docker compose -f docker-compose.dev.yml -f docker-compose.hmr.yml up
-#
-# RQ worker (requires Redis profile or default redis service):
-#   docker compose -f docker-compose.dev.yml --profile worker up
 
 services:
   postgres:
@@ -31,17 +28,16 @@ services:
     networks:
       - ocmo-network
 
-  redis:
-    profiles: ["worker", "resolve-redis"]
-    image: redis:7-alpine
-    container_name: ocmo-redis
-    command: redis-server --appendonly yes
+  valkey:
+    image: valkey/valkey:8-alpine
+    container_name: ocmo-valkey
+    command: valkey-server --appendonly yes
     volumes:
-      - redis_data:/data
+      - valkey_data:/data
     ports:
       - "${REDIS_PORT:-6379}:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -81,7 +77,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ocmoapi1906031218435}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
-      REDIS_HOST: redis
+      REDIS_HOST: valkey
       REDIS_PORT: 6379
       REDIS_DB: 0
       OIDC_DISCOVERY_DOCUMENT_URL: ${OIDC_DISCOVERY_DOCUMENT_URL:-http://oidc-provider:9000/dex/.well-known/openid-configuration}
@@ -111,8 +107,56 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      valkey:
+        condition: service_healthy
       oidc-provider:
         condition: service_healthy
+    networks:
+      - ocmo-network
+
+  webhook-sink:
+    build:
+      context: ./docker/webhook-sink
+      dockerfile: Dockerfile
+    image: ocmo-webhook-sink:latest
+    container_name: ocmo-webhook-sink
+    ports:
+      - "${WEBHOOK_SINK_PORT:-9191}:8080"
+    networks:
+      - ocmo-network
+
+  worker:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.dev
+    image: ocmo-api-dev:latest
+    container_name: ocmo-worker
+    environment:
+      DJANGO_SETTINGS_MODULE: ocmoapi.settings
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-dev-key}
+      POSTGRES_DB: ${POSTGRES_DB:-ocmoapi}
+      POSTGRES_USER: ${POSTGRES_USER:-ocmoapi-user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ocmoapi1906031218435}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      REDIS_HOST: valkey
+      REDIS_PORT: 6379
+      REDIS_DB: 0
+      OCMO_MASTER_KEY: ${OCMO_MASTER_KEY:-ZDPuvW6Hx/1UxDK7K/CydLouVKtJl24nbHyb2EkvTzs=}
+      GIT_SYNC_TEMP_DIR: /tmp/git-sync
+      GIT_SYNC_LOG_DIR: /var/log/ocmo-api/sync
+    volumes:
+      - ./api:/app
+      - git_sync_logs:/var/log/ocmo-api/sync
+      - git_sync_temp:/tmp/git-sync
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      webhook-sink:
+        condition: service_started
+    command: ["bash", "/app/docker/entrypoint.worker.dev.sh"]
     networks:
       - ocmo-network
 
@@ -136,7 +180,7 @@ services:
     ports:
       - "${GATEWAY_PORT:-8080}:80"
     environment:
-      REDIS_HOST: redis
+      REDIS_HOST: valkey
       REDIS_PORT: 6379
       # Static frontend image (nginx on :80). HMR overlay sets :3000 (Vite).
       OCMO_FRONTEND_UPSTREAM: http://frontend:80
@@ -149,52 +193,14 @@ services:
         condition: service_started
       frontend:
         condition: service_started
-      redis:
+      valkey:
         condition: service_healthy
-        required: false
-    networks:
-      - ocmo-network
-
-  rq-worker:
-    profiles: ["worker"]
-    build:
-      context: ./api
-      dockerfile: Dockerfile.dev
-    image: ocmo-api-dev:latest
-    container_name: ocmo-rq-worker
-    environment:
-      DJANGO_SETTINGS_MODULE: ocmoapi.settings
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-dev-key}
-      POSTGRES_DB: ${POSTGRES_DB:-ocmoapi}
-      POSTGRES_USER: ${POSTGRES_USER:-ocmoapi-user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ocmoapi1906031218435}
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_DB: 0
-      GIT_SYNC_TEMP_DIR: /tmp/git-sync
-      GIT_SYNC_LOG_DIR: /var/log/ocmo-api/sync
-    volumes:
-      - ./api:/app
-      - git_sync_logs:/var/log/ocmo-api/sync
-      - git_sync_temp:/tmp/git-sync
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    command: >
-      sh -c "
-        mkdir -p /var/log/ocmo-api/sync /tmp/git-sync &&
-        uv run python manage.py rqworker git_sync default
-      "
     networks:
       - ocmo-network
 
 volumes:
   postgres_data:
-  redis_data:
+  valkey_data:
   ocmo_artifacts:
   git_sync_logs:
   git_sync_temp:

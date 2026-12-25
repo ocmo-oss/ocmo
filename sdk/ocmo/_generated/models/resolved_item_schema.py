@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -24,43 +27,43 @@ class ResolvedItemSchema:
             name (str):
             version (int):
             format_ (str):
-            url (Union[None, Unset, str]):
-            checksum (Union[None, Unset, str]):
-            trace (Union[Unset, ResolvedItemSchemaTrace]):
+            url (None | str | Unset):
+            checksum (None | str | Unset):
+            trace (ResolvedItemSchemaTrace | Unset):
     """
 
     name: str
     version: int
     format_: str
-    url: Union[None, Unset, str] = UNSET
-    checksum: Union[None, Unset, str] = UNSET
-    trace: Union[Unset, "ResolvedItemSchemaTrace"] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    url: None | str | Unset = UNSET
+    checksum: None | str | Unset = UNSET
+    trace: ResolvedItemSchemaTrace | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         name = self.name
 
         version = self.version
 
         format_ = self.format_
 
-        url: Union[None, Unset, str]
+        url: None | str | Unset
         if isinstance(self.url, Unset):
             url = UNSET
         else:
             url = self.url
 
-        checksum: Union[None, Unset, str]
+        checksum: None | str | Unset
         if isinstance(self.checksum, Unset):
             checksum = UNSET
         else:
             checksum = self.checksum
 
-        trace: Union[Unset, Dict[str, Any]] = UNSET
+        trace: dict[str, Any] | Unset = UNSET
         if not isinstance(self.trace, Unset):
             trace = self.trace.to_dict()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -79,36 +82,36 @@ class ResolvedItemSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.resolved_item_schema_trace import ResolvedItemSchemaTrace
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.resolved_item_schema_trace import ResolvedItemSchemaTrace  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         name = d.pop("name")
 
         version = d.pop("version")
 
         format_ = d.pop("format")
 
-        def _parse_url(data: object) -> Union[None, Unset, str]:
+        def _parse_url(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         url = _parse_url(d.pop("url", UNSET))
 
-        def _parse_checksum(data: object) -> Union[None, Unset, str]:
+        def _parse_checksum(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         checksum = _parse_checksum(d.pop("checksum", UNSET))
 
         _trace = d.pop("trace", UNSET)
-        trace: Union[Unset, ResolvedItemSchemaTrace]
+        trace: ResolvedItemSchemaTrace | Unset
         if isinstance(_trace, Unset):
             trace = UNSET
         else:
@@ -127,7 +130,7 @@ class ResolvedItemSchema:
         return resolved_item_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

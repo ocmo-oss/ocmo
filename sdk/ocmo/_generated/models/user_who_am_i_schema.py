@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -21,17 +24,17 @@ class UserWhoAmISchema:
         identifier (Any): OIDC subject or configured user id claim
         display_name (Any): Human-readable identity label
         user_details (UserWhoAmIDetails): OIDC-specific identity fields.
-        access_scope (Union[Unset, str]): Subtree scope for tree operations; empty for OIDC users Default: ''.
+        access_scope (str | Unset): Subtree scope for tree operations; empty for OIDC users Default: ''.
     """
 
     auth_type: Literal["user"]
     identifier: Any
     display_name: Any
-    user_details: "UserWhoAmIDetails"
-    access_scope: Union[Unset, str] = ""
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    user_details: UserWhoAmIDetails
+    access_scope: str | Unset = ""
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         auth_type = self.auth_type
 
         identifier = self.identifier
@@ -42,7 +45,7 @@ class UserWhoAmISchema:
 
         access_scope = self.access_scope
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -58,10 +61,10 @@ class UserWhoAmISchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.user_who_am_i_details import UserWhoAmIDetails
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.user_who_am_i_details import UserWhoAmIDetails  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         auth_type = cast(Literal["user"], d.pop("auth_type"))
         if auth_type != "user":
             raise ValueError(f"auth_type must match const 'user', got '{auth_type}'")
@@ -86,7 +89,7 @@ class UserWhoAmISchema:
         return user_who_am_i_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

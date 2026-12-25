@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ChangeRequestReferrerSchemaNodeType(str, Enum):
+class ChangeRequestReferrerSchemaNodeType(StrEnum):
     CONFIG = "config"
     SECRET = "secret"
     TEMPLATE = "template"

@@ -528,7 +528,7 @@ class WebhookDispatchUnitTests(TestCase):
 
     def test_delivery_failure_does_not_propagate(self):
         self._set_webhooks(_WEBHOOKS_CFG)
-        with patch("requests.post", side_effect=Exception("timeout")):
+        with patch("core.tasks.registry._submit"):
             with self.captureOnCommitCallbacks(execute=True):
                 self._mgr().dispatch(self._event("config.updated"))
 
@@ -879,7 +879,7 @@ webhooks:
     # --- delivery failure isolation ---
 
     def test_delivery_failure_does_not_fail_api(self):
-        with patch("requests.post", side_effect=Exception("network error")):
+        with patch("core.tasks.registry._submit"):
             with self.captureOnCommitCallbacks(execute=True):
                 resp = self.client.post(
                     f"/api/v1/ns/{self.ns.name}/~config/~create/app/isolated",

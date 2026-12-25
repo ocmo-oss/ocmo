@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -14,24 +17,24 @@ T = TypeVar("T", bound="NavigationSchema")
 class NavigationSchema:
     """
     Attributes:
-        item (Union['TreeNavigationNodeSchema', None]):
-        children (List['TreeNavigationNodeSchema']):
+        item (None | TreeNavigationNodeSchema):
+        children (list[TreeNavigationNodeSchema]):
         children_count (int): Total number of child nodes (before pagination)
-        breadcrumbs (List[str]):
+        breadcrumbs (list[str]):
         is_leaf (bool):
     """
 
-    item: Union["TreeNavigationNodeSchema", None]
-    children: List["TreeNavigationNodeSchema"]
+    item: None | TreeNavigationNodeSchema
+    children: list[TreeNavigationNodeSchema]
     children_count: int
-    breadcrumbs: List[str]
+    breadcrumbs: list[str]
     is_leaf: bool
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        from ..models.tree_navigation_node_schema import TreeNavigationNodeSchema
+    def to_dict(self) -> dict[str, Any]:
+        from ..models.tree_navigation_node_schema import TreeNavigationNodeSchema  # noqa: PLC0415
 
-        item: Union[Dict[str, Any], None]
+        item: dict[str, Any] | None
         if isinstance(self.item, TreeNavigationNodeSchema):
             item = self.item.to_dict()
         else:
@@ -48,7 +51,7 @@ class NavigationSchema:
 
         is_leaf = self.is_leaf
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -63,12 +66,12 @@ class NavigationSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.tree_navigation_node_schema import TreeNavigationNodeSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.tree_navigation_node_schema import TreeNavigationNodeSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
 
-        def _parse_item(data: object) -> Union["TreeNavigationNodeSchema", None]:
+        def _parse_item(data: object) -> None | TreeNavigationNodeSchema:
             if data is None:
                 return data
             try:
@@ -77,9 +80,9 @@ class NavigationSchema:
                 item_type_0 = TreeNavigationNodeSchema.from_dict(data)
 
                 return item_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["TreeNavigationNodeSchema", None], data)
+            return cast(None | TreeNavigationNodeSchema, data)
 
         item = _parse_item(d.pop("item"))
 
@@ -92,7 +95,7 @@ class NavigationSchema:
 
         children_count = d.pop("children_count")
 
-        breadcrumbs = cast(List[str], d.pop("breadcrumbs"))
+        breadcrumbs = cast(list[str], d.pop("breadcrumbs"))
 
         is_leaf = d.pop("is_leaf")
 
@@ -108,7 +111,7 @@ class NavigationSchema:
         return navigation_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

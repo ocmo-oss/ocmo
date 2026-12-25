@@ -143,7 +143,7 @@ LOGGING = {
             "handlers": ["console"],
             "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO"),
         },
-        "rq.worker": {
+        "rq": {
             "handlers": ["console"],
             "level": "INFO",
         },
@@ -271,3 +271,16 @@ CACHES = {
 OCMO_MAX_CONFIG_UPLOAD_BYTES = int(os.environ.get("OCMO_MAX_CONFIG_UPLOAD_BYTES", str(1 * 1024 * 1024)))  # 1 MiB
 OCMO_MAX_TEMPLATE_UPLOAD_BYTES = int(os.environ.get("OCMO_MAX_TEMPLATE_UPLOAD_BYTES", str(1 * 1024 * 1024)))
 OCMO_MAX_SECRET_UPLOAD_BYTES = int(os.environ.get("OCMO_MAX_SECRET_UPLOAD_BYTES", str(256 * 1024)))  # 256 KiB
+
+# Async task worker (RQ + Valkey / Redis-protocol broker)
+OCMO_TASKS_REDIS_URL = os.environ.get(
+    "OCMO_TASKS_REDIS_URL",
+    f"redis://{_redis_host}:{_redis_port}/{_redis_db}",
+)
+OCMO_TASKS_DEFAULT_TIMEOUT = int(os.environ.get("OCMO_TASKS_DEFAULT_TIMEOUT", "300"))
+OCMO_TASKS_RESULT_TTL = int(os.environ.get("OCMO_TASKS_RESULT_TTL", "3600"))
+OCMO_TASKS_FAILURE_TTL = int(os.environ.get("OCMO_TASKS_FAILURE_TTL", "86400"))
+OCMO_SANDBOX_DIR = os.environ.get("OCMO_SANDBOX_DIR", "/opt/ocmo/wasm")
+OCMO_SANDBOX_TIMEOUT_SECONDS = float(os.environ.get("OCMO_SANDBOX_TIMEOUT_SECONDS", "10"))
+OCMO_SANDBOX_MEMORY_MB = int(os.environ.get("OCMO_SANDBOX_MEMORY_MB", "128"))
+OCMO_SANDBOX_MAX_OUTPUT_BYTES = int(os.environ.get("OCMO_SANDBOX_MAX_OUTPUT_BYTES", str(1 * 1024 * 1024)))

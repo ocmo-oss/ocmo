@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ocmo-api"
-version = "0.9.0"
+version = "0.10.0"
 description = "API service for OCMO"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -37,6 +37,8 @@ dependencies = [
     "redis>=5.0.0",
     "requests>=2.33.0",
     "ruamel-yaml>=0.19.1",
+    "rq>=3.0.1,<4",
+    "wasmtime>=51",
 ]
 
 [project.urls]
@@ -56,6 +58,7 @@ packages = ["core", "ocmoapi"]
 
 [dependency-groups]
 dev = [
+    "fakeredis[lua]>=2.41",
     "mypy>=1.10",
     "ruff>=0.17",
     "django-stubs>=6.1",

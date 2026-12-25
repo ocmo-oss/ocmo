@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -13,10 +14,10 @@ def _get_kwargs(
     namespace: str,
     path: str,
     *,
-    version: Union[Unset, str] = "latest",
-    no_creds: Union[Unset, bool] = False,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    version: str | Unset = "latest",
+    no_creds: bool | Unset = False,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["version"] = version
 
@@ -24,9 +25,12 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": f"/api/v1/ns/{namespace}/~resolve-parameters/{path}",
+        "url": "/api/v1/ns/{namespace}/~resolve-parameters/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
@@ -34,12 +38,13 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[ResolveParametersResponseSchema]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ResolveParametersResponseSchema | None:
     if response.status_code == 200:
         response_200 = ResolveParametersResponseSchema.from_dict(response.json())
 
         return response_200
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -47,7 +52,7 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
 ) -> Response[ResolveParametersResponseSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
@@ -62,8 +67,8 @@ def sync_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    version: Union[Unset, str] = "latest",
-    no_creds: Union[Unset, bool] = False,
+    version: str | Unset = "latest",
+    no_creds: bool | Unset = False,
 ) -> Response[ResolveParametersResponseSchema]:
     """Resolve Parameters
 
@@ -80,12 +85,12 @@ def sync_detailed(
     Args:
         namespace (str):
         path (str):
-        version (Union[Unset, str]):  Default: 'latest'.
-        no_creds (Union[Unset, bool]):  Default: False.
+        version (str | Unset):  Default: 'latest'.
+        no_creds (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[ResolveParametersResponseSchema]
@@ -110,9 +115,9 @@ def sync(
     path: str,
     *,
     client: AuthenticatedClient,
-    version: Union[Unset, str] = "latest",
-    no_creds: Union[Unset, bool] = False,
-) -> Optional[ResolveParametersResponseSchema]:
+    version: str | Unset = "latest",
+    no_creds: bool | Unset = False,
+) -> ResolveParametersResponseSchema | None:
     """Resolve Parameters
 
      Return effective parameter values for a single Config (debug).
@@ -128,12 +133,12 @@ def sync(
     Args:
         namespace (str):
         path (str):
-        version (Union[Unset, str]):  Default: 'latest'.
-        no_creds (Union[Unset, bool]):  Default: False.
+        version (str | Unset):  Default: 'latest'.
+        no_creds (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         ResolveParametersResponseSchema
@@ -153,8 +158,8 @@ async def asyncio_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    version: Union[Unset, str] = "latest",
-    no_creds: Union[Unset, bool] = False,
+    version: str | Unset = "latest",
+    no_creds: bool | Unset = False,
 ) -> Response[ResolveParametersResponseSchema]:
     """Resolve Parameters
 
@@ -171,12 +176,12 @@ async def asyncio_detailed(
     Args:
         namespace (str):
         path (str):
-        version (Union[Unset, str]):  Default: 'latest'.
-        no_creds (Union[Unset, bool]):  Default: False.
+        version (str | Unset):  Default: 'latest'.
+        no_creds (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[ResolveParametersResponseSchema]
@@ -199,9 +204,9 @@ async def asyncio(
     path: str,
     *,
     client: AuthenticatedClient,
-    version: Union[Unset, str] = "latest",
-    no_creds: Union[Unset, bool] = False,
-) -> Optional[ResolveParametersResponseSchema]:
+    version: str | Unset = "latest",
+    no_creds: bool | Unset = False,
+) -> ResolveParametersResponseSchema | None:
     """Resolve Parameters
 
      Return effective parameter values for a single Config (debug).
@@ -217,12 +222,12 @@ async def asyncio(
     Args:
         namespace (str):
         path (str):
-        version (Union[Unset, str]):  Default: 'latest'.
-        no_creds (Union[Unset, bool]):  Default: False.
+        version (str | Unset):  Default: 'latest'.
+        no_creds (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         ResolveParametersResponseSchema

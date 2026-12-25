@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -18,27 +21,29 @@ class EffectiveResolverSchema:
     """Effective resolver configuration for a resolver-authenticated resolve call.
 
     Attributes:
-        cast (Union[None, Unset, str]):
-        parameters (Union['EffectiveResolverSchemaParametersType0', None, Unset]):
-        hooks (Union['EffectiveResolverHooksSchema', None, Unset]):
+        cast (None | str | Unset):
+        parameters (EffectiveResolverSchemaParametersType0 | None | Unset):
+        hooks (EffectiveResolverHooksSchema | None | Unset):
     """
 
-    cast: Union[None, Unset, str] = UNSET
-    parameters: Union["EffectiveResolverSchemaParametersType0", None, Unset] = UNSET
-    hooks: Union["EffectiveResolverHooksSchema", None, Unset] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    cast: None | str | Unset = UNSET
+    parameters: EffectiveResolverSchemaParametersType0 | None | Unset = UNSET
+    hooks: EffectiveResolverHooksSchema | None | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        from ..models.effective_resolver_hooks_schema import EffectiveResolverHooksSchema
-        from ..models.effective_resolver_schema_parameters_type_0 import EffectiveResolverSchemaParametersType0
+    def to_dict(self) -> dict[str, Any]:
+        from ..models.effective_resolver_hooks_schema import EffectiveResolverHooksSchema  # noqa: PLC0415
+        from ..models.effective_resolver_schema_parameters_type_0 import (
+            EffectiveResolverSchemaParametersType0,  # noqa: PLC0415
+        )
 
-        cast: Union[None, Unset, str]
+        cast: None | str | Unset
         if isinstance(self.cast, Unset):
             cast = UNSET
         else:
             cast = self.cast
 
-        parameters: Union[Dict[str, Any], None, Unset]
+        parameters: dict[str, Any] | None | Unset
         if isinstance(self.parameters, Unset):
             parameters = UNSET
         elif isinstance(self.parameters, EffectiveResolverSchemaParametersType0):
@@ -46,7 +51,7 @@ class EffectiveResolverSchema:
         else:
             parameters = self.parameters
 
-        hooks: Union[Dict[str, Any], None, Unset]
+        hooks: dict[str, Any] | None | Unset
         if isinstance(self.hooks, Unset):
             hooks = UNSET
         elif isinstance(self.hooks, EffectiveResolverHooksSchema):
@@ -54,7 +59,7 @@ class EffectiveResolverSchema:
         else:
             hooks = self.hooks
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
         if cast is not UNSET:
@@ -67,22 +72,24 @@ class EffectiveResolverSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.effective_resolver_hooks_schema import EffectiveResolverHooksSchema
-        from ..models.effective_resolver_schema_parameters_type_0 import EffectiveResolverSchemaParametersType0
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.effective_resolver_hooks_schema import EffectiveResolverHooksSchema  # noqa: PLC0415
+        from ..models.effective_resolver_schema_parameters_type_0 import (
+            EffectiveResolverSchemaParametersType0,  # noqa: PLC0415
+        )
 
-        d = src_dict.copy()
+        d = dict(src_dict)
 
-        def _parse_cast(data: object) -> Union[None, Unset, str]:
+        def _parse_cast(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         cast = _parse_cast(d.pop("cast", UNSET))
 
-        def _parse_parameters(data: object) -> Union["EffectiveResolverSchemaParametersType0", None, Unset]:
+        def _parse_parameters(data: object) -> EffectiveResolverSchemaParametersType0 | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -93,13 +100,13 @@ class EffectiveResolverSchema:
                 parameters_type_0 = EffectiveResolverSchemaParametersType0.from_dict(data)
 
                 return parameters_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["EffectiveResolverSchemaParametersType0", None, Unset], data)
+            return cast(EffectiveResolverSchemaParametersType0 | None | Unset, data)
 
         parameters = _parse_parameters(d.pop("parameters", UNSET))
 
-        def _parse_hooks(data: object) -> Union["EffectiveResolverHooksSchema", None, Unset]:
+        def _parse_hooks(data: object) -> EffectiveResolverHooksSchema | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -110,9 +117,9 @@ class EffectiveResolverSchema:
                 hooks_type_0 = EffectiveResolverHooksSchema.from_dict(data)
 
                 return hooks_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["EffectiveResolverHooksSchema", None, Unset], data)
+            return cast(EffectiveResolverHooksSchema | None | Unset, data)
 
         hooks = _parse_hooks(d.pop("hooks", UNSET))
 
@@ -126,7 +133,7 @@ class EffectiveResolverSchema:
         return effective_resolver_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

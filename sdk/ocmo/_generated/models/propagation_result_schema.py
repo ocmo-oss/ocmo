@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -17,16 +20,16 @@ class PropagationResultSchema:
         source_path (str):
         source_version (int):
         trigger (str):
-        targets (List['PropagationTargetResult']):
+        targets (list[PropagationTargetResult]):
     """
 
     source_path: str
     source_version: int
     trigger: str
-    targets: List["PropagationTargetResult"]
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    targets: list[PropagationTargetResult]
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         source_path = self.source_path
 
         source_version = self.source_version
@@ -38,7 +41,7 @@ class PropagationResultSchema:
             targets_item = targets_item_data.to_dict()
             targets.append(targets_item)
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -52,10 +55,10 @@ class PropagationResultSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.propagation_target_result import PropagationTargetResult
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.propagation_target_result import PropagationTargetResult  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         source_path = d.pop("source_path")
 
         source_version = d.pop("source_version")
@@ -80,7 +83,7 @@ class PropagationResultSchema:
         return propagation_result_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

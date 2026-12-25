@@ -21,7 +21,9 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY . .
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev \
+    && mkdir -p /opt/ocmo/wasm \
+    && (uv run ocmo-api sandbox install --dest /opt/ocmo/wasm || echo "WASI runtime install skipped")
 
 FROM python:3.15-slim AS runtime
 

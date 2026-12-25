@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -26,7 +29,7 @@ class ProductVersionWithNoticeSchema:
         builtin_namespace_paths (BuiltinNamespacePathsSchema):
         reserved_tags (ReservedTagsSchema):
         auth (PublicAuthSchema): Public OIDC settings for frontend, SDK, and CLI bootstrap.
-        notice (Union[None, Unset, str]): Product NOTICE text; included when ``?notice=true``
+        notice (None | str | Unset): Product NOTICE text; included when ``?notice=true``
     """
 
     product: Literal["ocmo"]
@@ -34,13 +37,13 @@ class ProductVersionWithNoticeSchema:
     license_: str
     license_name: str
     config_metadata_key: str
-    builtin_namespace_paths: "BuiltinNamespacePathsSchema"
-    reserved_tags: "ReservedTagsSchema"
-    auth: "PublicAuthSchema"
-    notice: Union[None, Unset, str] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    builtin_namespace_paths: BuiltinNamespacePathsSchema
+    reserved_tags: ReservedTagsSchema
+    auth: PublicAuthSchema
+    notice: None | str | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         product = self.product
 
         version = self.version
@@ -57,13 +60,13 @@ class ProductVersionWithNoticeSchema:
 
         auth = self.auth.to_dict()
 
-        notice: Union[None, Unset, str]
+        notice: None | str | Unset
         if isinstance(self.notice, Unset):
             notice = UNSET
         else:
             notice = self.notice
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -83,12 +86,12 @@ class ProductVersionWithNoticeSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.builtin_namespace_paths_schema import BuiltinNamespacePathsSchema
-        from ..models.public_auth_schema import PublicAuthSchema
-        from ..models.reserved_tags_schema import ReservedTagsSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.builtin_namespace_paths_schema import BuiltinNamespacePathsSchema  # noqa: PLC0415
+        from ..models.public_auth_schema import PublicAuthSchema  # noqa: PLC0415
+        from ..models.reserved_tags_schema import ReservedTagsSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         product = cast(Literal["ocmo"], d.pop("product"))
         if product != "ocmo":
             raise ValueError(f"product must match const 'ocmo', got '{product}'")
@@ -107,12 +110,12 @@ class ProductVersionWithNoticeSchema:
 
         auth = PublicAuthSchema.from_dict(d.pop("auth"))
 
-        def _parse_notice(data: object) -> Union[None, Unset, str]:
+        def _parse_notice(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         notice = _parse_notice(d.pop("notice", UNSET))
 
@@ -132,7 +135,7 @@ class ProductVersionWithNoticeSchema:
         return product_version_with_notice_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

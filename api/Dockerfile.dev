@@ -1,6 +1,6 @@
 # Development image for the OCMO API.
 # Build context: api/
-# Uses Django runserver and installs dev dependency groups.
+# Uses Django runserver (runtime deps only; dev group is for host/CI tests).
 # Pair with docker-compose.dev.yml (source bind-mount + local Postgres/Redis/Dex).
 
 FROM python:3.15-slim
@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir uv
 WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md LICENSE NOTICE ./
-RUN uv sync
+RUN uv sync --no-dev
 
 EXPOSE 8000
 

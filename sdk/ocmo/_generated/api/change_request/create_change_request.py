@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -15,16 +16,16 @@ def _get_kwargs(
     path: str,
     *,
     title: str,
-    description: Union[Unset, str] = "",
-    base_version: Union[None, Unset, str] = UNSET,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    description: str | Unset = "",
+    base_version: None | str | Unset = UNSET,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["title"] = title
 
     params["description"] = description
 
-    json_base_version: Union[None, Unset, str]
+    json_base_version: None | str | Unset
     if isinstance(base_version, Unset):
         json_base_version = UNSET
     else:
@@ -33,9 +34,12 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": f"/api/v1/ns/{namespace}/~change-requests/{path}",
+        "url": "/api/v1/ns/{namespace}/~change-requests/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
@@ -43,24 +47,28 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[ChangeRequestSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ChangeRequestSchema | ErrorSchema | None:
     if response.status_code == 201:
         response_201 = ChangeRequestSchema.from_dict(response.json())
 
         return response_201
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if response.status_code == 409:
         response_409 = ErrorSchema.from_dict(response.json())
 
         return response_409
+
     if response.status_code == 422:
         response_422 = ErrorSchema.from_dict(response.json())
 
         return response_422
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -68,8 +76,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[ChangeRequestSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[ChangeRequestSchema | ErrorSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -84,24 +92,24 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     title: str,
-    description: Union[Unset, str] = "",
-    base_version: Union[None, Unset, str] = UNSET,
-) -> Response[Union[ChangeRequestSchema, ErrorSchema]]:
+    description: str | Unset = "",
+    base_version: None | str | Unset = UNSET,
+) -> Response[ChangeRequestSchema | ErrorSchema]:
     """Create Change Request
 
     Args:
         namespace (str):
         path (str):
         title (str):
-        description (Union[Unset, str]):  Default: ''.
-        base_version (Union[None, Unset, str]):
+        description (str | Unset):  Default: ''.
+        base_version (None | str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ChangeRequestSchema, ErrorSchema]]
+        Response[ChangeRequestSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -125,24 +133,24 @@ def sync(
     *,
     client: AuthenticatedClient,
     title: str,
-    description: Union[Unset, str] = "",
-    base_version: Union[None, Unset, str] = UNSET,
-) -> Optional[Union[ChangeRequestSchema, ErrorSchema]]:
+    description: str | Unset = "",
+    base_version: None | str | Unset = UNSET,
+) -> ChangeRequestSchema | ErrorSchema | None:
     """Create Change Request
 
     Args:
         namespace (str):
         path (str):
         title (str):
-        description (Union[Unset, str]):  Default: ''.
-        base_version (Union[None, Unset, str]):
+        description (str | Unset):  Default: ''.
+        base_version (None | str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ChangeRequestSchema, ErrorSchema]
+        ChangeRequestSchema | ErrorSchema
     """
 
     return sync_detailed(
@@ -161,24 +169,24 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     title: str,
-    description: Union[Unset, str] = "",
-    base_version: Union[None, Unset, str] = UNSET,
-) -> Response[Union[ChangeRequestSchema, ErrorSchema]]:
+    description: str | Unset = "",
+    base_version: None | str | Unset = UNSET,
+) -> Response[ChangeRequestSchema | ErrorSchema]:
     """Create Change Request
 
     Args:
         namespace (str):
         path (str):
         title (str):
-        description (Union[Unset, str]):  Default: ''.
-        base_version (Union[None, Unset, str]):
+        description (str | Unset):  Default: ''.
+        base_version (None | str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ChangeRequestSchema, ErrorSchema]]
+        Response[ChangeRequestSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -200,24 +208,24 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     title: str,
-    description: Union[Unset, str] = "",
-    base_version: Union[None, Unset, str] = UNSET,
-) -> Optional[Union[ChangeRequestSchema, ErrorSchema]]:
+    description: str | Unset = "",
+    base_version: None | str | Unset = UNSET,
+) -> ChangeRequestSchema | ErrorSchema | None:
     """Create Change Request
 
     Args:
         namespace (str):
         path (str):
         title (str):
-        description (Union[Unset, str]):  Default: ''.
-        base_version (Union[None, Unset, str]):
+        description (str | Unset):  Default: ''.
+        base_version (None | str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ChangeRequestSchema, ErrorSchema]
+        ChangeRequestSchema | ErrorSchema
     """
 
     return (

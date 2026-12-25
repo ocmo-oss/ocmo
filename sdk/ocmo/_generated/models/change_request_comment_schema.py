@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import datetime
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union, cast
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-from dateutil.parser import isoparse
 
 from ..types import UNSET, Unset
 
@@ -22,18 +24,18 @@ class ChangeRequestCommentSchema:
         author (str):
         body (str):
         created_at (datetime.datetime):
-        anchor (Union['ChangeRequestAnchorSchema', None, Unset]):
+        anchor (ChangeRequestAnchorSchema | None | Unset):
     """
 
     id: int
     author: str
     body: str
     created_at: datetime.datetime
-    anchor: Union["ChangeRequestAnchorSchema", None, Unset] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    anchor: ChangeRequestAnchorSchema | None | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        from ..models.change_request_anchor_schema import ChangeRequestAnchorSchema
+    def to_dict(self) -> dict[str, Any]:
+        from ..models.change_request_anchor_schema import ChangeRequestAnchorSchema  # noqa: PLC0415
 
         id = self.id
 
@@ -43,7 +45,7 @@ class ChangeRequestCommentSchema:
 
         created_at = self.created_at.isoformat()
 
-        anchor: Union[Dict[str, Any], None, Unset]
+        anchor: dict[str, Any] | None | Unset
         if isinstance(self.anchor, Unset):
             anchor = UNSET
         elif isinstance(self.anchor, ChangeRequestAnchorSchema):
@@ -51,7 +53,7 @@ class ChangeRequestCommentSchema:
         else:
             anchor = self.anchor
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -67,19 +69,19 @@ class ChangeRequestCommentSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.change_request_anchor_schema import ChangeRequestAnchorSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.change_request_anchor_schema import ChangeRequestAnchorSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         id = d.pop("id")
 
         author = d.pop("author")
 
         body = d.pop("body")
 
-        created_at = isoparse(d.pop("created_at"))
+        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
-        def _parse_anchor(data: object) -> Union["ChangeRequestAnchorSchema", None, Unset]:
+        def _parse_anchor(data: object) -> ChangeRequestAnchorSchema | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -90,9 +92,9 @@ class ChangeRequestCommentSchema:
                 anchor_type_0 = ChangeRequestAnchorSchema.from_dict(data)
 
                 return anchor_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["ChangeRequestAnchorSchema", None, Unset], data)
+            return cast(ChangeRequestAnchorSchema | None | Unset, data)
 
         anchor = _parse_anchor(d.pop("anchor", UNSET))
 
@@ -108,7 +110,7 @@ class ChangeRequestCommentSchema:
         return change_request_comment_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

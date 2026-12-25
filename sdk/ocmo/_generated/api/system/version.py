@@ -1,7 +1,7 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -11,15 +11,15 @@ from ...types import UNSET, Response, Unset
 
 def _get_kwargs(
     *,
-    notice: Union[Unset, bool] = False,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    notice: bool | Unset = False,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["notice"] = notice
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/version",
         "params": params,
@@ -29,12 +29,13 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[ProductVersionWithNoticeSchema]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ProductVersionWithNoticeSchema | None:
     if response.status_code == 200:
         response_200 = ProductVersionWithNoticeSchema.from_dict(response.json())
 
         return response_200
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -42,7 +43,7 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
 ) -> Response[ProductVersionWithNoticeSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
@@ -54,19 +55,19 @@ def _build_response(
 
 def sync_detailed(
     *,
-    client: Union[AuthenticatedClient, Client],
-    notice: Union[Unset, bool] = False,
+    client: AuthenticatedClient | Client,
+    notice: bool | Unset = False,
 ) -> Response[ProductVersionWithNoticeSchema]:
     """Application version
 
      Return the deployed OCMO product version and public auth configuration.
 
     Args:
-        notice (Union[Unset, bool]):  Default: False.
+        notice (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[ProductVersionWithNoticeSchema]
@@ -85,19 +86,19 @@ def sync_detailed(
 
 def sync(
     *,
-    client: Union[AuthenticatedClient, Client],
-    notice: Union[Unset, bool] = False,
-) -> Optional[ProductVersionWithNoticeSchema]:
+    client: AuthenticatedClient | Client,
+    notice: bool | Unset = False,
+) -> ProductVersionWithNoticeSchema | None:
     """Application version
 
      Return the deployed OCMO product version and public auth configuration.
 
     Args:
-        notice (Union[Unset, bool]):  Default: False.
+        notice (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         ProductVersionWithNoticeSchema
@@ -111,19 +112,19 @@ def sync(
 
 async def asyncio_detailed(
     *,
-    client: Union[AuthenticatedClient, Client],
-    notice: Union[Unset, bool] = False,
+    client: AuthenticatedClient | Client,
+    notice: bool | Unset = False,
 ) -> Response[ProductVersionWithNoticeSchema]:
     """Application version
 
      Return the deployed OCMO product version and public auth configuration.
 
     Args:
-        notice (Union[Unset, bool]):  Default: False.
+        notice (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[ProductVersionWithNoticeSchema]
@@ -140,19 +141,19 @@ async def asyncio_detailed(
 
 async def asyncio(
     *,
-    client: Union[AuthenticatedClient, Client],
-    notice: Union[Unset, bool] = False,
-) -> Optional[ProductVersionWithNoticeSchema]:
+    client: AuthenticatedClient | Client,
+    notice: bool | Unset = False,
+) -> ProductVersionWithNoticeSchema | None:
     """Application version
 
      Return the deployed OCMO product version and public auth configuration.
 
     Args:
-        notice (Union[Unset, bool]):  Default: False.
+        notice (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         ProductVersionWithNoticeSchema

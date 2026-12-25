@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Type, TypeVar, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -29,11 +32,11 @@ class TemplateSchemaExtended:
     node_type: Literal["template"]
     author: str
     description: str
-    tags: "TemplateSchemaExtendedTags"
-    version_data: "VersionSchema"
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    tags: TemplateSchemaExtendedTags
+    version_data: VersionSchema
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         name = self.name
 
         path = self.path
@@ -48,7 +51,7 @@ class TemplateSchemaExtended:
 
         version_data = self.version_data.to_dict()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -65,11 +68,11 @@ class TemplateSchemaExtended:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.template_schema_extended_tags import TemplateSchemaExtendedTags
-        from ..models.version_schema import VersionSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.template_schema_extended_tags import TemplateSchemaExtendedTags  # noqa: PLC0415
+        from ..models.version_schema import VersionSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         name = d.pop("name")
 
         path = d.pop("path")
@@ -100,7 +103,7 @@ class TemplateSchemaExtended:
         return template_schema_extended
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

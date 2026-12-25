@@ -1,6 +1,6 @@
 import { format, formatDistanceToNow } from "date-fns";
 
-export type UserDateTimeStyle = "default" | "short" | "long" | "date";
+export type UserDateTimeStyle = "default" | "short" | "long" | "date" | "seconds";
 
 /** Browser IANA timezone used for all user-facing datetime display. */
 export function getUserTimeZone(): string {
@@ -47,6 +47,8 @@ export function userDateTimeFormatPattern(
       return sameYear ? "EEEE, MMMM d, HH:mm" : "EEEE, MMMM d, yyyy, HH:mm";
     case "date":
       return sameYear ? "MMM d" : "MMM d, yyyy";
+    case "seconds":
+      return sameYear ? "MMM d, HH:mm:ss" : "MMM d, yyyy, HH:mm:ss";
     default:
       return sameYear ? "MMM d, HH:mm" : "MMM d, yyyy, HH:mm";
   }

@@ -7,20 +7,36 @@ import hashlib
 import hmac
 import json
 import logging
-import threading
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
 import requests
 from django.conf import settings
-from django.db import transaction
 
 from ...schemas.webhooks import WebhookEntrySchema, WebhooksConfig
 from ...shortcuts import make_template_environment
+from ...tasks.registry import ocmo_task
 from .cache import _CachedWebhooksEntry, config_cache
 
 logger = logging.getLogger(__name__)
+
+
+def _present_delivery(args: tuple, kwargs: dict) -> dict[str, Any]:
+    """Admin UI view of a delivery job: decoded body, signature headers redacted."""
+    webhook_id, url, body, headers = (*args, None, None, None, None)[:4]
+    preview: Any = None
+    if isinstance(body, (bytes, bytearray, memoryview)):
+        text = bytes(body).decode("utf-8", errors="replace")
+        try:
+            preview = json.loads(text)
+        except json.JSONDecodeError:
+            preview = text[:4000] + ("…" if len(text) > 4000 else "")
+    safe_headers = {
+        key: "(redacted)" if "signature" in key.lower() or "authorization" in key.lower() else value
+        for key, value in (headers or {}).items()
+    }
+    return {"webhook_id": webhook_id, "url": url, "body": preview, "headers": safe_headers}
 
 
 @dataclass
@@ -61,23 +77,36 @@ class WebhookManager:
         else:
             config_cache.invalidate_namespace(namespace_id)
 
-    @staticmethod
+    @ocmo_task(
+        name="deliver_webhook",
+        task_type="Webhook",
+        timeout=10,
+        namespace_from_owner="namespace",
+        present=_present_delivery,
+    )
     def deliver(webhook_id: str, url: str, body: bytes, headers: dict) -> None:
-        """Perform a single outbound HTTP POST. Never raises — logs failures instead."""
+        """Perform a single outbound HTTP POST. Raises on failure (RQ marks task failed)."""
+        from ...exceptions import WebhookDeliveryError
+
         timeout = getattr(settings, "OCMO_WEBHOOK_TIMEOUT_SECONDS", 5.0)
         try:
             resp = requests.post(url, data=body, headers=headers, timeout=timeout)
             if resp.ok:
                 logger.info("Webhook %r delivered to %s (%d)", webhook_id, url, resp.status_code)
-            else:
-                logger.warning(
-                    "Webhook %r delivery to %s returned HTTP %d",
-                    webhook_id,
-                    url,
-                    resp.status_code,
-                )
+                return
+            detail = f"HTTP {resp.status_code}"
+            logger.warning(
+                "Webhook %r delivery to %s returned %s",
+                webhook_id,
+                url,
+                detail,
+            )
+            raise WebhookDeliveryError(webhook_id, url, detail)
+        except WebhookDeliveryError:
+            raise
         except Exception as exc:
             logger.warning("Webhook %r delivery to %s failed: %s", webhook_id, url, exc)
+            raise WebhookDeliveryError(webhook_id, url, str(exc)) from exc
 
     def load_config(self) -> WebhooksConfig:
         """Return resolved webhook config for this namespace's active _webhooks version."""
@@ -342,16 +371,5 @@ class WebhookManager:
         if not deliveries:
             return
 
-        def _send_all(items=deliveries):
-            for wid, url, body, hdrs in items:
-                t = threading.Thread(
-                    target=WebhookManager.deliver,
-                    args=(wid, url, body, hdrs),
-                    daemon=True,
-                )
-                t.start()
-
-        try:
-            transaction.on_commit(_send_all)
-        except Exception:
-            _send_all()
+        for wid, url, body, hdrs in deliveries:
+            self.deliver(wid, url, body, hdrs)

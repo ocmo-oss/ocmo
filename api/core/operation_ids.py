@@ -83,6 +83,13 @@ GET_NAMESPACE_AUDIT_EVENT = "get_namespace_audit_event"
 NAMESPACE_AUDIT_TIMELINE = "namespace_audit_timeline"
 NAMESPACE_AUDIT_RESOLVE_SERIES = "namespace_audit_resolve_series"
 
+# Tasks (global admin)
+LIST_TASKS = "list_tasks"
+LIST_TASK_STATS = "list_task_stats"
+GET_TASK = "get_task"
+CANCEL_TASK = "cancel_task"
+RETRY_TASK = "retry_task"
+
 # Lock
 LIST_LOCKS = "list_locks"
 GET_LOCK = "get_lock"
@@ -164,6 +171,11 @@ ALL: frozenset[str] = frozenset(
         GET_NAMESPACE_AUDIT_EVENT,
         NAMESPACE_AUDIT_TIMELINE,
         NAMESPACE_AUDIT_RESOLVE_SERIES,
+        LIST_TASKS,
+        LIST_TASK_STATS,
+        GET_TASK,
+        CANCEL_TASK,
+        RETRY_TASK,
         LIST_LOCKS,
         GET_LOCK,
         CREATE_LOCK,

@@ -2,7 +2,7 @@
 
 ## Docker Compose (recommended)
 
-The fastest path to a working stack. Everything — Postgres, Dex OIDC, API, frontend, and nginx gateway — starts with one command.
+The fastest path to a working stack. Everything — Postgres, Valkey, Dex OIDC, API, task worker, frontend, and nginx gateway — starts with one command.
 
 ### Prerequisites
 
@@ -30,23 +30,17 @@ docker compose -f docker-compose.dev.yml -f docker-compose.hmr.yml up -d --force
 
 Recreate **gateway** as well — otherwise nginx may still proxy to `frontend:80` while Vite listens on `:3000` (502 Bad Gateway).
 
-To enable the async worker (required for Git sync, if used):
-
-```bash
-docker compose -f docker-compose.dev.yml --profile worker up --build
-```
-
 ### Services started
 
 | Service | Host port | Purpose |
 |---------|-----------|---------|
 | `gateway` (nginx) | **8080** | Single public entry: routes `/api/*` to API, `/dex/*` to Dex, `/*` to frontend |
 | `api` | 8000 | Django + django-ninja REST API |
+| `worker` | _internal_ | RQ worker with built-in task cron (`ocmo-api worker`; use `--no-cron` to disable) |
+| `valkey` | 6379 | Task queue (Redis protocol) |
 | `postgres` | 5432 | Primary database |
 | `oidc-provider` (Dex) | _internal_ | OIDC identity provider |
 | `frontend` | _internal_ | Static SPA served via gateway |
-| `redis` | 6379 | Profile `worker` or `resolve-redis` |
-| `rq-worker` | — | Profile `worker` only |
 
 ### Verify
 

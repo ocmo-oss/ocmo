@@ -249,7 +249,7 @@ class ProductVersionSchema(Schema):
     version: str = Field(
         ...,
         description="Deployed package version",
-        examples=["0.9.0"],
+        examples=["0.10.0"],
     )
     license: str = Field(
         ...,

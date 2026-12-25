@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import datetime
-from typing import Any, Dict, List, Type, TypeVar, Union
+from collections.abc import Mapping
+from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-from dateutil.parser import isoparse
 
 from ..types import UNSET, Unset
 
@@ -15,18 +17,18 @@ class ResolveSeriesBucketSchema:
     """
     Attributes:
         start (datetime.datetime):
-        direct (Union[Unset, int]):  Default: 0.
-        nested (Union[Unset, int]):  Default: 0.
-        errors (Union[Unset, int]):  Default: 0.
+        direct (int | Unset):  Default: 0.
+        nested (int | Unset):  Default: 0.
+        errors (int | Unset):  Default: 0.
     """
 
     start: datetime.datetime
-    direct: Union[Unset, int] = 0
-    nested: Union[Unset, int] = 0
-    errors: Union[Unset, int] = 0
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    direct: int | Unset = 0
+    nested: int | Unset = 0
+    errors: int | Unset = 0
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         start = self.start.isoformat()
 
         direct = self.direct
@@ -35,7 +37,7 @@ class ResolveSeriesBucketSchema:
 
         errors = self.errors
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -52,9 +54,9 @@ class ResolveSeriesBucketSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        d = src_dict.copy()
-        start = isoparse(d.pop("start"))
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
+        start = datetime.datetime.fromisoformat(d.pop("start"))
 
         direct = d.pop("direct", UNSET)
 
@@ -73,7 +75,7 @@ class ResolveSeriesBucketSchema:
         return resolve_series_bucket_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

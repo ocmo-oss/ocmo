@@ -14,6 +14,7 @@ import { CreateItemPage } from "./pages/CreateItemPage";
 import { ItemDetailPage } from "./pages/ItemDetailPage";
 import { NamespaceAuditPage, GlobalAuditPage } from "./pages/AuditPage";
 import { GlobalPermissionsPage } from "./pages/GlobalPermissionsPage";
+import { TasksPage } from "./pages/TasksPage";
 import { AboutPage } from "./pages/AboutPage";
 import { LocksPage } from "./pages/LocksPage";
 import { CrossConfigDiffPage } from "./pages/CrossConfigDiffPage";
@@ -85,6 +86,14 @@ const router = createBrowserRouter([
         element: (
           <RequireGlobalAdmin>
             <GlobalPermissionsPage />
+          </RequireGlobalAdmin>
+        ),
+      },
+      {
+        path: "tasks",
+        element: (
+          <RequireGlobalAdmin>
+            <TasksPage />
           </RequireGlobalAdmin>
         ),
       },

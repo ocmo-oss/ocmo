@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -14,18 +15,18 @@ def _get_kwargs(
     namespace: str,
     path: str,
     *,
-    from_: Union[Unset, str] = "latest",
-    to: Union[Unset, str] = "latest",
-    to_path: Union[None, Unset, str] = UNSET,
-    reveal: Union[Unset, bool] = False,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    from_: str | Unset = "latest",
+    to: str | Unset = "latest",
+    to_path: None | str | Unset = UNSET,
+    reveal: bool | Unset = False,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["from"] = from_
 
     params["to"] = to
 
-    json_to_path: Union[None, Unset, str]
+    json_to_path: None | str | Unset
     if isinstance(to_path, Unset):
         json_to_path = UNSET
     else:
@@ -36,9 +37,12 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": f"/api/v1/ns/{namespace}/~diff/{path}",
+        "url": "/api/v1/ns/{namespace}/~diff/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
@@ -46,20 +50,23 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[DiffResponseSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> DiffResponseSchema | ErrorSchema | None:
     if response.status_code == 200:
         response_200 = DiffResponseSchema.from_dict(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if response.status_code == 422:
         response_422 = ErrorSchema.from_dict(response.json())
 
         return response_422
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -67,8 +74,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[DiffResponseSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[DiffResponseSchema | ErrorSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -82,11 +89,11 @@ def sync_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    from_: Union[Unset, str] = "latest",
-    to: Union[Unset, str] = "latest",
-    to_path: Union[None, Unset, str] = UNSET,
-    reveal: Union[Unset, bool] = False,
-) -> Response[Union[DiffResponseSchema, ErrorSchema]]:
+    from_: str | Unset = "latest",
+    to: str | Unset = "latest",
+    to_path: None | str | Unset = UNSET,
+    reveal: bool | Unset = False,
+) -> Response[DiffResponseSchema | ErrorSchema]:
     """Diff Item
 
      Diff two versions of the same item (?from=, ?to=) or two items (?to_path=).
@@ -97,17 +104,17 @@ def sync_detailed(
     Args:
         namespace (str):
         path (str):
-        from_ (Union[Unset, str]):  Default: 'latest'.
-        to (Union[Unset, str]):  Default: 'latest'.
-        to_path (Union[None, Unset, str]):
-        reveal (Union[Unset, bool]):  Default: False.
+        from_ (str | Unset):  Default: 'latest'.
+        to (str | Unset):  Default: 'latest'.
+        to_path (None | str | Unset):
+        reveal (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[DiffResponseSchema, ErrorSchema]]
+        Response[DiffResponseSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -131,11 +138,11 @@ def sync(
     path: str,
     *,
     client: AuthenticatedClient,
-    from_: Union[Unset, str] = "latest",
-    to: Union[Unset, str] = "latest",
-    to_path: Union[None, Unset, str] = UNSET,
-    reveal: Union[Unset, bool] = False,
-) -> Optional[Union[DiffResponseSchema, ErrorSchema]]:
+    from_: str | Unset = "latest",
+    to: str | Unset = "latest",
+    to_path: None | str | Unset = UNSET,
+    reveal: bool | Unset = False,
+) -> DiffResponseSchema | ErrorSchema | None:
     """Diff Item
 
      Diff two versions of the same item (?from=, ?to=) or two items (?to_path=).
@@ -146,17 +153,17 @@ def sync(
     Args:
         namespace (str):
         path (str):
-        from_ (Union[Unset, str]):  Default: 'latest'.
-        to (Union[Unset, str]):  Default: 'latest'.
-        to_path (Union[None, Unset, str]):
-        reveal (Union[Unset, bool]):  Default: False.
+        from_ (str | Unset):  Default: 'latest'.
+        to (str | Unset):  Default: 'latest'.
+        to_path (None | str | Unset):
+        reveal (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[DiffResponseSchema, ErrorSchema]
+        DiffResponseSchema | ErrorSchema
     """
 
     return sync_detailed(
@@ -175,11 +182,11 @@ async def asyncio_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    from_: Union[Unset, str] = "latest",
-    to: Union[Unset, str] = "latest",
-    to_path: Union[None, Unset, str] = UNSET,
-    reveal: Union[Unset, bool] = False,
-) -> Response[Union[DiffResponseSchema, ErrorSchema]]:
+    from_: str | Unset = "latest",
+    to: str | Unset = "latest",
+    to_path: None | str | Unset = UNSET,
+    reveal: bool | Unset = False,
+) -> Response[DiffResponseSchema | ErrorSchema]:
     """Diff Item
 
      Diff two versions of the same item (?from=, ?to=) or two items (?to_path=).
@@ -190,17 +197,17 @@ async def asyncio_detailed(
     Args:
         namespace (str):
         path (str):
-        from_ (Union[Unset, str]):  Default: 'latest'.
-        to (Union[Unset, str]):  Default: 'latest'.
-        to_path (Union[None, Unset, str]):
-        reveal (Union[Unset, bool]):  Default: False.
+        from_ (str | Unset):  Default: 'latest'.
+        to (str | Unset):  Default: 'latest'.
+        to_path (None | str | Unset):
+        reveal (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[DiffResponseSchema, ErrorSchema]]
+        Response[DiffResponseSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -222,11 +229,11 @@ async def asyncio(
     path: str,
     *,
     client: AuthenticatedClient,
-    from_: Union[Unset, str] = "latest",
-    to: Union[Unset, str] = "latest",
-    to_path: Union[None, Unset, str] = UNSET,
-    reveal: Union[Unset, bool] = False,
-) -> Optional[Union[DiffResponseSchema, ErrorSchema]]:
+    from_: str | Unset = "latest",
+    to: str | Unset = "latest",
+    to_path: None | str | Unset = UNSET,
+    reveal: bool | Unset = False,
+) -> DiffResponseSchema | ErrorSchema | None:
     """Diff Item
 
      Diff two versions of the same item (?from=, ?to=) or two items (?to_path=).
@@ -237,17 +244,17 @@ async def asyncio(
     Args:
         namespace (str):
         path (str):
-        from_ (Union[Unset, str]):  Default: 'latest'.
-        to (Union[Unset, str]):  Default: 'latest'.
-        to_path (Union[None, Unset, str]):
-        reveal (Union[Unset, bool]):  Default: False.
+        from_ (str | Unset):  Default: 'latest'.
+        to (str | Unset):  Default: 'latest'.
+        to_path (None | str | Unset):
+        reveal (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[DiffResponseSchema, ErrorSchema]
+        DiffResponseSchema | ErrorSchema
     """
 
     return (

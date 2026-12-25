@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, ClipboardList, Shield } from "lucide-react";
+import { Plus, ClipboardList, Shield, ListTodo } from "lucide-react";
 import { formatUserDateTimeRelative } from "../lib/datetime";
 import { namespacesApi } from "../api/namespaces";
 import { useAuth } from "../auth/useAuth";
@@ -210,6 +210,14 @@ export function HomePage() {
               >
                 <Shield className="h-4 w-4" />
                 Global permissions
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/tasks")}
+              >
+                <ListTodo className="h-4 w-4" />
+                Background tasks
               </Button>
             </>
           )}

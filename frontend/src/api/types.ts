@@ -526,3 +526,52 @@ export interface AuditEvent {
   parent_event_id?: string | null;
   event_kind: string;
 }
+
+// ── Background tasks (global admin) ────────────────────────────────────────
+
+export type TaskStatus =
+  | "queued"
+  | "started"
+  | "scheduled"
+  | "deferred"
+  | "finished"
+  | "failed"
+  | "canceled";
+
+export interface Task {
+  id: string;
+  task_type: string;
+  namespace?: string | null;
+  status: TaskStatus;
+  enqueued_at?: string | null;
+  started_at?: string | null;
+  ended_at?: string | null;
+  error_summary?: string | null;
+  origin?: string | null;
+}
+
+export interface TaskDetail extends Task {
+  parameters?: unknown;
+  result?: unknown;
+  stacktrace?: string | null;
+}
+
+export interface TaskListResponse {
+  items: Task[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface TaskStatusTotals {
+  in_queue: number;
+  started: number;
+  succeeded: number;
+  failed: number;
+}
+
+export interface TaskStatsResponse {
+  totals: TaskStatusTotals;
+  task_types: string[];
+  namespaces: string[];
+}

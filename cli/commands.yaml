@@ -203,6 +203,21 @@ operations:
   namespace_audit_resolve_series:
     hand_written: true
     scope: namespace
+  list_tasks:
+    skip: Internal SDK operation.
+    scope: client
+  list_task_stats:
+    skip: Internal SDK operation.
+    scope: client
+  get_task:
+    skip: Internal SDK operation.
+    scope: client
+  cancel_task:
+    skip: Internal SDK operation.
+    scope: client
+  retry_task:
+    skip: Internal SDK operation.
+    scope: client
   list_locks:
     action: get
     resource: lock
