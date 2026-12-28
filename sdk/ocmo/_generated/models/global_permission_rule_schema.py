@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 import datetime
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-from dateutil.parser import isoparse
 
 if TYPE_CHECKING:
     from ..models.global_permission_rule_schema_rule import GlobalPermissionRuleSchemaRule
@@ -26,12 +28,12 @@ class GlobalPermissionRuleSchema:
 
     id: UUID
     position: float
-    rule: "GlobalPermissionRuleSchemaRule"
+    rule: GlobalPermissionRuleSchemaRule
     created_at: datetime.datetime
     updated_at: datetime.datetime
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         id = str(self.id)
 
         position = self.position
@@ -42,7 +44,7 @@ class GlobalPermissionRuleSchema:
 
         updated_at = self.updated_at.isoformat()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -57,19 +59,19 @@ class GlobalPermissionRuleSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.global_permission_rule_schema_rule import GlobalPermissionRuleSchemaRule
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.global_permission_rule_schema_rule import GlobalPermissionRuleSchemaRule  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         id = UUID(d.pop("id"))
 
         position = d.pop("position")
 
         rule = GlobalPermissionRuleSchemaRule.from_dict(d.pop("rule"))
 
-        created_at = isoparse(d.pop("created_at"))
+        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
-        updated_at = isoparse(d.pop("updated_at"))
+        updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
 
         global_permission_rule_schema = cls(
             id=id,
@@ -83,7 +85,7 @@ class GlobalPermissionRuleSchema:
         return global_permission_rule_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

@@ -151,7 +151,7 @@ class HealthCheckSchema(Schema):
 class HealthSchema(Schema):
     status: Literal["ok", "error"] = Field(
         ...,
-        description="Overall health: ok when all checks pass",
+        description="Overall health: ok when all checks pass (task_broker is informational and excluded)",
     )
     checks: dict[str, HealthCheckSchema] = Field(
         ...,
@@ -249,7 +249,7 @@ class ProductVersionSchema(Schema):
     version: str = Field(
         ...,
         description="Deployed package version",
-        examples=["0.9.0"],
+        examples=["0.10.0"],
     )
     license: str = Field(
         ...,

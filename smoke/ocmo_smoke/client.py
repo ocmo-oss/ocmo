@@ -10,6 +10,8 @@ from urllib.parse import urlencode
 
 import requests
 
+from .auth import resolve_smoke_bearer_token
+
 
 @dataclass
 class ApiResponse:
@@ -32,7 +34,7 @@ class OcmoApiClient:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self._session = requests.Session()
-        token = os.environ.get("OCMO_SMOKE_TOKEN")
+        token = resolve_smoke_bearer_token()
         if token:
             self._session.headers["Authorization"] = f"Bearer {token}"
 

@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -17,41 +20,41 @@ class GlobalPermissionRulePayload:
     """
     Attributes:
         namespace (str): Namespace name glob pattern
-        id (Union[None, Unset, str]):
-        description (Union[None, Unset, str]):
-        read (Union['GlobalPermissionSectionSchema', None, Unset]):
-        write (Union['GlobalPermissionSectionSchema', None, Unset]):
-        delete (Union['GlobalPermissionSectionSchema', None, Unset]):
-        audit (Union['GlobalPermissionSectionSchema', None, Unset]):
+        id (None | str | Unset):
+        description (None | str | Unset):
+        read (GlobalPermissionSectionSchema | None | Unset):
+        write (GlobalPermissionSectionSchema | None | Unset):
+        delete (GlobalPermissionSectionSchema | None | Unset):
+        audit (GlobalPermissionSectionSchema | None | Unset):
     """
 
     namespace: str
-    id: Union[None, Unset, str] = UNSET
-    description: Union[None, Unset, str] = UNSET
-    read: Union["GlobalPermissionSectionSchema", None, Unset] = UNSET
-    write: Union["GlobalPermissionSectionSchema", None, Unset] = UNSET
-    delete: Union["GlobalPermissionSectionSchema", None, Unset] = UNSET
-    audit: Union["GlobalPermissionSectionSchema", None, Unset] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    id: None | str | Unset = UNSET
+    description: None | str | Unset = UNSET
+    read: GlobalPermissionSectionSchema | None | Unset = UNSET
+    write: GlobalPermissionSectionSchema | None | Unset = UNSET
+    delete: GlobalPermissionSectionSchema | None | Unset = UNSET
+    audit: GlobalPermissionSectionSchema | None | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        from ..models.global_permission_section_schema import GlobalPermissionSectionSchema
+    def to_dict(self) -> dict[str, Any]:
+        from ..models.global_permission_section_schema import GlobalPermissionSectionSchema  # noqa: PLC0415
 
         namespace = self.namespace
 
-        id: Union[None, Unset, str]
+        id: None | str | Unset
         if isinstance(self.id, Unset):
             id = UNSET
         else:
             id = self.id
 
-        description: Union[None, Unset, str]
+        description: None | str | Unset
         if isinstance(self.description, Unset):
             description = UNSET
         else:
             description = self.description
 
-        read: Union[Dict[str, Any], None, Unset]
+        read: dict[str, Any] | None | Unset
         if isinstance(self.read, Unset):
             read = UNSET
         elif isinstance(self.read, GlobalPermissionSectionSchema):
@@ -59,7 +62,7 @@ class GlobalPermissionRulePayload:
         else:
             read = self.read
 
-        write: Union[Dict[str, Any], None, Unset]
+        write: dict[str, Any] | None | Unset
         if isinstance(self.write, Unset):
             write = UNSET
         elif isinstance(self.write, GlobalPermissionSectionSchema):
@@ -67,7 +70,7 @@ class GlobalPermissionRulePayload:
         else:
             write = self.write
 
-        delete: Union[Dict[str, Any], None, Unset]
+        delete: dict[str, Any] | None | Unset
         if isinstance(self.delete, Unset):
             delete = UNSET
         elif isinstance(self.delete, GlobalPermissionSectionSchema):
@@ -75,7 +78,7 @@ class GlobalPermissionRulePayload:
         else:
             delete = self.delete
 
-        audit: Union[Dict[str, Any], None, Unset]
+        audit: dict[str, Any] | None | Unset
         if isinstance(self.audit, Unset):
             audit = UNSET
         elif isinstance(self.audit, GlobalPermissionSectionSchema):
@@ -83,7 +86,7 @@ class GlobalPermissionRulePayload:
         else:
             audit = self.audit
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -106,31 +109,31 @@ class GlobalPermissionRulePayload:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.global_permission_section_schema import GlobalPermissionSectionSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.global_permission_section_schema import GlobalPermissionSectionSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         namespace = d.pop("namespace")
 
-        def _parse_id(data: object) -> Union[None, Unset, str]:
+        def _parse_id(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         id = _parse_id(d.pop("id", UNSET))
 
-        def _parse_description(data: object) -> Union[None, Unset, str]:
+        def _parse_description(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         description = _parse_description(d.pop("description", UNSET))
 
-        def _parse_read(data: object) -> Union["GlobalPermissionSectionSchema", None, Unset]:
+        def _parse_read(data: object) -> GlobalPermissionSectionSchema | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -141,13 +144,13 @@ class GlobalPermissionRulePayload:
                 read_type_0 = GlobalPermissionSectionSchema.from_dict(data)
 
                 return read_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["GlobalPermissionSectionSchema", None, Unset], data)
+            return cast(GlobalPermissionSectionSchema | None | Unset, data)
 
         read = _parse_read(d.pop("read", UNSET))
 
-        def _parse_write(data: object) -> Union["GlobalPermissionSectionSchema", None, Unset]:
+        def _parse_write(data: object) -> GlobalPermissionSectionSchema | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -158,13 +161,13 @@ class GlobalPermissionRulePayload:
                 write_type_0 = GlobalPermissionSectionSchema.from_dict(data)
 
                 return write_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["GlobalPermissionSectionSchema", None, Unset], data)
+            return cast(GlobalPermissionSectionSchema | None | Unset, data)
 
         write = _parse_write(d.pop("write", UNSET))
 
-        def _parse_delete(data: object) -> Union["GlobalPermissionSectionSchema", None, Unset]:
+        def _parse_delete(data: object) -> GlobalPermissionSectionSchema | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -175,13 +178,13 @@ class GlobalPermissionRulePayload:
                 delete_type_0 = GlobalPermissionSectionSchema.from_dict(data)
 
                 return delete_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["GlobalPermissionSectionSchema", None, Unset], data)
+            return cast(GlobalPermissionSectionSchema | None | Unset, data)
 
         delete = _parse_delete(d.pop("delete", UNSET))
 
-        def _parse_audit(data: object) -> Union["GlobalPermissionSectionSchema", None, Unset]:
+        def _parse_audit(data: object) -> GlobalPermissionSectionSchema | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -192,9 +195,9 @@ class GlobalPermissionRulePayload:
                 audit_type_0 = GlobalPermissionSectionSchema.from_dict(data)
 
                 return audit_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["GlobalPermissionSectionSchema", None, Unset], data)
+            return cast(GlobalPermissionSectionSchema | None | Unset, data)
 
         audit = _parse_audit(d.pop("audit", UNSET))
 
@@ -212,7 +215,7 @@ class GlobalPermissionRulePayload:
         return global_permission_rule_payload
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

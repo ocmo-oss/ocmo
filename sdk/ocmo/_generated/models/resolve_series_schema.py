@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -15,14 +18,14 @@ class ResolveSeriesSchema:
     """
     Attributes:
         bucket_seconds (int):
-        buckets (List['ResolveSeriesBucketSchema']):
+        buckets (list[ResolveSeriesBucketSchema]):
     """
 
     bucket_seconds: int
-    buckets: List["ResolveSeriesBucketSchema"]
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    buckets: list[ResolveSeriesBucketSchema]
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         bucket_seconds = self.bucket_seconds
 
         buckets = []
@@ -30,7 +33,7 @@ class ResolveSeriesSchema:
             buckets_item = buckets_item_data.to_dict()
             buckets.append(buckets_item)
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -42,10 +45,10 @@ class ResolveSeriesSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.resolve_series_bucket_schema import ResolveSeriesBucketSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.resolve_series_bucket_schema import ResolveSeriesBucketSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         bucket_seconds = d.pop("bucket_seconds")
 
         buckets = []
@@ -64,7 +67,7 @@ class ResolveSeriesSchema:
         return resolve_series_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

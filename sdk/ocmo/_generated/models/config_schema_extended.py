@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -25,7 +28,7 @@ class ConfigSchemaExtended:
         description (str): Markdown description
         tags (ConfigSchemaExtendedTags):
         version_data (VersionSchema):
-        propagation (Union['PropagationResultSchema', None, Unset]):
+        propagation (None | PropagationResultSchema | Unset):
     """
 
     name: str
@@ -33,13 +36,13 @@ class ConfigSchemaExtended:
     node_type: Literal["config"]
     author: str
     description: str
-    tags: "ConfigSchemaExtendedTags"
-    version_data: "VersionSchema"
-    propagation: Union["PropagationResultSchema", None, Unset] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    tags: ConfigSchemaExtendedTags
+    version_data: VersionSchema
+    propagation: None | PropagationResultSchema | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        from ..models.propagation_result_schema import PropagationResultSchema
+    def to_dict(self) -> dict[str, Any]:
+        from ..models.propagation_result_schema import PropagationResultSchema  # noqa: PLC0415
 
         name = self.name
 
@@ -55,7 +58,7 @@ class ConfigSchemaExtended:
 
         version_data = self.version_data.to_dict()
 
-        propagation: Union[Dict[str, Any], None, Unset]
+        propagation: dict[str, Any] | None | Unset
         if isinstance(self.propagation, Unset):
             propagation = UNSET
         elif isinstance(self.propagation, PropagationResultSchema):
@@ -63,7 +66,7 @@ class ConfigSchemaExtended:
         else:
             propagation = self.propagation
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -82,12 +85,12 @@ class ConfigSchemaExtended:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.config_schema_extended_tags import ConfigSchemaExtendedTags
-        from ..models.propagation_result_schema import PropagationResultSchema
-        from ..models.version_schema import VersionSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.config_schema_extended_tags import ConfigSchemaExtendedTags  # noqa: PLC0415
+        from ..models.propagation_result_schema import PropagationResultSchema  # noqa: PLC0415
+        from ..models.version_schema import VersionSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         name = d.pop("name")
 
         path = d.pop("path")
@@ -104,7 +107,7 @@ class ConfigSchemaExtended:
 
         version_data = VersionSchema.from_dict(d.pop("version_data"))
 
-        def _parse_propagation(data: object) -> Union["PropagationResultSchema", None, Unset]:
+        def _parse_propagation(data: object) -> None | PropagationResultSchema | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -115,9 +118,9 @@ class ConfigSchemaExtended:
                 propagation_type_0 = PropagationResultSchema.from_dict(data)
 
                 return propagation_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["PropagationResultSchema", None, Unset], data)
+            return cast(None | PropagationResultSchema | Unset, data)
 
         propagation = _parse_propagation(d.pop("propagation", UNSET))
 
@@ -136,7 +139,7 @@ class ConfigSchemaExtended:
         return config_schema_extended
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

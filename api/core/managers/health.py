@@ -7,6 +7,8 @@ from django.core.cache import caches
 from django.db import connection
 lazy import redis
 
+from ..tasks.broker import get_redis_connection
+
 
 class HealthManager:
     """Validate that required runtime dependencies are reachable."""
@@ -21,6 +23,8 @@ class HealthManager:
             checks["resolve_artifact_redis"] = self._check_resolve_artifact_redis()
 
         status = "ok" if all(item["status"] == "ok" for item in checks.values()) else "error"
+        # Informational: without the broker only background work (webhooks) stops, so it does not fail health.
+        checks["task_broker"] = self._check_task_broker()
         return {"status": status, "checks": checks}
 
     def _check_database(self) -> dict:
@@ -28,6 +32,14 @@ class HealthManager:
             connection.ensure_connection()
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1")
+            return {"status": "ok"}
+        except Exception as exc:
+            return {"status": "error", "message": str(exc)}
+
+    def _check_task_broker(self) -> dict:
+        try:
+            with get_redis_connection() as client:
+                client.ping()
             return {"status": "ok"}
         except Exception as exc:
             return {"status": "error", "message": str(exc)}

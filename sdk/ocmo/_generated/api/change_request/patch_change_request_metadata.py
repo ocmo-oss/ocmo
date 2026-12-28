@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -17,24 +18,26 @@ def _get_kwargs(
     *,
     body: ChangeRequestMetadataPatchSchema,
     number: int,
-) -> Dict[str, Any]:
-    headers: Dict[str, Any] = {}
+) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
 
-    params: Dict[str, Any] = {}
+    params: dict[str, Any] = {}
 
     params["number"] = number
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "patch",
-        "url": f"/api/v1/ns/{namespace}/~change-requests/{path}",
+        "url": "/api/v1/ns/{namespace}/~change-requests/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
-    _body = body.to_dict()
+    _kwargs["json"] = body.to_dict()
 
-    _kwargs["json"] = _body
     headers["Content-Type"] = "application/json"
 
     _kwargs["headers"] = headers
@@ -42,24 +45,28 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[ChangeRequestSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ChangeRequestSchema | ErrorSchema | None:
     if response.status_code == 200:
         response_200 = ChangeRequestSchema.from_dict(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if response.status_code == 409:
         response_409 = ErrorSchema.from_dict(response.json())
 
         return response_409
+
     if response.status_code == 422:
         response_422 = ErrorSchema.from_dict(response.json())
 
         return response_422
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -67,8 +74,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[ChangeRequestSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[ChangeRequestSchema | ErrorSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -84,7 +91,7 @@ def sync_detailed(
     client: AuthenticatedClient,
     body: ChangeRequestMetadataPatchSchema,
     number: int,
-) -> Response[Union[ChangeRequestSchema, ErrorSchema]]:
+) -> Response[ChangeRequestSchema | ErrorSchema]:
     """Patch Change Request Metadata
 
     Args:
@@ -95,10 +102,10 @@ def sync_detailed(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ChangeRequestSchema, ErrorSchema]]
+        Response[ChangeRequestSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -122,7 +129,7 @@ def sync(
     client: AuthenticatedClient,
     body: ChangeRequestMetadataPatchSchema,
     number: int,
-) -> Optional[Union[ChangeRequestSchema, ErrorSchema]]:
+) -> ChangeRequestSchema | ErrorSchema | None:
     """Patch Change Request Metadata
 
     Args:
@@ -133,10 +140,10 @@ def sync(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ChangeRequestSchema, ErrorSchema]
+        ChangeRequestSchema | ErrorSchema
     """
 
     return sync_detailed(
@@ -155,7 +162,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     body: ChangeRequestMetadataPatchSchema,
     number: int,
-) -> Response[Union[ChangeRequestSchema, ErrorSchema]]:
+) -> Response[ChangeRequestSchema | ErrorSchema]:
     """Patch Change Request Metadata
 
     Args:
@@ -166,10 +173,10 @@ async def asyncio_detailed(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ChangeRequestSchema, ErrorSchema]]
+        Response[ChangeRequestSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -191,7 +198,7 @@ async def asyncio(
     client: AuthenticatedClient,
     body: ChangeRequestMetadataPatchSchema,
     number: int,
-) -> Optional[Union[ChangeRequestSchema, ErrorSchema]]:
+) -> ChangeRequestSchema | ErrorSchema | None:
     """Patch Change Request Metadata
 
     Args:
@@ -202,10 +209,10 @@ async def asyncio(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ChangeRequestSchema, ErrorSchema]
+        ChangeRequestSchema | ErrorSchema
     """
 
     return (

@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from ninja import Router
 from ninja.errors import ValidationError as InputValidationError
 from pydantic import ValidationError as PydanticValidationError
+from redis.exceptions import ConnectionError as RedisConnectionError
+from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from ..exceptions import (
     ActiveTagCannotBeDeleted,
@@ -33,6 +35,10 @@ from ..exceptions import (
     ResolverDisabled,
     ResolverNamespaceMismatch,
     SecretParameterError,
+    TaskInspectionUnavailable,
+    TaskNotCancellable,
+    TaskNotFound,
+    TaskNotRetriable,
     TemplateRenderError,
     TreeItemConflict,
     Unauthenticated,
@@ -56,6 +62,7 @@ from . import (
     resolve,
     resolver,
     secret,
+    tasks,
     template,
     tree,
     webhooks,
@@ -83,6 +90,7 @@ router.add_router("", propagation.router)
 router.add_router("", audit.router)
 router.add_router("", change_request.router)
 router.add_router("", webhooks.router)
+router.add_router("", tasks.router)
 
 
 def register_exception_handlers(api):
@@ -95,6 +103,7 @@ def register_exception_handlers(api):
     @api.exception_handler(PropagationNotConfigured)
     @api.exception_handler(NotFound)
     @api.exception_handler(ChangeRequestNotFound)
+    @api.exception_handler(TaskNotFound)
     def not_found_error(request, exc):
         return create_error_response(api, request, exc, str(exc), 404)
 
@@ -106,8 +115,19 @@ def register_exception_handlers(api):
     @api.exception_handler(LockAlreadyExists)
     @api.exception_handler(ChangeRequestConflict)
     @api.exception_handler(ChangeRequestNotApplicable)
+    @api.exception_handler(TaskNotCancellable)
+    @api.exception_handler(TaskNotRetriable)
     def conflict_error(request, exc):
         return create_error_response(api, request, exc, str(exc), 409)
+
+    @api.exception_handler(RedisConnectionError)
+    @api.exception_handler(RedisTimeoutError)
+    def broker_unavailable(request, exc):
+        return create_error_response(api, request, exc, "Valkey/Redis is unavailable", 503)
+
+    @api.exception_handler(TaskInspectionUnavailable)
+    def task_inspection_unavailable(request, exc):
+        return create_error_response(api, request, exc, str(exc), 503)
 
     @api.exception_handler(PathLocked)
     def path_locked_error(request, exc):

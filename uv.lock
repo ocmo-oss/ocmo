@@ -655,7 +655,7 @@ wheels = [
 
 [[package]]
 name = "ocmo-cli"
-version = "0.9.0"
+version = "0.10.0"
 source = { editable = "cli" }
 dependencies = [
     { name = "click" },
@@ -694,11 +694,12 @@ dev = [
 
 [[package]]
 name = "ocmo-sdk"
-version = "0.9.0"
+version = "0.10.0"
 source = { editable = "sdk" }
 dependencies = [
     { name = "attrs" },
     { name = "httpx" },
+    { name = "httpx2" },
     { name = "pyjwt" },
     { name = "python-dateutil" },
     { name = "pyyaml" },
@@ -721,6 +722,7 @@ dev = [
 requires-dist = [
     { name = "attrs", specifier = ">=21.3" },
     { name = "httpx", specifier = ">=0.27" },
+    { name = "httpx2", specifier = ">=2.0" },
     { name = "pyjwt", specifier = ">=2.15.0" },
     { name = "python-dateutil", specifier = ">=2.8" },
     { name = "pyyaml", specifier = ">=6.0" },

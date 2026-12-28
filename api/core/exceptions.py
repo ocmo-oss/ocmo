@@ -187,3 +187,67 @@ class ChangeRequestConflict(Exception):
     """Change request policy limit or validation conflict."""
 
     pass
+
+
+class TaskError(Exception):
+    """Base error for the internal task subsystem."""
+
+    pass
+
+
+class TaskInspectionUnavailable(TaskError):
+    """Valkey-backed inspection is not available (e.g. Django TESTING=1)."""
+
+    def __init__(self) -> None:
+        super().__init__("Background task inspection requires Valkey and is unavailable in synchronous test mode")
+
+
+class TaskNotFound(TaskError):
+    def __init__(self, task_id: str):
+        self.task_id = task_id
+        super().__init__(f"Task not found: {task_id}")
+
+
+class TaskNotCancellable(TaskError):
+    def __init__(self, task_id: str, reason: str):
+        self.task_id = task_id
+        self.reason = reason
+        super().__init__(f"Cannot cancel task {task_id}: {reason}")
+
+
+class TaskNotRetriable(TaskError):
+    def __init__(self, task_id: str, reason: str):
+        self.task_id = task_id
+        self.reason = reason
+        super().__init__(f"Cannot retry task {task_id}: {reason}")
+
+
+class TaskFailed(TaskError):
+    def __init__(self, task_id: str, detail: str):
+        self.task_id = task_id
+        self.detail = detail
+        super().__init__(f"Task {task_id} failed: {detail}")
+
+
+class WebhookDeliveryError(Exception):
+    """Outbound webhook HTTP delivery failed (worker task should fail)."""
+
+    def __init__(self, webhook_id: str, url: str, detail: str) -> None:
+        self.webhook_id = webhook_id
+        self.url = url
+        self.detail = detail
+        super().__init__(f"Webhook {webhook_id!r} delivery to {url} failed: {detail}")
+
+
+class SandboxError(Exception):
+    """User transformation or sandbox runtime error."""
+
+    pass
+
+
+class SandboxTimeout(SandboxError):
+    pass
+
+
+class SandboxLimitExceeded(SandboxError):
+    pass

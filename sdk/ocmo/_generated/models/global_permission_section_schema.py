@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -13,18 +16,19 @@ T = TypeVar("T", bound="GlobalPermissionSectionSchema")
 class GlobalPermissionSectionSchema:
     """
     Attributes:
-        actors (List['GlobalPermissionActorSchema']):
+        actors (list[GlobalPermissionActorSchema]):
     """
 
-    actors: List["GlobalPermissionActorSchema"]
+    actors: list[GlobalPermissionActorSchema]
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         actors = []
         for actors_item_data in self.actors:
             actors_item = actors_item_data.to_dict()
             actors.append(actors_item)
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
+
         field_dict.update(
             {
                 "actors": actors,
@@ -34,10 +38,10 @@ class GlobalPermissionSectionSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.global_permission_actor_schema import GlobalPermissionActorSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.global_permission_actor_schema import GlobalPermissionActorSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         actors = []
         _actors = d.pop("actors")
         for actors_item_data in _actors:

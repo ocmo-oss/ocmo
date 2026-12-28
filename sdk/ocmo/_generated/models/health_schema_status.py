@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class HealthSchemaStatus(str, Enum):
+class HealthSchemaStatus(StrEnum):
     ERROR = "error"
     OK = "ok"
 

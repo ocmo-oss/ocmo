@@ -64,6 +64,15 @@ Change requests (`~change-requests/` lifecycle, approvals, comments):
 uv run pytest test_change_requests.py -v
 ```
 
+Webhook delivery (requires **Valkey**, **worker**, and **webhook-sink** from `docker-compose.dev.yml`):
+
+```bash
+# stack: docker compose -f docker-compose.dev.yml up -d --build
+uv run pytest test_webhooks.py -v
+```
+
+If the API uses Dex OIDC (default dev compose), smoke tests auto-fetch a token from `http://localhost:8080/dex/token` unless you set `OCMO_SMOKE_TOKEN`. The worker delivers to `OCMO_WEBHOOK_SINK_INTERNAL_URL` (default `http://webhook-sink:8080/hook`); poll the sink on the host at `OCMO_WEBHOOK_SINK_URL` (default `http://localhost:9191`).
+
 Propagation cases use `kind: propagation` in `case.yaml` (see `cases/propagation_manual/`).
 Actions: `propagate` (POST `~propagate/`), `tag` (set tag on source), or `resolve` with `?mark-stable=true`.
 Targets may use `path/to/config@version_or_tag` in `_ocmo.propagation.targets`.

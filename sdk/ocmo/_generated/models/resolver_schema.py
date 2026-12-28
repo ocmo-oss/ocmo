@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import datetime
-from typing import Any, Dict, List, Literal, Type, TypeVar, Union, cast
+from collections.abc import Mapping
+from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-from dateutil.parser import isoparse
 
 from ..types import UNSET, Unset
 
@@ -20,13 +22,13 @@ class ResolverSchema:
         author (str): Last author identifier
         description (str): Markdown description
         created_at (datetime.datetime): Creation timestamp
-        enabled (Union[Unset, bool]): When false, resolver tokens authenticate but cannot resolve or probe permissions
+        enabled (bool | Unset): When false, resolver tokens authenticate but cannot resolve or probe permissions
             Default: True.
-        configuration (Union[None, Unset, str]):
-        token1 (Union[None, Unset, str]):
-        token1_last_used (Union[None, Unset, datetime.datetime]):
-        token2 (Union[None, Unset, str]):
-        token2_last_used (Union[None, Unset, datetime.datetime]):
+        configuration (None | str | Unset):
+        token1 (None | str | Unset):
+        token1_last_used (datetime.datetime | None | Unset):
+        token2 (None | str | Unset):
+        token2_last_used (datetime.datetime | None | Unset):
     """
 
     name: str
@@ -35,15 +37,15 @@ class ResolverSchema:
     author: str
     description: str
     created_at: datetime.datetime
-    enabled: Union[Unset, bool] = True
-    configuration: Union[None, Unset, str] = UNSET
-    token1: Union[None, Unset, str] = UNSET
-    token1_last_used: Union[None, Unset, datetime.datetime] = UNSET
-    token2: Union[None, Unset, str] = UNSET
-    token2_last_used: Union[None, Unset, datetime.datetime] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    enabled: bool | Unset = True
+    configuration: None | str | Unset = UNSET
+    token1: None | str | Unset = UNSET
+    token1_last_used: datetime.datetime | None | Unset = UNSET
+    token2: None | str | Unset = UNSET
+    token2_last_used: datetime.datetime | None | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         name = self.name
 
         path = self.path
@@ -58,19 +60,19 @@ class ResolverSchema:
 
         enabled = self.enabled
 
-        configuration: Union[None, Unset, str]
+        configuration: None | str | Unset
         if isinstance(self.configuration, Unset):
             configuration = UNSET
         else:
             configuration = self.configuration
 
-        token1: Union[None, Unset, str]
+        token1: None | str | Unset
         if isinstance(self.token1, Unset):
             token1 = UNSET
         else:
             token1 = self.token1
 
-        token1_last_used: Union[None, Unset, str]
+        token1_last_used: None | str | Unset
         if isinstance(self.token1_last_used, Unset):
             token1_last_used = UNSET
         elif isinstance(self.token1_last_used, datetime.datetime):
@@ -78,13 +80,13 @@ class ResolverSchema:
         else:
             token1_last_used = self.token1_last_used
 
-        token2: Union[None, Unset, str]
+        token2: None | str | Unset
         if isinstance(self.token2, Unset):
             token2 = UNSET
         else:
             token2 = self.token2
 
-        token2_last_used: Union[None, Unset, str]
+        token2_last_used: None | str | Unset
         if isinstance(self.token2_last_used, Unset):
             token2_last_used = UNSET
         elif isinstance(self.token2_last_used, datetime.datetime):
@@ -92,7 +94,7 @@ class ResolverSchema:
         else:
             token2_last_used = self.token2_last_used
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -120,8 +122,8 @@ class ResolverSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        d = src_dict.copy()
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
         name = d.pop("name")
 
         path = d.pop("path")
@@ -134,29 +136,29 @@ class ResolverSchema:
 
         description = d.pop("description")
 
-        created_at = isoparse(d.pop("created_at"))
+        created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
         enabled = d.pop("enabled", UNSET)
 
-        def _parse_configuration(data: object) -> Union[None, Unset, str]:
+        def _parse_configuration(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         configuration = _parse_configuration(d.pop("configuration", UNSET))
 
-        def _parse_token1(data: object) -> Union[None, Unset, str]:
+        def _parse_token1(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         token1 = _parse_token1(d.pop("token1", UNSET))
 
-        def _parse_token1_last_used(data: object) -> Union[None, Unset, datetime.datetime]:
+        def _parse_token1_last_used(data: object) -> datetime.datetime | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -164,25 +166,25 @@ class ResolverSchema:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                token1_last_used_type_0 = isoparse(data)
+                token1_last_used_type_0 = datetime.datetime.fromisoformat(data)
 
                 return token1_last_used_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union[None, Unset, datetime.datetime], data)
+            return cast(datetime.datetime | None | Unset, data)
 
         token1_last_used = _parse_token1_last_used(d.pop("token1_last_used", UNSET))
 
-        def _parse_token2(data: object) -> Union[None, Unset, str]:
+        def _parse_token2(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         token2 = _parse_token2(d.pop("token2", UNSET))
 
-        def _parse_token2_last_used(data: object) -> Union[None, Unset, datetime.datetime]:
+        def _parse_token2_last_used(data: object) -> datetime.datetime | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -190,12 +192,12 @@ class ResolverSchema:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                token2_last_used_type_0 = isoparse(data)
+                token2_last_used_type_0 = datetime.datetime.fromisoformat(data)
 
                 return token2_last_used_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union[None, Unset, datetime.datetime], data)
+            return cast(datetime.datetime | None | Unset, data)
 
         token2_last_used = _parse_token2_last_used(d.pop("token2_last_used", UNSET))
 
@@ -218,7 +220,7 @@ class ResolverSchema:
         return resolver_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

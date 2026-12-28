@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
@@ -16,18 +19,18 @@ class ChangeRequestCommentCreateSchema:
     """
     Attributes:
         body (str):
-        anchor (Union['ChangeRequestAnchorSchema', None, Unset]):
+        anchor (ChangeRequestAnchorSchema | None | Unset):
     """
 
     body: str
-    anchor: Union["ChangeRequestAnchorSchema", None, Unset] = UNSET
+    anchor: ChangeRequestAnchorSchema | None | Unset = UNSET
 
-    def to_dict(self) -> Dict[str, Any]:
-        from ..models.change_request_anchor_schema import ChangeRequestAnchorSchema
+    def to_dict(self) -> dict[str, Any]:
+        from ..models.change_request_anchor_schema import ChangeRequestAnchorSchema  # noqa: PLC0415
 
         body = self.body
 
-        anchor: Union[Dict[str, Any], None, Unset]
+        anchor: dict[str, Any] | None | Unset
         if isinstance(self.anchor, Unset):
             anchor = UNSET
         elif isinstance(self.anchor, ChangeRequestAnchorSchema):
@@ -35,7 +38,8 @@ class ChangeRequestCommentCreateSchema:
         else:
             anchor = self.anchor
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
+
         field_dict.update(
             {
                 "body": body,
@@ -47,13 +51,13 @@ class ChangeRequestCommentCreateSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.change_request_anchor_schema import ChangeRequestAnchorSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.change_request_anchor_schema import ChangeRequestAnchorSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         body = d.pop("body")
 
-        def _parse_anchor(data: object) -> Union["ChangeRequestAnchorSchema", None, Unset]:
+        def _parse_anchor(data: object) -> ChangeRequestAnchorSchema | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -64,9 +68,9 @@ class ChangeRequestCommentCreateSchema:
                 anchor_type_0 = ChangeRequestAnchorSchema.from_dict(data)
 
                 return anchor_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union["ChangeRequestAnchorSchema", None, Unset], data)
+            return cast(ChangeRequestAnchorSchema | None | Unset, data)
 
         anchor = _parse_anchor(d.pop("anchor", UNSET))
 

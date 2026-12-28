@@ -1,7 +1,7 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -13,39 +13,35 @@ from ...types import Response
 def _get_kwargs(
     *,
     body: CanIRequestSchema,
-) -> Dict[str, Any]:
-    headers: Dict[str, Any] = {}
+) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "post",
         "url": "/api/v1/auth/can-i/",
     }
 
-    _body = body.to_dict()
+    _kwargs["json"] = body.to_dict()
 
-    _kwargs["json"] = _body
     headers["Content-Type"] = "application/json"
 
     _kwargs["headers"] = headers
     return _kwargs
 
 
-def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[CanIResponseSchema]:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Response) -> CanIResponseSchema | None:
     if response.status_code == 200:
         response_200 = CanIResponseSchema.from_dict(response.json())
 
         return response_200
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
         return None
 
 
-def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[CanIResponseSchema]:
+def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Response) -> Response[CanIResponseSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -68,7 +64,7 @@ def sync_detailed(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[CanIResponseSchema]
@@ -89,7 +85,7 @@ def sync(
     *,
     client: AuthenticatedClient,
     body: CanIRequestSchema,
-) -> Optional[CanIResponseSchema]:
+) -> CanIResponseSchema | None:
     """Can I
 
      Probe whether the current identity may perform requested operations.
@@ -99,7 +95,7 @@ def sync(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         CanIResponseSchema
@@ -125,7 +121,7 @@ async def asyncio_detailed(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[CanIResponseSchema]
@@ -144,7 +140,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     body: CanIRequestSchema,
-) -> Optional[CanIResponseSchema]:
+) -> CanIResponseSchema | None:
     """Can I
 
      Probe whether the current identity may perform requested operations.
@@ -154,7 +150,7 @@ async def asyncio(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         CanIResponseSchema

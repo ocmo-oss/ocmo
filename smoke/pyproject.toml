@@ -17,4 +17,5 @@ markers = [
     "smoke: resolve API smoke tests against a running OCMO service",
     "resolver: resolver token visibility and rotation smoke tests",
     "content_types: document upload endpoints accept all OpenAPI media types",
+    "webhooks: async webhook delivery via worker and Valkey",
 ]

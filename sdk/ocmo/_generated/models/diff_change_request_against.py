@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class DiffChangeRequestAgainst(str, Enum):
+class DiffChangeRequestAgainst(StrEnum):
     BASE = "base"
     LATEST = "latest"
 

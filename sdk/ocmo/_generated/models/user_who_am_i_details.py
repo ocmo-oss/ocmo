@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -18,29 +21,29 @@ class UserWhoAmIDetails:
 
     Attributes:
         is_global_admin (bool): Whether the user matches OIDC global-admin claim/value
-        email (Union[Any, None, Unset]): OIDC email claim
-        claims (Union[Unset, UserWhoAmIDetailsClaims]): All OIDC JWT claims (excluding internal fields)
+        email (Any | None | Unset): OIDC email claim
+        claims (UserWhoAmIDetailsClaims | Unset): All OIDC JWT claims (excluding internal fields)
     """
 
     is_global_admin: bool
-    email: Union[Any, None, Unset] = UNSET
-    claims: Union[Unset, "UserWhoAmIDetailsClaims"] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    email: Any | None | Unset = UNSET
+    claims: UserWhoAmIDetailsClaims | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         is_global_admin = self.is_global_admin
 
-        email: Union[Any, None, Unset]
+        email: Any | None | Unset
         if isinstance(self.email, Unset):
             email = UNSET
         else:
             email = self.email
 
-        claims: Union[Unset, Dict[str, Any]] = UNSET
+        claims: dict[str, Any] | Unset = UNSET
         if not isinstance(self.claims, Unset):
             claims = self.claims.to_dict()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -55,23 +58,23 @@ class UserWhoAmIDetails:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.user_who_am_i_details_claims import UserWhoAmIDetailsClaims
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.user_who_am_i_details_claims import UserWhoAmIDetailsClaims  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         is_global_admin = d.pop("is_global_admin")
 
-        def _parse_email(data: object) -> Union[Any, None, Unset]:
+        def _parse_email(data: object) -> Any | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[Any, None, Unset], data)
+            return cast(Any | None | Unset, data)
 
         email = _parse_email(d.pop("email", UNSET))
 
         _claims = d.pop("claims", UNSET)
-        claims: Union[Unset, UserWhoAmIDetailsClaims]
+        claims: UserWhoAmIDetailsClaims | Unset
         if isinstance(_claims, Unset):
             claims = UNSET
         else:
@@ -87,7 +90,7 @@ class UserWhoAmIDetails:
         return user_who_am_i_details
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

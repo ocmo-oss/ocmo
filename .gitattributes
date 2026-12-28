@@ -1,0 +1,3 @@
+# Generated files (`make spec generate` in sdk/): collapsed in GitHub diffs.
+sdk/ocmo/_generated/** linguist-generated=true
+sdk/openapi.json linguist-generated=true

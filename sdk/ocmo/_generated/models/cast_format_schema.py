@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -20,15 +23,15 @@ class CastFormatSchema:
     """
 
     format_: str
-    options_schema: "CastFormatSchemaOptionsSchema"
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    options_schema: CastFormatSchemaOptionsSchema
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         format_ = self.format_
 
         options_schema = self.options_schema.to_dict()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -40,10 +43,10 @@ class CastFormatSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.cast_format_schema_options_schema import CastFormatSchemaOptionsSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.cast_format_schema_options_schema import CastFormatSchemaOptionsSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         format_ = d.pop("format")
 
         options_schema = CastFormatSchemaOptionsSchema.from_dict(d.pop("options_schema"))
@@ -57,7 +60,7 @@ class CastFormatSchema:
         return cast_format_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

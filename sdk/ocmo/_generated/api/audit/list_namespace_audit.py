@@ -1,9 +1,10 @@
 import datetime
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 from uuid import UUID
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -15,121 +16,121 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     namespace: str,
     *,
-    auth_id: Union[None, Unset, str] = UNSET,
-    auth_email: Union[None, Unset, str] = UNSET,
-    auth_type: Union[None, Unset, str] = UNSET,
-    object_type: Union[None, Unset, str] = UNSET,
-    object_id: Union[None, Unset, str] = UNSET,
-    http_method: Union[None, Unset, str] = UNSET,
-    api_endpoint: Union[None, Unset, str] = UNSET,
-    permission_ok: Union[None, Unset, bool] = UNSET,
-    resolve_type: Union[None, Unset, str] = UNSET,
-    from_cache: Union[None, Unset, bool] = UNSET,
-    event_kind: Union[None, Unset, str] = UNSET,
-    category: Union[None, Unset, str] = UNSET,
-    parent_event_id: Union[None, UUID, Unset] = UNSET,
-    client_ip: Union[None, Unset, str] = UNSET,
-    user_agent: Union[None, Unset, str] = UNSET,
-    token_number: Union[None, Unset, int] = UNSET,
-    object_version: Union[None, Unset, int] = UNSET,
-    operation: Union[None, Unset, str] = UNSET,
-    subresource_type: Union[None, Unset, str] = UNSET,
-    subresource: Union[None, Unset, str] = UNSET,
-    event_id: Union[None, UUID, Unset] = UNSET,
-    error: Union[None, Unset, str] = UNSET,
-    search: Union[None, Unset, str] = UNSET,
-    from_: Union[None, Unset, datetime.datetime] = UNSET,
-    to: Union[None, Unset, datetime.datetime] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    auth_id: None | str | Unset = UNSET,
+    auth_email: None | str | Unset = UNSET,
+    auth_type: None | str | Unset = UNSET,
+    object_type: None | str | Unset = UNSET,
+    object_id: None | str | Unset = UNSET,
+    http_method: None | str | Unset = UNSET,
+    api_endpoint: None | str | Unset = UNSET,
+    permission_ok: bool | None | Unset = UNSET,
+    resolve_type: None | str | Unset = UNSET,
+    from_cache: bool | None | Unset = UNSET,
+    event_kind: None | str | Unset = UNSET,
+    category: None | str | Unset = UNSET,
+    parent_event_id: None | Unset | UUID = UNSET,
+    client_ip: None | str | Unset = UNSET,
+    user_agent: None | str | Unset = UNSET,
+    token_number: int | None | Unset = UNSET,
+    object_version: int | None | Unset = UNSET,
+    operation: None | str | Unset = UNSET,
+    subresource_type: None | str | Unset = UNSET,
+    subresource: None | str | Unset = UNSET,
+    event_id: None | Unset | UUID = UNSET,
+    error: None | str | Unset = UNSET,
+    search: None | str | Unset = UNSET,
+    from_: datetime.datetime | None | Unset = UNSET,
+    to: datetime.datetime | None | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
-    json_auth_id: Union[None, Unset, str]
+    json_auth_id: None | str | Unset
     if isinstance(auth_id, Unset):
         json_auth_id = UNSET
     else:
         json_auth_id = auth_id
     params["auth_id"] = json_auth_id
 
-    json_auth_email: Union[None, Unset, str]
+    json_auth_email: None | str | Unset
     if isinstance(auth_email, Unset):
         json_auth_email = UNSET
     else:
         json_auth_email = auth_email
     params["auth_email"] = json_auth_email
 
-    json_auth_type: Union[None, Unset, str]
+    json_auth_type: None | str | Unset
     if isinstance(auth_type, Unset):
         json_auth_type = UNSET
     else:
         json_auth_type = auth_type
     params["auth_type"] = json_auth_type
 
-    json_object_type: Union[None, Unset, str]
+    json_object_type: None | str | Unset
     if isinstance(object_type, Unset):
         json_object_type = UNSET
     else:
         json_object_type = object_type
     params["object_type"] = json_object_type
 
-    json_object_id: Union[None, Unset, str]
+    json_object_id: None | str | Unset
     if isinstance(object_id, Unset):
         json_object_id = UNSET
     else:
         json_object_id = object_id
     params["object_id"] = json_object_id
 
-    json_http_method: Union[None, Unset, str]
+    json_http_method: None | str | Unset
     if isinstance(http_method, Unset):
         json_http_method = UNSET
     else:
         json_http_method = http_method
     params["http_method"] = json_http_method
 
-    json_api_endpoint: Union[None, Unset, str]
+    json_api_endpoint: None | str | Unset
     if isinstance(api_endpoint, Unset):
         json_api_endpoint = UNSET
     else:
         json_api_endpoint = api_endpoint
     params["api_endpoint"] = json_api_endpoint
 
-    json_permission_ok: Union[None, Unset, bool]
+    json_permission_ok: bool | None | Unset
     if isinstance(permission_ok, Unset):
         json_permission_ok = UNSET
     else:
         json_permission_ok = permission_ok
     params["permission_ok"] = json_permission_ok
 
-    json_resolve_type: Union[None, Unset, str]
+    json_resolve_type: None | str | Unset
     if isinstance(resolve_type, Unset):
         json_resolve_type = UNSET
     else:
         json_resolve_type = resolve_type
     params["resolve_type"] = json_resolve_type
 
-    json_from_cache: Union[None, Unset, bool]
+    json_from_cache: bool | None | Unset
     if isinstance(from_cache, Unset):
         json_from_cache = UNSET
     else:
         json_from_cache = from_cache
     params["from_cache"] = json_from_cache
 
-    json_event_kind: Union[None, Unset, str]
+    json_event_kind: None | str | Unset
     if isinstance(event_kind, Unset):
         json_event_kind = UNSET
     else:
         json_event_kind = event_kind
     params["event_kind"] = json_event_kind
 
-    json_category: Union[None, Unset, str]
+    json_category: None | str | Unset
     if isinstance(category, Unset):
         json_category = UNSET
     else:
         json_category = category
     params["category"] = json_category
 
-    json_parent_event_id: Union[None, Unset, str]
+    json_parent_event_id: None | str | Unset
     if isinstance(parent_event_id, Unset):
         json_parent_event_id = UNSET
     elif isinstance(parent_event_id, UUID):
@@ -138,56 +139,56 @@ def _get_kwargs(
         json_parent_event_id = parent_event_id
     params["parent_event_id"] = json_parent_event_id
 
-    json_client_ip: Union[None, Unset, str]
+    json_client_ip: None | str | Unset
     if isinstance(client_ip, Unset):
         json_client_ip = UNSET
     else:
         json_client_ip = client_ip
     params["client_ip"] = json_client_ip
 
-    json_user_agent: Union[None, Unset, str]
+    json_user_agent: None | str | Unset
     if isinstance(user_agent, Unset):
         json_user_agent = UNSET
     else:
         json_user_agent = user_agent
     params["user_agent"] = json_user_agent
 
-    json_token_number: Union[None, Unset, int]
+    json_token_number: int | None | Unset
     if isinstance(token_number, Unset):
         json_token_number = UNSET
     else:
         json_token_number = token_number
     params["token_number"] = json_token_number
 
-    json_object_version: Union[None, Unset, int]
+    json_object_version: int | None | Unset
     if isinstance(object_version, Unset):
         json_object_version = UNSET
     else:
         json_object_version = object_version
     params["object_version"] = json_object_version
 
-    json_operation: Union[None, Unset, str]
+    json_operation: None | str | Unset
     if isinstance(operation, Unset):
         json_operation = UNSET
     else:
         json_operation = operation
     params["operation"] = json_operation
 
-    json_subresource_type: Union[None, Unset, str]
+    json_subresource_type: None | str | Unset
     if isinstance(subresource_type, Unset):
         json_subresource_type = UNSET
     else:
         json_subresource_type = subresource_type
     params["subresource_type"] = json_subresource_type
 
-    json_subresource: Union[None, Unset, str]
+    json_subresource: None | str | Unset
     if isinstance(subresource, Unset):
         json_subresource = UNSET
     else:
         json_subresource = subresource
     params["subresource"] = json_subresource
 
-    json_event_id: Union[None, Unset, str]
+    json_event_id: None | str | Unset
     if isinstance(event_id, Unset):
         json_event_id = UNSET
     elif isinstance(event_id, UUID):
@@ -196,21 +197,21 @@ def _get_kwargs(
         json_event_id = event_id
     params["event_id"] = json_event_id
 
-    json_error: Union[None, Unset, str]
+    json_error: None | str | Unset
     if isinstance(error, Unset):
         json_error = UNSET
     else:
         json_error = error
     params["error"] = json_error
 
-    json_search: Union[None, Unset, str]
+    json_search: None | str | Unset
     if isinstance(search, Unset):
         json_search = UNSET
     else:
         json_search = search
     params["search"] = json_search
 
-    json_from_: Union[None, Unset, str]
+    json_from_: None | str | Unset
     if isinstance(from_, Unset):
         json_from_ = UNSET
     elif isinstance(from_, datetime.datetime):
@@ -219,7 +220,7 @@ def _get_kwargs(
         json_from_ = from_
     params["from"] = json_from_
 
-    json_to: Union[None, Unset, str]
+    json_to: None | str | Unset
     if isinstance(to, Unset):
         json_to = UNSET
     elif isinstance(to, datetime.datetime):
@@ -234,9 +235,11 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": f"/api/v1/ns/{namespace}/~audit/",
+        "url": "/api/v1/ns/{namespace}/~audit/".format(
+            namespace=quote(str(namespace), safe=""),
+        ),
         "params": params,
     }
 
@@ -244,16 +247,18 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[ErrorSchema, PagedAuditEventSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ErrorSchema | PagedAuditEventSchema | None:
     if response.status_code == 200:
         response_200 = PagedAuditEventSchema.from_dict(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -261,8 +266,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[ErrorSchema, PagedAuditEventSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[ErrorSchema | PagedAuditEventSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -275,74 +280,74 @@ def sync_detailed(
     namespace: str,
     *,
     client: AuthenticatedClient,
-    auth_id: Union[None, Unset, str] = UNSET,
-    auth_email: Union[None, Unset, str] = UNSET,
-    auth_type: Union[None, Unset, str] = UNSET,
-    object_type: Union[None, Unset, str] = UNSET,
-    object_id: Union[None, Unset, str] = UNSET,
-    http_method: Union[None, Unset, str] = UNSET,
-    api_endpoint: Union[None, Unset, str] = UNSET,
-    permission_ok: Union[None, Unset, bool] = UNSET,
-    resolve_type: Union[None, Unset, str] = UNSET,
-    from_cache: Union[None, Unset, bool] = UNSET,
-    event_kind: Union[None, Unset, str] = UNSET,
-    category: Union[None, Unset, str] = UNSET,
-    parent_event_id: Union[None, UUID, Unset] = UNSET,
-    client_ip: Union[None, Unset, str] = UNSET,
-    user_agent: Union[None, Unset, str] = UNSET,
-    token_number: Union[None, Unset, int] = UNSET,
-    object_version: Union[None, Unset, int] = UNSET,
-    operation: Union[None, Unset, str] = UNSET,
-    subresource_type: Union[None, Unset, str] = UNSET,
-    subresource: Union[None, Unset, str] = UNSET,
-    event_id: Union[None, UUID, Unset] = UNSET,
-    error: Union[None, Unset, str] = UNSET,
-    search: Union[None, Unset, str] = UNSET,
-    from_: Union[None, Unset, datetime.datetime] = UNSET,
-    to: Union[None, Unset, datetime.datetime] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Response[Union[ErrorSchema, PagedAuditEventSchema]]:
+    auth_id: None | str | Unset = UNSET,
+    auth_email: None | str | Unset = UNSET,
+    auth_type: None | str | Unset = UNSET,
+    object_type: None | str | Unset = UNSET,
+    object_id: None | str | Unset = UNSET,
+    http_method: None | str | Unset = UNSET,
+    api_endpoint: None | str | Unset = UNSET,
+    permission_ok: bool | None | Unset = UNSET,
+    resolve_type: None | str | Unset = UNSET,
+    from_cache: bool | None | Unset = UNSET,
+    event_kind: None | str | Unset = UNSET,
+    category: None | str | Unset = UNSET,
+    parent_event_id: None | Unset | UUID = UNSET,
+    client_ip: None | str | Unset = UNSET,
+    user_agent: None | str | Unset = UNSET,
+    token_number: int | None | Unset = UNSET,
+    object_version: int | None | Unset = UNSET,
+    operation: None | str | Unset = UNSET,
+    subresource_type: None | str | Unset = UNSET,
+    subresource: None | str | Unset = UNSET,
+    event_id: None | Unset | UUID = UNSET,
+    error: None | str | Unset = UNSET,
+    search: None | str | Unset = UNSET,
+    from_: datetime.datetime | None | Unset = UNSET,
+    to: datetime.datetime | None | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> Response[ErrorSchema | PagedAuditEventSchema]:
     """List Namespace Audit
 
      Namespace-scoped audit log (requires namespace:audit or global admin).
 
     Args:
         namespace (str):
-        auth_id (Union[None, Unset, str]):
-        auth_email (Union[None, Unset, str]):
-        auth_type (Union[None, Unset, str]):
-        object_type (Union[None, Unset, str]):
-        object_id (Union[None, Unset, str]):
-        http_method (Union[None, Unset, str]):
-        api_endpoint (Union[None, Unset, str]):
-        permission_ok (Union[None, Unset, bool]):
-        resolve_type (Union[None, Unset, str]):
-        from_cache (Union[None, Unset, bool]):
-        event_kind (Union[None, Unset, str]):
-        category (Union[None, Unset, str]):
-        parent_event_id (Union[None, UUID, Unset]):
-        client_ip (Union[None, Unset, str]):
-        user_agent (Union[None, Unset, str]):
-        token_number (Union[None, Unset, int]):
-        object_version (Union[None, Unset, int]):
-        operation (Union[None, Unset, str]):
-        subresource_type (Union[None, Unset, str]):
-        subresource (Union[None, Unset, str]):
-        event_id (Union[None, UUID, Unset]):
-        error (Union[None, Unset, str]):
-        search (Union[None, Unset, str]):
-        from_ (Union[None, Unset, datetime.datetime]):
-        to (Union[None, Unset, datetime.datetime]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        auth_id (None | str | Unset):
+        auth_email (None | str | Unset):
+        auth_type (None | str | Unset):
+        object_type (None | str | Unset):
+        object_id (None | str | Unset):
+        http_method (None | str | Unset):
+        api_endpoint (None | str | Unset):
+        permission_ok (bool | None | Unset):
+        resolve_type (None | str | Unset):
+        from_cache (bool | None | Unset):
+        event_kind (None | str | Unset):
+        category (None | str | Unset):
+        parent_event_id (None | Unset | UUID):
+        client_ip (None | str | Unset):
+        user_agent (None | str | Unset):
+        token_number (int | None | Unset):
+        object_version (int | None | Unset):
+        operation (None | str | Unset):
+        subresource_type (None | str | Unset):
+        subresource (None | str | Unset):
+        event_id (None | Unset | UUID):
+        error (None | str | Unset):
+        search (None | str | Unset):
+        from_ (datetime.datetime | None | Unset):
+        to (datetime.datetime | None | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, PagedAuditEventSchema]]
+        Response[ErrorSchema | PagedAuditEventSchema]
     """
 
     kwargs = _get_kwargs(
@@ -387,74 +392,74 @@ def sync(
     namespace: str,
     *,
     client: AuthenticatedClient,
-    auth_id: Union[None, Unset, str] = UNSET,
-    auth_email: Union[None, Unset, str] = UNSET,
-    auth_type: Union[None, Unset, str] = UNSET,
-    object_type: Union[None, Unset, str] = UNSET,
-    object_id: Union[None, Unset, str] = UNSET,
-    http_method: Union[None, Unset, str] = UNSET,
-    api_endpoint: Union[None, Unset, str] = UNSET,
-    permission_ok: Union[None, Unset, bool] = UNSET,
-    resolve_type: Union[None, Unset, str] = UNSET,
-    from_cache: Union[None, Unset, bool] = UNSET,
-    event_kind: Union[None, Unset, str] = UNSET,
-    category: Union[None, Unset, str] = UNSET,
-    parent_event_id: Union[None, UUID, Unset] = UNSET,
-    client_ip: Union[None, Unset, str] = UNSET,
-    user_agent: Union[None, Unset, str] = UNSET,
-    token_number: Union[None, Unset, int] = UNSET,
-    object_version: Union[None, Unset, int] = UNSET,
-    operation: Union[None, Unset, str] = UNSET,
-    subresource_type: Union[None, Unset, str] = UNSET,
-    subresource: Union[None, Unset, str] = UNSET,
-    event_id: Union[None, UUID, Unset] = UNSET,
-    error: Union[None, Unset, str] = UNSET,
-    search: Union[None, Unset, str] = UNSET,
-    from_: Union[None, Unset, datetime.datetime] = UNSET,
-    to: Union[None, Unset, datetime.datetime] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[Union[ErrorSchema, PagedAuditEventSchema]]:
+    auth_id: None | str | Unset = UNSET,
+    auth_email: None | str | Unset = UNSET,
+    auth_type: None | str | Unset = UNSET,
+    object_type: None | str | Unset = UNSET,
+    object_id: None | str | Unset = UNSET,
+    http_method: None | str | Unset = UNSET,
+    api_endpoint: None | str | Unset = UNSET,
+    permission_ok: bool | None | Unset = UNSET,
+    resolve_type: None | str | Unset = UNSET,
+    from_cache: bool | None | Unset = UNSET,
+    event_kind: None | str | Unset = UNSET,
+    category: None | str | Unset = UNSET,
+    parent_event_id: None | Unset | UUID = UNSET,
+    client_ip: None | str | Unset = UNSET,
+    user_agent: None | str | Unset = UNSET,
+    token_number: int | None | Unset = UNSET,
+    object_version: int | None | Unset = UNSET,
+    operation: None | str | Unset = UNSET,
+    subresource_type: None | str | Unset = UNSET,
+    subresource: None | str | Unset = UNSET,
+    event_id: None | Unset | UUID = UNSET,
+    error: None | str | Unset = UNSET,
+    search: None | str | Unset = UNSET,
+    from_: datetime.datetime | None | Unset = UNSET,
+    to: datetime.datetime | None | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> ErrorSchema | PagedAuditEventSchema | None:
     """List Namespace Audit
 
      Namespace-scoped audit log (requires namespace:audit or global admin).
 
     Args:
         namespace (str):
-        auth_id (Union[None, Unset, str]):
-        auth_email (Union[None, Unset, str]):
-        auth_type (Union[None, Unset, str]):
-        object_type (Union[None, Unset, str]):
-        object_id (Union[None, Unset, str]):
-        http_method (Union[None, Unset, str]):
-        api_endpoint (Union[None, Unset, str]):
-        permission_ok (Union[None, Unset, bool]):
-        resolve_type (Union[None, Unset, str]):
-        from_cache (Union[None, Unset, bool]):
-        event_kind (Union[None, Unset, str]):
-        category (Union[None, Unset, str]):
-        parent_event_id (Union[None, UUID, Unset]):
-        client_ip (Union[None, Unset, str]):
-        user_agent (Union[None, Unset, str]):
-        token_number (Union[None, Unset, int]):
-        object_version (Union[None, Unset, int]):
-        operation (Union[None, Unset, str]):
-        subresource_type (Union[None, Unset, str]):
-        subresource (Union[None, Unset, str]):
-        event_id (Union[None, UUID, Unset]):
-        error (Union[None, Unset, str]):
-        search (Union[None, Unset, str]):
-        from_ (Union[None, Unset, datetime.datetime]):
-        to (Union[None, Unset, datetime.datetime]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        auth_id (None | str | Unset):
+        auth_email (None | str | Unset):
+        auth_type (None | str | Unset):
+        object_type (None | str | Unset):
+        object_id (None | str | Unset):
+        http_method (None | str | Unset):
+        api_endpoint (None | str | Unset):
+        permission_ok (bool | None | Unset):
+        resolve_type (None | str | Unset):
+        from_cache (bool | None | Unset):
+        event_kind (None | str | Unset):
+        category (None | str | Unset):
+        parent_event_id (None | Unset | UUID):
+        client_ip (None | str | Unset):
+        user_agent (None | str | Unset):
+        token_number (int | None | Unset):
+        object_version (int | None | Unset):
+        operation (None | str | Unset):
+        subresource_type (None | str | Unset):
+        subresource (None | str | Unset):
+        event_id (None | Unset | UUID):
+        error (None | str | Unset):
+        search (None | str | Unset):
+        from_ (datetime.datetime | None | Unset):
+        to (datetime.datetime | None | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, PagedAuditEventSchema]
+        ErrorSchema | PagedAuditEventSchema
     """
 
     return sync_detailed(
@@ -494,74 +499,74 @@ async def asyncio_detailed(
     namespace: str,
     *,
     client: AuthenticatedClient,
-    auth_id: Union[None, Unset, str] = UNSET,
-    auth_email: Union[None, Unset, str] = UNSET,
-    auth_type: Union[None, Unset, str] = UNSET,
-    object_type: Union[None, Unset, str] = UNSET,
-    object_id: Union[None, Unset, str] = UNSET,
-    http_method: Union[None, Unset, str] = UNSET,
-    api_endpoint: Union[None, Unset, str] = UNSET,
-    permission_ok: Union[None, Unset, bool] = UNSET,
-    resolve_type: Union[None, Unset, str] = UNSET,
-    from_cache: Union[None, Unset, bool] = UNSET,
-    event_kind: Union[None, Unset, str] = UNSET,
-    category: Union[None, Unset, str] = UNSET,
-    parent_event_id: Union[None, UUID, Unset] = UNSET,
-    client_ip: Union[None, Unset, str] = UNSET,
-    user_agent: Union[None, Unset, str] = UNSET,
-    token_number: Union[None, Unset, int] = UNSET,
-    object_version: Union[None, Unset, int] = UNSET,
-    operation: Union[None, Unset, str] = UNSET,
-    subresource_type: Union[None, Unset, str] = UNSET,
-    subresource: Union[None, Unset, str] = UNSET,
-    event_id: Union[None, UUID, Unset] = UNSET,
-    error: Union[None, Unset, str] = UNSET,
-    search: Union[None, Unset, str] = UNSET,
-    from_: Union[None, Unset, datetime.datetime] = UNSET,
-    to: Union[None, Unset, datetime.datetime] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Response[Union[ErrorSchema, PagedAuditEventSchema]]:
+    auth_id: None | str | Unset = UNSET,
+    auth_email: None | str | Unset = UNSET,
+    auth_type: None | str | Unset = UNSET,
+    object_type: None | str | Unset = UNSET,
+    object_id: None | str | Unset = UNSET,
+    http_method: None | str | Unset = UNSET,
+    api_endpoint: None | str | Unset = UNSET,
+    permission_ok: bool | None | Unset = UNSET,
+    resolve_type: None | str | Unset = UNSET,
+    from_cache: bool | None | Unset = UNSET,
+    event_kind: None | str | Unset = UNSET,
+    category: None | str | Unset = UNSET,
+    parent_event_id: None | Unset | UUID = UNSET,
+    client_ip: None | str | Unset = UNSET,
+    user_agent: None | str | Unset = UNSET,
+    token_number: int | None | Unset = UNSET,
+    object_version: int | None | Unset = UNSET,
+    operation: None | str | Unset = UNSET,
+    subresource_type: None | str | Unset = UNSET,
+    subresource: None | str | Unset = UNSET,
+    event_id: None | Unset | UUID = UNSET,
+    error: None | str | Unset = UNSET,
+    search: None | str | Unset = UNSET,
+    from_: datetime.datetime | None | Unset = UNSET,
+    to: datetime.datetime | None | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> Response[ErrorSchema | PagedAuditEventSchema]:
     """List Namespace Audit
 
      Namespace-scoped audit log (requires namespace:audit or global admin).
 
     Args:
         namespace (str):
-        auth_id (Union[None, Unset, str]):
-        auth_email (Union[None, Unset, str]):
-        auth_type (Union[None, Unset, str]):
-        object_type (Union[None, Unset, str]):
-        object_id (Union[None, Unset, str]):
-        http_method (Union[None, Unset, str]):
-        api_endpoint (Union[None, Unset, str]):
-        permission_ok (Union[None, Unset, bool]):
-        resolve_type (Union[None, Unset, str]):
-        from_cache (Union[None, Unset, bool]):
-        event_kind (Union[None, Unset, str]):
-        category (Union[None, Unset, str]):
-        parent_event_id (Union[None, UUID, Unset]):
-        client_ip (Union[None, Unset, str]):
-        user_agent (Union[None, Unset, str]):
-        token_number (Union[None, Unset, int]):
-        object_version (Union[None, Unset, int]):
-        operation (Union[None, Unset, str]):
-        subresource_type (Union[None, Unset, str]):
-        subresource (Union[None, Unset, str]):
-        event_id (Union[None, UUID, Unset]):
-        error (Union[None, Unset, str]):
-        search (Union[None, Unset, str]):
-        from_ (Union[None, Unset, datetime.datetime]):
-        to (Union[None, Unset, datetime.datetime]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        auth_id (None | str | Unset):
+        auth_email (None | str | Unset):
+        auth_type (None | str | Unset):
+        object_type (None | str | Unset):
+        object_id (None | str | Unset):
+        http_method (None | str | Unset):
+        api_endpoint (None | str | Unset):
+        permission_ok (bool | None | Unset):
+        resolve_type (None | str | Unset):
+        from_cache (bool | None | Unset):
+        event_kind (None | str | Unset):
+        category (None | str | Unset):
+        parent_event_id (None | Unset | UUID):
+        client_ip (None | str | Unset):
+        user_agent (None | str | Unset):
+        token_number (int | None | Unset):
+        object_version (int | None | Unset):
+        operation (None | str | Unset):
+        subresource_type (None | str | Unset):
+        subresource (None | str | Unset):
+        event_id (None | Unset | UUID):
+        error (None | str | Unset):
+        search (None | str | Unset):
+        from_ (datetime.datetime | None | Unset):
+        to (datetime.datetime | None | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, PagedAuditEventSchema]]
+        Response[ErrorSchema | PagedAuditEventSchema]
     """
 
     kwargs = _get_kwargs(
@@ -604,74 +609,74 @@ async def asyncio(
     namespace: str,
     *,
     client: AuthenticatedClient,
-    auth_id: Union[None, Unset, str] = UNSET,
-    auth_email: Union[None, Unset, str] = UNSET,
-    auth_type: Union[None, Unset, str] = UNSET,
-    object_type: Union[None, Unset, str] = UNSET,
-    object_id: Union[None, Unset, str] = UNSET,
-    http_method: Union[None, Unset, str] = UNSET,
-    api_endpoint: Union[None, Unset, str] = UNSET,
-    permission_ok: Union[None, Unset, bool] = UNSET,
-    resolve_type: Union[None, Unset, str] = UNSET,
-    from_cache: Union[None, Unset, bool] = UNSET,
-    event_kind: Union[None, Unset, str] = UNSET,
-    category: Union[None, Unset, str] = UNSET,
-    parent_event_id: Union[None, UUID, Unset] = UNSET,
-    client_ip: Union[None, Unset, str] = UNSET,
-    user_agent: Union[None, Unset, str] = UNSET,
-    token_number: Union[None, Unset, int] = UNSET,
-    object_version: Union[None, Unset, int] = UNSET,
-    operation: Union[None, Unset, str] = UNSET,
-    subresource_type: Union[None, Unset, str] = UNSET,
-    subresource: Union[None, Unset, str] = UNSET,
-    event_id: Union[None, UUID, Unset] = UNSET,
-    error: Union[None, Unset, str] = UNSET,
-    search: Union[None, Unset, str] = UNSET,
-    from_: Union[None, Unset, datetime.datetime] = UNSET,
-    to: Union[None, Unset, datetime.datetime] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[Union[ErrorSchema, PagedAuditEventSchema]]:
+    auth_id: None | str | Unset = UNSET,
+    auth_email: None | str | Unset = UNSET,
+    auth_type: None | str | Unset = UNSET,
+    object_type: None | str | Unset = UNSET,
+    object_id: None | str | Unset = UNSET,
+    http_method: None | str | Unset = UNSET,
+    api_endpoint: None | str | Unset = UNSET,
+    permission_ok: bool | None | Unset = UNSET,
+    resolve_type: None | str | Unset = UNSET,
+    from_cache: bool | None | Unset = UNSET,
+    event_kind: None | str | Unset = UNSET,
+    category: None | str | Unset = UNSET,
+    parent_event_id: None | Unset | UUID = UNSET,
+    client_ip: None | str | Unset = UNSET,
+    user_agent: None | str | Unset = UNSET,
+    token_number: int | None | Unset = UNSET,
+    object_version: int | None | Unset = UNSET,
+    operation: None | str | Unset = UNSET,
+    subresource_type: None | str | Unset = UNSET,
+    subresource: None | str | Unset = UNSET,
+    event_id: None | Unset | UUID = UNSET,
+    error: None | str | Unset = UNSET,
+    search: None | str | Unset = UNSET,
+    from_: datetime.datetime | None | Unset = UNSET,
+    to: datetime.datetime | None | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> ErrorSchema | PagedAuditEventSchema | None:
     """List Namespace Audit
 
      Namespace-scoped audit log (requires namespace:audit or global admin).
 
     Args:
         namespace (str):
-        auth_id (Union[None, Unset, str]):
-        auth_email (Union[None, Unset, str]):
-        auth_type (Union[None, Unset, str]):
-        object_type (Union[None, Unset, str]):
-        object_id (Union[None, Unset, str]):
-        http_method (Union[None, Unset, str]):
-        api_endpoint (Union[None, Unset, str]):
-        permission_ok (Union[None, Unset, bool]):
-        resolve_type (Union[None, Unset, str]):
-        from_cache (Union[None, Unset, bool]):
-        event_kind (Union[None, Unset, str]):
-        category (Union[None, Unset, str]):
-        parent_event_id (Union[None, UUID, Unset]):
-        client_ip (Union[None, Unset, str]):
-        user_agent (Union[None, Unset, str]):
-        token_number (Union[None, Unset, int]):
-        object_version (Union[None, Unset, int]):
-        operation (Union[None, Unset, str]):
-        subresource_type (Union[None, Unset, str]):
-        subresource (Union[None, Unset, str]):
-        event_id (Union[None, UUID, Unset]):
-        error (Union[None, Unset, str]):
-        search (Union[None, Unset, str]):
-        from_ (Union[None, Unset, datetime.datetime]):
-        to (Union[None, Unset, datetime.datetime]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        auth_id (None | str | Unset):
+        auth_email (None | str | Unset):
+        auth_type (None | str | Unset):
+        object_type (None | str | Unset):
+        object_id (None | str | Unset):
+        http_method (None | str | Unset):
+        api_endpoint (None | str | Unset):
+        permission_ok (bool | None | Unset):
+        resolve_type (None | str | Unset):
+        from_cache (bool | None | Unset):
+        event_kind (None | str | Unset):
+        category (None | str | Unset):
+        parent_event_id (None | Unset | UUID):
+        client_ip (None | str | Unset):
+        user_agent (None | str | Unset):
+        token_number (int | None | Unset):
+        object_version (int | None | Unset):
+        operation (None | str | Unset):
+        subresource_type (None | str | Unset):
+        subresource (None | str | Unset):
+        event_id (None | Unset | UUID):
+        error (None | str | Unset):
+        search (None | str | Unset):
+        from_ (datetime.datetime | None | Unset):
+        to (datetime.datetime | None | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, PagedAuditEventSchema]
+        ErrorSchema | PagedAuditEventSchema
     """
 
     return (

@@ -1,4 +1,7 @@
-from typing import Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -17,18 +20,18 @@ class DiffSideSchema:
         node_type (str): Item type discriminator
         requested (str): Version or tag as requested (?from= / ?to=)
         version (int): Resolved immutable version number
-        data (Union[None, Unset, str]): Version body (config/template text or decrypted secret); omitted when decryption
-            is required
+        data (None | str | Unset): Version body (config/template text or decrypted secret); omitted when decryption is
+            required
     """
 
     path: str
     node_type: str
     requested: str
     version: int
-    data: Union[None, Unset, str] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    data: None | str | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         path = self.path
 
         node_type = self.node_type
@@ -37,13 +40,13 @@ class DiffSideSchema:
 
         version = self.version
 
-        data: Union[None, Unset, str]
+        data: None | str | Unset
         if isinstance(self.data, Unset):
             data = UNSET
         else:
             data = self.data
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -59,8 +62,8 @@ class DiffSideSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        d = src_dict.copy()
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
         path = d.pop("path")
 
         node_type = d.pop("node_type")
@@ -69,12 +72,12 @@ class DiffSideSchema:
 
         version = d.pop("version")
 
-        def _parse_data(data: object) -> Union[None, Unset, str]:
+        def _parse_data(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         data = _parse_data(d.pop("data", UNSET))
 
@@ -90,7 +93,7 @@ class DiffSideSchema:
         return diff_side_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

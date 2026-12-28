@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Literal, Type, TypeVar, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -27,10 +30,10 @@ class SecretSchema:
     node_type: Literal["secret"]
     author: str
     description: str
-    tags: "SecretSchemaTags"
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    tags: SecretSchemaTags
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         name = self.name
 
         path = self.path
@@ -43,7 +46,7 @@ class SecretSchema:
 
         tags = self.tags.to_dict()
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -59,10 +62,10 @@ class SecretSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.secret_schema_tags import SecretSchemaTags
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.secret_schema_tags import SecretSchemaTags  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         name = d.pop("name")
 
         path = d.pop("path")
@@ -90,7 +93,7 @@ class SecretSchema:
         return secret_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -20,17 +21,19 @@ def _get_kwargs(
     path: str,
     *,
     body: DescribePayload,
-) -> Dict[str, Any]:
-    headers: Dict[str, Any] = {}
+) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "post",
-        "url": f"/api/v1/ns/{namespace}/~describe/{path}",
+        "url": "/api/v1/ns/{namespace}/~describe/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
     }
 
-    _body = body.to_dict()
+    _kwargs["json"] = body.to_dict()
 
-    _kwargs["json"] = _body
     headers["Content-Type"] = "application/json"
 
     _kwargs["headers"] = headers
@@ -38,22 +41,20 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[
-    Union[ErrorSchema, Union["ConfigSchema", "FolderSchema", "ResolverSchema", "SecretSchema", "TemplateSchema"]]
-]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema | None:
     if response.status_code == 200:
 
         def _parse_response_200(
             data: object,
-        ) -> Union["ConfigSchema", "FolderSchema", "ResolverSchema", "SecretSchema", "TemplateSchema"]:
+        ) -> ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
                 response_200_type_0 = ConfigSchema.from_dict(data)
 
                 return response_200_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
             try:
                 if not isinstance(data, dict):
@@ -61,7 +62,7 @@ def _parse_response(
                 response_200_type_1 = TemplateSchema.from_dict(data)
 
                 return response_200_type_1
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
             try:
                 if not isinstance(data, dict):
@@ -69,7 +70,7 @@ def _parse_response(
                 response_200_type_2 = SecretSchema.from_dict(data)
 
                 return response_200_type_2
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
             try:
                 if not isinstance(data, dict):
@@ -77,7 +78,7 @@ def _parse_response(
                 response_200_type_3 = ResolverSchema.from_dict(data)
 
                 return response_200_type_3
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
             if not isinstance(data, dict):
                 raise TypeError()
@@ -88,10 +89,12 @@ def _parse_response(
         response_200 = _parse_response_200(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -99,10 +102,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[
-    Union[ErrorSchema, Union["ConfigSchema", "FolderSchema", "ResolverSchema", "SecretSchema", "TemplateSchema"]]
-]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -117,9 +118,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient,
     body: DescribePayload,
-) -> Response[
-    Union[ErrorSchema, Union["ConfigSchema", "FolderSchema", "ResolverSchema", "SecretSchema", "TemplateSchema"]]
-]:
+) -> Response[ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema]:
     """Describe Item
 
      Set the Markdown description of any tree item without creating a new version.
@@ -131,10 +130,10 @@ def sync_detailed(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, Union['ConfigSchema', 'FolderSchema', 'ResolverSchema', 'SecretSchema', 'TemplateSchema']]]
+        Response[ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -156,9 +155,7 @@ def sync(
     *,
     client: AuthenticatedClient,
     body: DescribePayload,
-) -> Optional[
-    Union[ErrorSchema, Union["ConfigSchema", "FolderSchema", "ResolverSchema", "SecretSchema", "TemplateSchema"]]
-]:
+) -> ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema | None:
     """Describe Item
 
      Set the Markdown description of any tree item without creating a new version.
@@ -170,10 +167,10 @@ def sync(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, Union['ConfigSchema', 'FolderSchema', 'ResolverSchema', 'SecretSchema', 'TemplateSchema']]
+        ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema
     """
 
     return sync_detailed(
@@ -190,9 +187,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
     body: DescribePayload,
-) -> Response[
-    Union[ErrorSchema, Union["ConfigSchema", "FolderSchema", "ResolverSchema", "SecretSchema", "TemplateSchema"]]
-]:
+) -> Response[ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema]:
     """Describe Item
 
      Set the Markdown description of any tree item without creating a new version.
@@ -204,10 +199,10 @@ async def asyncio_detailed(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, Union['ConfigSchema', 'FolderSchema', 'ResolverSchema', 'SecretSchema', 'TemplateSchema']]]
+        Response[ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -227,9 +222,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient,
     body: DescribePayload,
-) -> Optional[
-    Union[ErrorSchema, Union["ConfigSchema", "FolderSchema", "ResolverSchema", "SecretSchema", "TemplateSchema"]]
-]:
+) -> ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema | None:
     """Describe Item
 
      Set the Markdown description of any tree item without creating a new version.
@@ -241,10 +234,10 @@ async def asyncio(
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, Union['ConfigSchema', 'FolderSchema', 'ResolverSchema', 'SecretSchema', 'TemplateSchema']]
+        ConfigSchema | FolderSchema | ResolverSchema | SecretSchema | TemplateSchema | ErrorSchema
     """
 
     return (

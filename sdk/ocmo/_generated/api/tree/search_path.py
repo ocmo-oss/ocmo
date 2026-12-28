@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, List, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -14,21 +15,21 @@ def _get_kwargs(
     namespace: str,
     path: str,
     *,
-    q: Union[None, Unset, str] = UNSET,
-    types: Union[Unset, List[str]] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    q: None | str | Unset = UNSET,
+    types: list[str] | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
-    json_q: Union[None, Unset, str]
+    json_q: None | str | Unset
     if isinstance(q, Unset):
         json_q = UNSET
     else:
         json_q = q
     params["q"] = json_q
 
-    json_types: Union[Unset, List[str]] = UNSET
+    json_types: list[str] | Unset = UNSET
     if not isinstance(types, Unset):
         json_types = types
 
@@ -40,9 +41,12 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": f"/api/v1/ns/{namespace}/~search/{path}",
+        "url": "/api/v1/ns/{namespace}/~search/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
@@ -50,16 +54,18 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[ErrorSchema, PagedTreeNavigationNodeSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ErrorSchema | PagedTreeNavigationNodeSchema | None:
     if response.status_code == 200:
         response_200 = PagedTreeNavigationNodeSchema.from_dict(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -67,8 +73,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[ErrorSchema, PagedTreeNavigationNodeSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[ErrorSchema | PagedTreeNavigationNodeSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -82,11 +88,11 @@ def sync_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    q: Union[None, Unset, str] = UNSET,
-    types: Union[Unset, List[str]] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Response[Union[ErrorSchema, PagedTreeNavigationNodeSchema]]:
+    q: None | str | Unset = UNSET,
+    types: list[str] | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> Response[ErrorSchema | PagedTreeNavigationNodeSchema]:
     """Search Path
 
      Search within a subtree.
@@ -94,17 +100,17 @@ def sync_detailed(
     Args:
         namespace (str):
         path (str):
-        q (Union[None, Unset, str]):
-        types (Union[Unset, List[str]]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        q (None | str | Unset):
+        types (list[str] | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, PagedTreeNavigationNodeSchema]]
+        Response[ErrorSchema | PagedTreeNavigationNodeSchema]
     """
 
     kwargs = _get_kwargs(
@@ -128,11 +134,11 @@ def sync(
     path: str,
     *,
     client: AuthenticatedClient,
-    q: Union[None, Unset, str] = UNSET,
-    types: Union[Unset, List[str]] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[Union[ErrorSchema, PagedTreeNavigationNodeSchema]]:
+    q: None | str | Unset = UNSET,
+    types: list[str] | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> ErrorSchema | PagedTreeNavigationNodeSchema | None:
     """Search Path
 
      Search within a subtree.
@@ -140,17 +146,17 @@ def sync(
     Args:
         namespace (str):
         path (str):
-        q (Union[None, Unset, str]):
-        types (Union[Unset, List[str]]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        q (None | str | Unset):
+        types (list[str] | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, PagedTreeNavigationNodeSchema]
+        ErrorSchema | PagedTreeNavigationNodeSchema
     """
 
     return sync_detailed(
@@ -169,11 +175,11 @@ async def asyncio_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    q: Union[None, Unset, str] = UNSET,
-    types: Union[Unset, List[str]] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Response[Union[ErrorSchema, PagedTreeNavigationNodeSchema]]:
+    q: None | str | Unset = UNSET,
+    types: list[str] | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> Response[ErrorSchema | PagedTreeNavigationNodeSchema]:
     """Search Path
 
      Search within a subtree.
@@ -181,17 +187,17 @@ async def asyncio_detailed(
     Args:
         namespace (str):
         path (str):
-        q (Union[None, Unset, str]):
-        types (Union[Unset, List[str]]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        q (None | str | Unset):
+        types (list[str] | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, PagedTreeNavigationNodeSchema]]
+        Response[ErrorSchema | PagedTreeNavigationNodeSchema]
     """
 
     kwargs = _get_kwargs(
@@ -213,11 +219,11 @@ async def asyncio(
     path: str,
     *,
     client: AuthenticatedClient,
-    q: Union[None, Unset, str] = UNSET,
-    types: Union[Unset, List[str]] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[Union[ErrorSchema, PagedTreeNavigationNodeSchema]]:
+    q: None | str | Unset = UNSET,
+    types: list[str] | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> ErrorSchema | PagedTreeNavigationNodeSchema | None:
     """Search Path
 
      Search within a subtree.
@@ -225,17 +231,17 @@ async def asyncio(
     Args:
         namespace (str):
         path (str):
-        q (Union[None, Unset, str]):
-        types (Union[Unset, List[str]]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        q (None | str | Unset):
+        types (list[str] | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, PagedTreeNavigationNodeSchema]
+        ErrorSchema | PagedTreeNavigationNodeSchema
     """
 
     return (

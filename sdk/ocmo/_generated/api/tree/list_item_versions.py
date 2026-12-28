@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -14,18 +15,18 @@ def _get_kwargs(
     namespace: str,
     path: str,
     *,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-    q: Union[None, Unset, str] = UNSET,
-    tagged_only: Union[Unset, bool] = False,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+    q: None | str | Unset = UNSET,
+    tagged_only: bool | Unset = False,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["limit"] = limit
 
     params["offset"] = offset
 
-    json_q: Union[None, Unset, str]
+    json_q: None | str | Unset
     if isinstance(q, Unset):
         json_q = UNSET
     else:
@@ -36,9 +37,12 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": f"/api/v1/ns/{namespace}/~versions/{path}",
+        "url": "/api/v1/ns/{namespace}/~versions/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
@@ -46,20 +50,23 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[ErrorSchema, VersionHistoryResponseSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ErrorSchema | VersionHistoryResponseSchema | None:
     if response.status_code == 200:
         response_200 = VersionHistoryResponseSchema.from_dict(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if response.status_code == 422:
         response_422 = ErrorSchema.from_dict(response.json())
 
         return response_422
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -67,8 +74,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[ErrorSchema, VersionHistoryResponseSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[ErrorSchema | VersionHistoryResponseSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -82,11 +89,11 @@ def sync_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-    q: Union[None, Unset, str] = UNSET,
-    tagged_only: Union[Unset, bool] = False,
-) -> Response[Union[ErrorSchema, VersionHistoryResponseSchema]]:
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+    q: None | str | Unset = UNSET,
+    tagged_only: bool | Unset = False,
+) -> Response[ErrorSchema | VersionHistoryResponseSchema]:
     """List Item Versions
 
      List all versions (metadata) for a config, template, or secret.
@@ -94,17 +101,17 @@ def sync_detailed(
     Args:
         namespace (str):
         path (str):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
-        q (Union[None, Unset, str]):
-        tagged_only (Union[Unset, bool]):  Default: False.
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
+        q (None | str | Unset):
+        tagged_only (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, VersionHistoryResponseSchema]]
+        Response[ErrorSchema | VersionHistoryResponseSchema]
     """
 
     kwargs = _get_kwargs(
@@ -128,11 +135,11 @@ def sync(
     path: str,
     *,
     client: AuthenticatedClient,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-    q: Union[None, Unset, str] = UNSET,
-    tagged_only: Union[Unset, bool] = False,
-) -> Optional[Union[ErrorSchema, VersionHistoryResponseSchema]]:
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+    q: None | str | Unset = UNSET,
+    tagged_only: bool | Unset = False,
+) -> ErrorSchema | VersionHistoryResponseSchema | None:
     """List Item Versions
 
      List all versions (metadata) for a config, template, or secret.
@@ -140,17 +147,17 @@ def sync(
     Args:
         namespace (str):
         path (str):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
-        q (Union[None, Unset, str]):
-        tagged_only (Union[Unset, bool]):  Default: False.
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
+        q (None | str | Unset):
+        tagged_only (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, VersionHistoryResponseSchema]
+        ErrorSchema | VersionHistoryResponseSchema
     """
 
     return sync_detailed(
@@ -169,11 +176,11 @@ async def asyncio_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-    q: Union[None, Unset, str] = UNSET,
-    tagged_only: Union[Unset, bool] = False,
-) -> Response[Union[ErrorSchema, VersionHistoryResponseSchema]]:
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+    q: None | str | Unset = UNSET,
+    tagged_only: bool | Unset = False,
+) -> Response[ErrorSchema | VersionHistoryResponseSchema]:
     """List Item Versions
 
      List all versions (metadata) for a config, template, or secret.
@@ -181,17 +188,17 @@ async def asyncio_detailed(
     Args:
         namespace (str):
         path (str):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
-        q (Union[None, Unset, str]):
-        tagged_only (Union[Unset, bool]):  Default: False.
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
+        q (None | str | Unset):
+        tagged_only (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, VersionHistoryResponseSchema]]
+        Response[ErrorSchema | VersionHistoryResponseSchema]
     """
 
     kwargs = _get_kwargs(
@@ -213,11 +220,11 @@ async def asyncio(
     path: str,
     *,
     client: AuthenticatedClient,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-    q: Union[None, Unset, str] = UNSET,
-    tagged_only: Union[Unset, bool] = False,
-) -> Optional[Union[ErrorSchema, VersionHistoryResponseSchema]]:
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+    q: None | str | Unset = UNSET,
+    tagged_only: bool | Unset = False,
+) -> ErrorSchema | VersionHistoryResponseSchema | None:
     """List Item Versions
 
      List all versions (metadata) for a config, template, or secret.
@@ -225,17 +232,17 @@ async def asyncio(
     Args:
         namespace (str):
         path (str):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
-        q (Union[None, Unset, str]):
-        tagged_only (Union[Unset, bool]):  Default: False.
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
+        q (None | str | Unset):
+        tagged_only (bool | Unset):  Default: False.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, VersionHistoryResponseSchema]
+        ErrorSchema | VersionHistoryResponseSchema
     """
 
     return (

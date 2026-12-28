@@ -1,4 +1,7 @@
-from typing import Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -13,44 +16,44 @@ class EffectiveResolverHooksSchema:
     """Hook commands from the effective resolver configuration.
 
     Attributes:
-        validate (Union[None, Unset, str]):
-        validate_all (Union[None, Unset, str]):
-        post_resolve (Union[None, Unset, str]):
-        post_resolve_all (Union[None, Unset, str]):
+        validate (None | str | Unset):
+        validate_all (None | str | Unset):
+        post_resolve (None | str | Unset):
+        post_resolve_all (None | str | Unset):
     """
 
-    validate: Union[None, Unset, str] = UNSET
-    validate_all: Union[None, Unset, str] = UNSET
-    post_resolve: Union[None, Unset, str] = UNSET
-    post_resolve_all: Union[None, Unset, str] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    validate: None | str | Unset = UNSET
+    validate_all: None | str | Unset = UNSET
+    post_resolve: None | str | Unset = UNSET
+    post_resolve_all: None | str | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        validate: Union[None, Unset, str]
+    def to_dict(self) -> dict[str, Any]:
+        validate: None | str | Unset
         if isinstance(self.validate, Unset):
             validate = UNSET
         else:
             validate = self.validate
 
-        validate_all: Union[None, Unset, str]
+        validate_all: None | str | Unset
         if isinstance(self.validate_all, Unset):
             validate_all = UNSET
         else:
             validate_all = self.validate_all
 
-        post_resolve: Union[None, Unset, str]
+        post_resolve: None | str | Unset
         if isinstance(self.post_resolve, Unset):
             post_resolve = UNSET
         else:
             post_resolve = self.post_resolve
 
-        post_resolve_all: Union[None, Unset, str]
+        post_resolve_all: None | str | Unset
         if isinstance(self.post_resolve_all, Unset):
             post_resolve_all = UNSET
         else:
             post_resolve_all = self.post_resolve_all
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
         if validate is not UNSET:
@@ -65,42 +68,42 @@ class EffectiveResolverHooksSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        d = src_dict.copy()
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
 
-        def _parse_validate(data: object) -> Union[None, Unset, str]:
+        def _parse_validate(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         validate = _parse_validate(d.pop("validate", UNSET))
 
-        def _parse_validate_all(data: object) -> Union[None, Unset, str]:
+        def _parse_validate_all(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         validate_all = _parse_validate_all(d.pop("validate_all", UNSET))
 
-        def _parse_post_resolve(data: object) -> Union[None, Unset, str]:
+        def _parse_post_resolve(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         post_resolve = _parse_post_resolve(d.pop("post_resolve", UNSET))
 
-        def _parse_post_resolve_all(data: object) -> Union[None, Unset, str]:
+        def _parse_post_resolve_all(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         post_resolve_all = _parse_post_resolve_all(d.pop("post_resolve_all", UNSET))
 
@@ -115,7 +118,7 @@ class EffectiveResolverHooksSchema:
         return effective_resolver_hooks_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

@@ -1,7 +1,7 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -11,11 +11,11 @@ from ...types import UNSET, Response, Unset
 
 def _get_kwargs(
     *,
-    name_filter: Union[Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    name_filter: str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["name_filter"] = name_filter
 
@@ -25,7 +25,7 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/ns/",
         "params": params,
@@ -34,13 +34,12 @@ def _get_kwargs(
     return _kwargs
 
 
-def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[PagedNamespaceSchema]:
+def _parse_response(*, client: AuthenticatedClient | Client, response: httpx2.Response) -> PagedNamespaceSchema | None:
     if response.status_code == 200:
         response_200 = PagedNamespaceSchema.from_dict(response.json())
 
         return response_200
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -48,7 +47,7 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
 ) -> Response[PagedNamespaceSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
@@ -61,22 +60,22 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    name_filter: Union[Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
+    name_filter: str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
 ) -> Response[PagedNamespaceSchema]:
     """List Namespaces
 
      List existing namespaces with optional name filter.
 
     Args:
-        name_filter (Union[Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        name_filter (str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[PagedNamespaceSchema]
@@ -98,22 +97,22 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    name_filter: Union[Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[PagedNamespaceSchema]:
+    name_filter: str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> PagedNamespaceSchema | None:
     """List Namespaces
 
      List existing namespaces with optional name filter.
 
     Args:
-        name_filter (Union[Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        name_filter (str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         PagedNamespaceSchema
@@ -130,22 +129,22 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    name_filter: Union[Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
+    name_filter: str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
 ) -> Response[PagedNamespaceSchema]:
     """List Namespaces
 
      List existing namespaces with optional name filter.
 
     Args:
-        name_filter (Union[Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        name_filter (str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         Response[PagedNamespaceSchema]
@@ -165,22 +164,22 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    name_filter: Union[Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[PagedNamespaceSchema]:
+    name_filter: str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> PagedNamespaceSchema | None:
     """List Namespaces
 
      List existing namespaces with optional name filter.
 
     Args:
-        name_filter (Union[Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        name_filter (str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
         PagedNamespaceSchema

@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -14,19 +17,19 @@ T = TypeVar("T", bound="ChangeRequestCommentListSchema")
 class ChangeRequestCommentListSchema:
     """
     Attributes:
-        items (List['ChangeRequestCommentSchema']):
+        items (list[ChangeRequestCommentSchema]):
         total (int):
         limit (int):
         offset (int):
     """
 
-    items: List["ChangeRequestCommentSchema"]
+    items: list[ChangeRequestCommentSchema]
     total: int
     limit: int
     offset: int
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         items = []
         for items_item_data in self.items:
             items_item = items_item_data.to_dict()
@@ -38,7 +41,7 @@ class ChangeRequestCommentListSchema:
 
         offset = self.offset
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -52,10 +55,10 @@ class ChangeRequestCommentListSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.change_request_comment_schema import ChangeRequestCommentSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.change_request_comment_schema import ChangeRequestCommentSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         items = []
         _items = d.pop("items")
         for items_item_data in _items:
@@ -80,7 +83,7 @@ class ChangeRequestCommentListSchema:
         return change_request_comment_list_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

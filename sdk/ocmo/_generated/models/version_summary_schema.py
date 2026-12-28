@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import datetime
-from typing import Any, Dict, List, Type, TypeVar, Union, cast
+from collections.abc import Mapping
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
-from dateutil.parser import isoparse
 
 from ..types import UNSET, Unset
 
@@ -16,20 +18,20 @@ class VersionSummarySchema:
 
     Attributes:
         version (int): Immutable version number
-        tags (List[str]): Tag names pointing at this version (e.g. latest, stable, custom)
+        tags (list[str]): Tag names pointing at this version (e.g. latest, stable, custom)
         updater (str): Identity that created this version
         updated_at (datetime.datetime): UTC timestamp when this version was created
-        deleted_at (Union[None, Unset, datetime.datetime]): Set when this version was soft-deleted; content is cleared
+        deleted_at (datetime.datetime | None | Unset): Set when this version was soft-deleted; content is cleared
     """
 
     version: int
-    tags: List[str]
+    tags: list[str]
     updater: str
     updated_at: datetime.datetime
-    deleted_at: Union[None, Unset, datetime.datetime] = UNSET
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    deleted_at: datetime.datetime | None | Unset = UNSET
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         version = self.version
 
         tags = self.tags
@@ -38,7 +40,7 @@ class VersionSummarySchema:
 
         updated_at = self.updated_at.isoformat()
 
-        deleted_at: Union[None, Unset, str]
+        deleted_at: None | str | Unset
         if isinstance(self.deleted_at, Unset):
             deleted_at = UNSET
         elif isinstance(self.deleted_at, datetime.datetime):
@@ -46,7 +48,7 @@ class VersionSummarySchema:
         else:
             deleted_at = self.deleted_at
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -62,17 +64,17 @@ class VersionSummarySchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        d = src_dict.copy()
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
         version = d.pop("version")
 
-        tags = cast(List[str], d.pop("tags"))
+        tags = cast(list[str], d.pop("tags"))
 
         updater = d.pop("updater")
 
-        updated_at = isoparse(d.pop("updated_at"))
+        updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
 
-        def _parse_deleted_at(data: object) -> Union[None, Unset, datetime.datetime]:
+        def _parse_deleted_at(data: object) -> datetime.datetime | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -80,12 +82,12 @@ class VersionSummarySchema:
             try:
                 if not isinstance(data, str):
                     raise TypeError()
-                deleted_at_type_0 = isoparse(data)
+                deleted_at_type_0 = datetime.datetime.fromisoformat(data)
 
                 return deleted_at_type_0
-            except:  # noqa: E722
+            except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Union[None, Unset, datetime.datetime], data)
+            return cast(datetime.datetime | None | Unset, data)
 
         deleted_at = _parse_deleted_at(d.pop("deleted_at", UNSET))
 
@@ -101,7 +103,7 @@ class VersionSummarySchema:
         return version_summary_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

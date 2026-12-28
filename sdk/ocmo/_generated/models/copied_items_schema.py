@@ -1,4 +1,7 @@
-from typing import Any, Dict, List, Type, TypeVar, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -10,16 +13,16 @@ T = TypeVar("T", bound="CopiedItemsSchema")
 class CopiedItemsSchema:
     """
     Attributes:
-        created (List[str]):
+        created (list[str]):
     """
 
-    created: List[str]
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    created: list[str]
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         created = self.created
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -30,9 +33,9 @@ class CopiedItemsSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        d = src_dict.copy()
-        created = cast(List[str], d.pop("created"))
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
+        created = cast(list[str], d.pop("created"))
 
         copied_items_schema = cls(
             created=created,
@@ -42,7 +45,7 @@ class CopiedItemsSchema:
         return copied_items_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:

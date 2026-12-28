@@ -202,7 +202,9 @@ Every write to `_webhooks` is validated against `_webhooks.schema` before saving
 ## Delivery
 
 - Timeout: `OCMO_WEBHOOK_TIMEOUT_SECONDS` (default 5 s)
-- Delivery is best-effort — OCMO does not retry on failure (implement retries on the receiver side)
+- Delivery is asynchronous and requires Valkey (or Redis) and a running `ocmo-api worker`
+- If the event cannot be queued after the change is committed, the change stands, the event is dropped and an error is logged
+- OCMO does not retry automatically. A global administrator can retry a failed delivery from **Background tasks** (or the tasks API) while it is retained (`OCMO_TASKS_FAILURE_TTL`)
 - Secret values are never included in webhook payloads
 - Builtin configs (`_permissions`, `_webhooks`, `_git_sync`) and companion secrets emit events normally; opt in via `filter.paths`
 

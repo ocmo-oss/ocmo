@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -15,14 +16,14 @@ def _get_kwargs(
     namespace: str,
     path: str,
     *,
-    status: Union[ListChangeRequestsStatusType0, None, Unset] = UNSET,
-    created_by: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    status: ListChangeRequestsStatusType0 | None | Unset = UNSET,
+    created_by: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
-    json_status: Union[None, Unset, str]
+    json_status: None | str | Unset
     if isinstance(status, Unset):
         json_status = UNSET
     elif isinstance(status, ListChangeRequestsStatusType0):
@@ -31,7 +32,7 @@ def _get_kwargs(
         json_status = status
     params["status"] = json_status
 
-    json_created_by: Union[None, Unset, str]
+    json_created_by: None | str | Unset
     if isinstance(created_by, Unset):
         json_created_by = UNSET
     else:
@@ -44,9 +45,12 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": f"/api/v1/ns/{namespace}/~change-requests/{path}/~list/",
+        "url": "/api/v1/ns/{namespace}/~change-requests/{path}/~list/".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
@@ -54,16 +58,18 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[ChangeRequestListSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ChangeRequestListSchema | ErrorSchema | None:
     if response.status_code == 200:
         response_200 = ChangeRequestListSchema.from_dict(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -71,8 +77,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[ChangeRequestListSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[ChangeRequestListSchema | ErrorSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -86,27 +92,27 @@ def sync_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    status: Union[ListChangeRequestsStatusType0, None, Unset] = UNSET,
-    created_by: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Response[Union[ChangeRequestListSchema, ErrorSchema]]:
+    status: ListChangeRequestsStatusType0 | None | Unset = UNSET,
+    created_by: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> Response[ChangeRequestListSchema | ErrorSchema]:
     """List Change Requests
 
     Args:
         namespace (str):
         path (str):
-        status (Union[ListChangeRequestsStatusType0, None, Unset]):
-        created_by (Union[None, Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        status (ListChangeRequestsStatusType0 | None | Unset):
+        created_by (None | str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ChangeRequestListSchema, ErrorSchema]]
+        Response[ChangeRequestListSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -130,27 +136,27 @@ def sync(
     path: str,
     *,
     client: AuthenticatedClient,
-    status: Union[ListChangeRequestsStatusType0, None, Unset] = UNSET,
-    created_by: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[Union[ChangeRequestListSchema, ErrorSchema]]:
+    status: ListChangeRequestsStatusType0 | None | Unset = UNSET,
+    created_by: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> ChangeRequestListSchema | ErrorSchema | None:
     """List Change Requests
 
     Args:
         namespace (str):
         path (str):
-        status (Union[ListChangeRequestsStatusType0, None, Unset]):
-        created_by (Union[None, Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        status (ListChangeRequestsStatusType0 | None | Unset):
+        created_by (None | str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ChangeRequestListSchema, ErrorSchema]
+        ChangeRequestListSchema | ErrorSchema
     """
 
     return sync_detailed(
@@ -169,27 +175,27 @@ async def asyncio_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    status: Union[ListChangeRequestsStatusType0, None, Unset] = UNSET,
-    created_by: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Response[Union[ChangeRequestListSchema, ErrorSchema]]:
+    status: ListChangeRequestsStatusType0 | None | Unset = UNSET,
+    created_by: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> Response[ChangeRequestListSchema | ErrorSchema]:
     """List Change Requests
 
     Args:
         namespace (str):
         path (str):
-        status (Union[ListChangeRequestsStatusType0, None, Unset]):
-        created_by (Union[None, Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        status (ListChangeRequestsStatusType0 | None | Unset):
+        created_by (None | str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ChangeRequestListSchema, ErrorSchema]]
+        Response[ChangeRequestListSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -211,27 +217,27 @@ async def asyncio(
     path: str,
     *,
     client: AuthenticatedClient,
-    status: Union[ListChangeRequestsStatusType0, None, Unset] = UNSET,
-    created_by: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[Union[ChangeRequestListSchema, ErrorSchema]]:
+    status: ListChangeRequestsStatusType0 | None | Unset = UNSET,
+    created_by: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> ChangeRequestListSchema | ErrorSchema | None:
     """List Change Requests
 
     Args:
         namespace (str):
         path (str):
-        status (Union[ListChangeRequestsStatusType0, None, Unset]):
-        created_by (Union[None, Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        status (ListChangeRequestsStatusType0 | None | Unset):
+        created_by (None | str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ChangeRequestListSchema, ErrorSchema]
+        ChangeRequestListSchema | ErrorSchema
     """
 
     return (

@@ -217,6 +217,36 @@ operations:
     scope: namespace
     cli: { action: resolve-series, resource: audit }
 
+  list_tasks:
+    scope: client
+    sdk: false
+    cli:
+      skip: "Background tasks (global admin); use `ocmo-api tasks` on the API host, not `ocmo` CLI."
+
+  list_task_stats:
+    scope: client
+    sdk: false
+    cli:
+      skip: "Background tasks (global admin); use `ocmo-api tasks` on the API host, not `ocmo` CLI."
+
+  get_task:
+    scope: client
+    sdk: false
+    cli:
+      skip: "Background tasks (global admin); use `ocmo-api tasks` on the API host, not `ocmo` CLI."
+
+  cancel_task:
+    scope: client
+    sdk: false
+    cli:
+      skip: "Background tasks (global admin); use `ocmo-api tasks` on the API host, not `ocmo` CLI."
+
+  retry_task:
+    scope: client
+    sdk: false
+    cli:
+      skip: "Background tasks (global admin); use `ocmo-api tasks` on the API host, not `ocmo` CLI."
+
   list_locks:
     scope: namespace
     cli: { action: get, resource: lock }

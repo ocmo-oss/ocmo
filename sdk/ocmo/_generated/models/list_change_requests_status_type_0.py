@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class ListChangeRequestsStatusType0(str, Enum):
+class ListChangeRequestsStatusType0(StrEnum):
     APPLIED = "applied"
     OPEN = "open"
     REJECTED = "rejected"

@@ -136,6 +136,7 @@ Built on **click** (not typer) for fast cold start, dynamic command registration
 ## Related components
 
 - SDK: [../sdk/README.md](../sdk/README.md)
-- API: [../api/README.md](../api/README.md)
+- API: [../api/README.md](../api/README.md) — background task inspection and worker control use the server
+  `ocmo-api tasks` and `ocmo-api worker` commands (global admin); they are not part of the `ocmo` user CLI.
 - Integration guides: [../docs/how-to/README.md](../docs/how-to/README.md) · [../docs/reference/cli.md](../docs/reference/cli.md)
 - Monorepo overview: [../README.md](../README.md)

@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -14,14 +15,14 @@ def _get_kwargs(
     namespace: str,
     path: str,
     *,
-    preview: Union[Unset, bool] = True,
-    version: Union[None, Unset, str] = UNSET,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    preview: bool | Unset = True,
+    version: None | str | Unset = UNSET,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["preview"] = preview
 
-    json_version: Union[None, Unset, str]
+    json_version: None | str | Unset
     if isinstance(version, Unset):
         json_version = UNSET
     else:
@@ -30,9 +31,12 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": f"/api/v1/ns/{namespace}/~delete/{path}",
+        "url": "/api/v1/ns/{namespace}/~delete/{path}".format(
+            namespace=quote(str(namespace), safe=""),
+            path=quote(str(path), safe=""),
+        ),
         "params": params,
     }
 
@@ -40,16 +44,18 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[DeleteSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> DeleteSchema | ErrorSchema | None:
     if response.status_code == 200:
         response_200 = DeleteSchema.from_dict(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -57,8 +63,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[DeleteSchema, ErrorSchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[DeleteSchema | ErrorSchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -72,9 +78,9 @@ def sync_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    preview: Union[Unset, bool] = True,
-    version: Union[None, Unset, str] = UNSET,
-) -> Response[Union[DeleteSchema, ErrorSchema]]:
+    preview: bool | Unset = True,
+    version: None | str | Unset = UNSET,
+) -> Response[DeleteSchema | ErrorSchema]:
     """Delete Item
 
      Delete a tree item or a specific version. preview=true (default) is a dry run.
@@ -82,16 +88,16 @@ def sync_detailed(
     Args:
         namespace (str):
         path (str):
-        preview (Union[Unset, bool]):  Default: True.
-        version (Union[None, Unset, str]): Soft-delete only this version (number or tag, e.g. 2 or
+        preview (bool | Unset):  Default: True.
+        version (None | str | Unset): Soft-delete only this version (number or tag, e.g. 2 or
             stable)
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[DeleteSchema, ErrorSchema]]
+        Response[DeleteSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -113,9 +119,9 @@ def sync(
     path: str,
     *,
     client: AuthenticatedClient,
-    preview: Union[Unset, bool] = True,
-    version: Union[None, Unset, str] = UNSET,
-) -> Optional[Union[DeleteSchema, ErrorSchema]]:
+    preview: bool | Unset = True,
+    version: None | str | Unset = UNSET,
+) -> DeleteSchema | ErrorSchema | None:
     """Delete Item
 
      Delete a tree item or a specific version. preview=true (default) is a dry run.
@@ -123,16 +129,16 @@ def sync(
     Args:
         namespace (str):
         path (str):
-        preview (Union[Unset, bool]):  Default: True.
-        version (Union[None, Unset, str]): Soft-delete only this version (number or tag, e.g. 2 or
+        preview (bool | Unset):  Default: True.
+        version (None | str | Unset): Soft-delete only this version (number or tag, e.g. 2 or
             stable)
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[DeleteSchema, ErrorSchema]
+        DeleteSchema | ErrorSchema
     """
 
     return sync_detailed(
@@ -149,9 +155,9 @@ async def asyncio_detailed(
     path: str,
     *,
     client: AuthenticatedClient,
-    preview: Union[Unset, bool] = True,
-    version: Union[None, Unset, str] = UNSET,
-) -> Response[Union[DeleteSchema, ErrorSchema]]:
+    preview: bool | Unset = True,
+    version: None | str | Unset = UNSET,
+) -> Response[DeleteSchema | ErrorSchema]:
     """Delete Item
 
      Delete a tree item or a specific version. preview=true (default) is a dry run.
@@ -159,16 +165,16 @@ async def asyncio_detailed(
     Args:
         namespace (str):
         path (str):
-        preview (Union[Unset, bool]):  Default: True.
-        version (Union[None, Unset, str]): Soft-delete only this version (number or tag, e.g. 2 or
+        preview (bool | Unset):  Default: True.
+        version (None | str | Unset): Soft-delete only this version (number or tag, e.g. 2 or
             stable)
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[DeleteSchema, ErrorSchema]]
+        Response[DeleteSchema | ErrorSchema]
     """
 
     kwargs = _get_kwargs(
@@ -188,9 +194,9 @@ async def asyncio(
     path: str,
     *,
     client: AuthenticatedClient,
-    preview: Union[Unset, bool] = True,
-    version: Union[None, Unset, str] = UNSET,
-) -> Optional[Union[DeleteSchema, ErrorSchema]]:
+    preview: bool | Unset = True,
+    version: None | str | Unset = UNSET,
+) -> DeleteSchema | ErrorSchema | None:
     """Delete Item
 
      Delete a tree item or a specific version. preview=true (default) is a dry run.
@@ -198,16 +204,16 @@ async def asyncio(
     Args:
         namespace (str):
         path (str):
-        preview (Union[Unset, bool]):  Default: True.
-        version (Union[None, Unset, str]): Soft-delete only this version (number or tag, e.g. 2 or
+        preview (bool | Unset):  Default: True.
+        version (None | str | Unset): Soft-delete only this version (number or tag, e.g. 2 or
             stable)
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[DeleteSchema, ErrorSchema]
+        DeleteSchema | ErrorSchema
     """
 
     return (

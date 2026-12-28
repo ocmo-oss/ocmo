@@ -1,14 +1,14 @@
 # Production compose — application services only.
 #
-# Postgres, Redis, and the OIDC provider are expected to be provisioned separately.
+# Postgres, Valkey (Redis protocol), and the OIDC provider are expected to be provisioned separately.
 # Images are pulled from Docker Hub (ocmooss/*). Set OCMO_IMAGE_TAG to a release
 # version (e.g. 0.8.19) or use latest.
 #
 # Usage:
 #   docker compose --env-file .env up
 #
-# Optional RQ worker (requires external Redis):
-#   docker compose --profile worker up
+# Task worker (requires external Valkey / Redis and REDIS_HOST):
+#   docker compose up api worker
 
 services:
   api:
@@ -24,7 +24,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_HOST: ${POSTGRES_HOST:?set POSTGRES_HOST}
       POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      REDIS_HOST: ${REDIS_HOST:-}
+      REDIS_HOST: ${REDIS_HOST:?set REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT:-6379}
       REDIS_DB: ${REDIS_DB:-0}
       OIDC_DISCOVERY_DOCUMENT_URL: ${OIDC_DISCOVERY_DOCUMENT_URL:?set OIDC_DISCOVERY_DOCUMENT_URL}
@@ -67,7 +67,7 @@ services:
     ports:
       - "${GATEWAY_PORT:-8080}:80"
     environment:
-      REDIS_HOST: ${REDIS_HOST:-}
+      REDIS_HOST: ${REDIS_HOST:?set REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT:-6379}
     volumes:
       - ./docker/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
@@ -81,10 +81,9 @@ services:
     networks:
       - ocmo-network
 
-  rq-worker:
-    profiles: ["worker"]
+  worker:
     image: ocmooss/ocmo-api:${OCMO_IMAGE_TAG:-latest}
-    container_name: ocmo-rq-worker
+    container_name: ocmo-worker
     environment:
       DJANGO_SETTINGS_MODULE: ocmoapi.settings
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
@@ -96,6 +95,7 @@ services:
       REDIS_HOST: ${REDIS_HOST:?set REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT:-6379}
       REDIS_DB: ${REDIS_DB:-0}
+      OCMO_MASTER_KEY: ${OCMO_MASTER_KEY:?set OCMO_MASTER_KEY}
       GIT_SYNC_TEMP_DIR: /tmp/git-sync
       GIT_SYNC_LOG_DIR: /var/log/ocmo-api/sync
     volumes:
@@ -104,11 +104,10 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    command: >
-      sh -c "
-        mkdir -p /var/log/ocmo-api/sync /tmp/git-sync &&
-        uv run python manage.py rqworker git_sync default
-      "
+    command: ["ocmo-api", "worker"]
+    # The image healthcheck probes the API port, which the worker does not serve.
+    healthcheck:
+      disable: true
     restart: unless-stopped
     networks:
       - ocmo-network

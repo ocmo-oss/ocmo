@@ -1,7 +1,8 @@
 from http import HTTPStatus
-from typing import Any, Dict, Optional, Union
+from typing import Any
+from urllib.parse import quote
 
-import httpx
+import httpx2
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
@@ -15,17 +16,17 @@ def _get_kwargs(
     *,
     object_id: str,
     object_type: str,
-    search: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Dict[str, Any]:
-    params: Dict[str, Any] = {}
+    search: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
 
     params["object_id"] = object_id
 
     params["object_type"] = object_type
 
-    json_search: Union[None, Unset, str]
+    json_search: None | str | Unset
     if isinstance(search, Unset):
         json_search = UNSET
     else:
@@ -38,9 +39,11 @@ def _get_kwargs(
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
-    _kwargs: Dict[str, Any] = {
+    _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": f"/api/v1/ns/{namespace}/~audit/timeline/",
+        "url": "/api/v1/ns/{namespace}/~audit/timeline/".format(
+            namespace=quote(str(namespace), safe=""),
+        ),
         "params": params,
     }
 
@@ -48,16 +51,18 @@ def _get_kwargs(
 
 
 def _parse_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Optional[Union[ErrorSchema, PagedAuditTimelineEntrySchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> ErrorSchema | PagedAuditTimelineEntrySchema | None:
     if response.status_code == 200:
         response_200 = PagedAuditTimelineEntrySchema.from_dict(response.json())
 
         return response_200
+
     if response.status_code == 404:
         response_404 = ErrorSchema.from_dict(response.json())
 
         return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -65,8 +70,8 @@ def _parse_response(
 
 
 def _build_response(
-    *, client: Union[AuthenticatedClient, Client], response: httpx.Response
-) -> Response[Union[ErrorSchema, PagedAuditTimelineEntrySchema]]:
+    *, client: AuthenticatedClient | Client, response: httpx2.Response
+) -> Response[ErrorSchema | PagedAuditTimelineEntrySchema]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -81,10 +86,10 @@ def sync_detailed(
     client: AuthenticatedClient,
     object_id: str,
     object_type: str,
-    search: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Response[Union[ErrorSchema, PagedAuditTimelineEntrySchema]]:
+    search: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> Response[ErrorSchema | PagedAuditTimelineEntrySchema]:
     """Namespace Audit Timeline
 
      Item-scoped audit timeline (requires ``<object_type>:audit`` on ``object_id``).
@@ -93,16 +98,16 @@ def sync_detailed(
         namespace (str):
         object_id (str):
         object_type (str):
-        search (Union[None, Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        search (None | str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, PagedAuditTimelineEntrySchema]]
+        Response[ErrorSchema | PagedAuditTimelineEntrySchema]
     """
 
     kwargs = _get_kwargs(
@@ -127,10 +132,10 @@ def sync(
     client: AuthenticatedClient,
     object_id: str,
     object_type: str,
-    search: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[Union[ErrorSchema, PagedAuditTimelineEntrySchema]]:
+    search: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> ErrorSchema | PagedAuditTimelineEntrySchema | None:
     """Namespace Audit Timeline
 
      Item-scoped audit timeline (requires ``<object_type>:audit`` on ``object_id``).
@@ -139,16 +144,16 @@ def sync(
         namespace (str):
         object_id (str):
         object_type (str):
-        search (Union[None, Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        search (None | str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, PagedAuditTimelineEntrySchema]
+        ErrorSchema | PagedAuditTimelineEntrySchema
     """
 
     return sync_detailed(
@@ -168,10 +173,10 @@ async def asyncio_detailed(
     client: AuthenticatedClient,
     object_id: str,
     object_type: str,
-    search: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Response[Union[ErrorSchema, PagedAuditTimelineEntrySchema]]:
+    search: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> Response[ErrorSchema | PagedAuditTimelineEntrySchema]:
     """Namespace Audit Timeline
 
      Item-scoped audit timeline (requires ``<object_type>:audit`` on ``object_id``).
@@ -180,16 +185,16 @@ async def asyncio_detailed(
         namespace (str):
         object_id (str):
         object_type (str):
-        search (Union[None, Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        search (None | str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Union[ErrorSchema, PagedAuditTimelineEntrySchema]]
+        Response[ErrorSchema | PagedAuditTimelineEntrySchema]
     """
 
     kwargs = _get_kwargs(
@@ -212,10 +217,10 @@ async def asyncio(
     client: AuthenticatedClient,
     object_id: str,
     object_type: str,
-    search: Union[None, Unset, str] = UNSET,
-    limit: Union[Unset, int] = 100,
-    offset: Union[Unset, int] = 0,
-) -> Optional[Union[ErrorSchema, PagedAuditTimelineEntrySchema]]:
+    search: None | str | Unset = UNSET,
+    limit: int | Unset = 100,
+    offset: int | Unset = 0,
+) -> ErrorSchema | PagedAuditTimelineEntrySchema | None:
     """Namespace Audit Timeline
 
      Item-scoped audit timeline (requires ``<object_type>:audit`` on ``object_id``).
@@ -224,16 +229,16 @@ async def asyncio(
         namespace (str):
         object_id (str):
         object_type (str):
-        search (Union[None, Unset, str]):
-        limit (Union[Unset, int]):  Default: 100.
-        offset (Union[Unset, int]):  Default: 0.
+        search (None | str | Unset):
+        limit (int | Unset):  Default: 100.
+        offset (int | Unset):  Default: 0.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
+        httpx2.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Union[ErrorSchema, PagedAuditTimelineEntrySchema]
+        ErrorSchema | PagedAuditTimelineEntrySchema
     """
 
     return (

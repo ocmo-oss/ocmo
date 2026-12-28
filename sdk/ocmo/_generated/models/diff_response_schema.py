@@ -1,4 +1,7 @@
-from typing import TYPE_CHECKING, Any, Dict, List, Type, TypeVar, Union, cast
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -20,34 +23,34 @@ class DiffResponseSchema:
         path (str): Primary path from the URL
         from_side (DiffSideSchema): One side of a tree item diff (path, resolved version, optional content).
         to_side (DiffSideSchema): One side of a tree item diff (path, resolved version, optional content).
-        to_path (Union[None, Unset, str]): Second path when ?to_path= is used for cross-item diff
-        identical (Union[None, Unset, bool]): True when both sides have comparable plaintext and content matches
-        decryption_required (Union[Unset, bool]): True for secret diff without ?reveal=true; content is not returned
-            Default: False.
+        to_path (None | str | Unset): Second path when ?to_path= is used for cross-item diff
+        identical (bool | None | Unset): True when both sides have comparable plaintext and content matches
+        decryption_required (bool | Unset): True for secret diff without ?reveal=true; content is not returned Default:
+            False.
     """
 
     path: str
-    from_side: "DiffSideSchema"
-    to_side: "DiffSideSchema"
-    to_path: Union[None, Unset, str] = UNSET
-    identical: Union[None, Unset, bool] = UNSET
-    decryption_required: Union[Unset, bool] = False
-    additional_properties: Dict[str, Any] = _attrs_field(init=False, factory=dict)
+    from_side: DiffSideSchema
+    to_side: DiffSideSchema
+    to_path: None | str | Unset = UNSET
+    identical: bool | None | Unset = UNSET
+    decryption_required: bool | Unset = False
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         path = self.path
 
         from_side = self.from_side.to_dict()
 
         to_side = self.to_side.to_dict()
 
-        to_path: Union[None, Unset, str]
+        to_path: None | str | Unset
         if isinstance(self.to_path, Unset):
             to_path = UNSET
         else:
             to_path = self.to_path
 
-        identical: Union[None, Unset, bool]
+        identical: bool | None | Unset
         if isinstance(self.identical, Unset):
             identical = UNSET
         else:
@@ -55,7 +58,7 @@ class DiffResponseSchema:
 
         decryption_required = self.decryption_required
 
-        field_dict: Dict[str, Any] = {}
+        field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
@@ -74,31 +77,31 @@ class DiffResponseSchema:
         return field_dict
 
     @classmethod
-    def from_dict(cls: Type[T], src_dict: Dict[str, Any]) -> T:
-        from ..models.diff_side_schema import DiffSideSchema
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.diff_side_schema import DiffSideSchema  # noqa: PLC0415
 
-        d = src_dict.copy()
+        d = dict(src_dict)
         path = d.pop("path")
 
         from_side = DiffSideSchema.from_dict(d.pop("from_side"))
 
         to_side = DiffSideSchema.from_dict(d.pop("to_side"))
 
-        def _parse_to_path(data: object) -> Union[None, Unset, str]:
+        def _parse_to_path(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, str], data)
+            return cast(None | str | Unset, data)
 
         to_path = _parse_to_path(d.pop("to_path", UNSET))
 
-        def _parse_identical(data: object) -> Union[None, Unset, bool]:
+        def _parse_identical(data: object) -> bool | None | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
-            return cast(Union[None, Unset, bool], data)
+            return cast(bool | None | Unset, data)
 
         identical = _parse_identical(d.pop("identical", UNSET))
 
@@ -117,7 +120,7 @@ class DiffResponseSchema:
         return diff_response_schema
 
     @property
-    def additional_keys(self) -> List[str]:
+    def additional_keys(self) -> list[str]:
         return list(self.additional_properties.keys())
 
     def __getitem__(self, key: str) -> Any:
