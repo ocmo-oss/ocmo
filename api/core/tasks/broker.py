@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 from django.conf import settings
 from django.db import connections
 from redis import Redis
+from redis.backoff import NoBackoff
+from redis.retry import Retry
 from rq import Queue
 from rq.worker import Worker
 
@@ -47,8 +49,15 @@ def get_redis_connection() -> Redis:
                 _FAKE_SERVER = fakeredis.FakeServer()
         return fakeredis.FakeRedis(server=_FAKE_SERVER, decode_responses=False)
     url = getattr(settings, "OCMO_TASKS_REDIS_URL", "redis://localhost:6379/0")
-    # Bounded so an unreachable broker cannot hang API requests that enqueue.
-    return Redis.from_url(url, decode_responses=False, socket_connect_timeout=2)
+    # Bounded so an unreachable or stalled broker cannot hang API requests; redis-py
+    # retries many times by default. The RQ worker raises socket_timeout for blocking reads.
+    return Redis.from_url(
+        url,
+        decode_responses=False,
+        socket_connect_timeout=2,
+        socket_timeout=5,
+        retry=Retry(NoBackoff(), 1),
+    )
 
 
 def get_queue(name: str = "default") -> Queue:

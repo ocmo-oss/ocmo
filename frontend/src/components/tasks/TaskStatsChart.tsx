@@ -40,7 +40,7 @@ export function TaskStatsChart({
   if (sum === 0) {
     return (
       <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">
-        No tasks in the current scan window.
+        No retained tasks.
       </p>
     );
   }

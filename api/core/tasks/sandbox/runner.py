@@ -87,12 +87,18 @@ class SandboxRunner:
 
         stop = threading.Event()
         timed_out = threading.Event()
+        oversized = threading.Event()
 
         def _ticker() -> None:
             deadline = time.monotonic() + timeout
             while not stop.is_set():
                 if time.monotonic() >= deadline:
                     timed_out.set()
+                    engine.increment_epoch()
+                    return
+                # The guest writes straight to host files, so cap them while it runs.
+                if any(path.exists() and path.stat().st_size > max_output for path in (stdout_path, stderr_path)):
+                    oversized.set()
                     engine.increment_epoch()
                     return
                 time.sleep(0.05)
@@ -129,6 +135,8 @@ class SandboxRunner:
                         main(store)
             except Exception as exc:
                 msg = str(exc)
+                if oversized.is_set():
+                    raise SandboxLimitExceeded(f"Sandbox output exceeded {max_output} bytes") from exc
                 if timed_out.is_set() and ("trap" in msg.lower() or "interrupted" in msg.lower()):
                     raise SandboxTimeout(f"Sandbox exceeded {timeout}s") from exc
                 if "out of memory" in msg.lower() or "limit" in msg.lower():
@@ -136,6 +144,7 @@ class SandboxRunner:
                 raise SandboxError(msg + self._stderr_tail(stderr_path)) from exc
             finally:
                 stop.set()
+                ticker.join()
 
             if stdout_path.stat().st_size > max_output:
                 raise SandboxLimitExceeded(f"Sandbox output exceeded {max_output} bytes")

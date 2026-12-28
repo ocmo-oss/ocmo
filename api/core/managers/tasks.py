@@ -29,6 +29,7 @@ from ..exceptions import (
     TaskNotFound,
     TaskNotRetriable,
 )
+from ..tasks.allowlist import OcmoJob
 from ..tasks.broker import get_queue, get_redis_connection, tasks_run_sync
 from ..tasks.presentation import (
     meta_namespace,
@@ -111,7 +112,7 @@ class TaskManager:
     def _fetch(self, task_id: str) -> Job:
         conn = get_redis_connection()
         try:
-            return Job.fetch(task_id, connection=conn, serializer=EncryptedJSONSerializer)
+            return OcmoJob.fetch(task_id, connection=conn, serializer=EncryptedJSONSerializer)
         except NoSuchJobError as exc:
             raise TaskNotFound(task_id) from exc
 
@@ -140,7 +141,7 @@ class TaskManager:
             for job_ids in id_batches:
                 new_ids = [job_id for job_id in dict.fromkeys(job_ids) if job_id not in seen]
                 seen.update(new_ids)
-                fetched = Job.fetch_many(new_ids, connection=q.connection, serializer=EncryptedJSONSerializer)
+                fetched = OcmoJob.fetch_many(new_ids, connection=q.connection, serializer=EncryptedJSONSerializer)
                 jobs.extend(job for job in fetched if job is not None)
         return jobs
 
@@ -203,7 +204,7 @@ class TaskManager:
                 except ValueError:
                     result = job.latest_result(timeout=0)
                     if result is not None and result.type == Result.Type.FAILED:
-                        raise TaskFailed(task_id, result.exc_string or "Job failed")
+                        raise TaskFailed(task_id, job.exc_info or "Job failed")
                     if result is not None:
                         return result.return_value
             time.sleep(0.02)
@@ -333,7 +334,7 @@ class TaskManager:
         removed = 0
         for job_id in registry.get_job_ids(0, limit):
             try:
-                Job.fetch(job_id, connection=q.connection, serializer=EncryptedJSONSerializer).delete()
+                OcmoJob.fetch(job_id, connection=q.connection, serializer=EncryptedJSONSerializer).delete()
                 removed += 1
             except NoSuchJobError:
                 continue

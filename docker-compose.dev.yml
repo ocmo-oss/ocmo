@@ -80,6 +80,7 @@ services:
       REDIS_HOST: valkey
       REDIS_PORT: 6379
       REDIS_DB: 0
+      OCMO_SANDBOX_DIR: ${OCMO_SANDBOX_DIR:-/app/.sandbox-wasm}
       OIDC_DISCOVERY_DOCUMENT_URL: ${OIDC_DISCOVERY_DOCUMENT_URL:-http://oidc-provider:9000/dex/.well-known/openid-configuration}
       OIDC_JWKS_URL: ${OIDC_JWKS_URL:-http://oidc-provider:9000/dex/keys}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-ocmo-api}
@@ -142,6 +143,7 @@ services:
       REDIS_HOST: valkey
       REDIS_PORT: 6379
       REDIS_DB: 0
+      OCMO_SANDBOX_DIR: ${OCMO_SANDBOX_DIR:-/app/.sandbox-wasm}
       OCMO_MASTER_KEY: ${OCMO_MASTER_KEY:-ZDPuvW6Hx/1UxDK7K/CydLouVKtJl24nbHyb2EkvTzs=}
       GIT_SYNC_TEMP_DIR: /tmp/git-sync
       GIT_SYNC_LOG_DIR: /var/log/ocmo-api/sync

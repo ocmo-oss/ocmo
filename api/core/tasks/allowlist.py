@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any
 
 from rq.job import Job
 
+from .serializer import decrypt_text, encrypt_text
+
 if TYPE_CHECKING:
     from .registry import TaskSpec
 
@@ -37,3 +39,12 @@ class OcmoJob(Job):
         if func_name is None:
             raise RuntimeError(f"Job {self.id!r} has no func_name")
         return resolve_task(func_name)
+
+    # RQ only compresses failure text, which can carry webhook URLs or config values.
+    def _handle_failure(self, exc_string: str, *args: Any, **kwargs: Any) -> None:
+        super()._handle_failure(encrypt_text(exc_string), *args, **kwargs)
+
+    @property
+    def exc_info(self) -> str | None:
+        text = super().exc_info
+        return None if text is None else decrypt_text(text)

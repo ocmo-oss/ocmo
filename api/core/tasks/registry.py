@@ -130,6 +130,8 @@ def _submit(
         "args": args,
         "kwargs": kwargs,
         "job_id": job_id,
+        # RQ stores this unencrypted; its default is the call string with the arguments.
+        "description": spec.name,
         "job_timeout": spec.timeout
         if spec.timeout is not None
         else int(getattr(settings, "OCMO_TASKS_DEFAULT_TIMEOUT", 300)),

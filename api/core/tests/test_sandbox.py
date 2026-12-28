@@ -34,6 +34,21 @@ class SandboxRuntimeTests(SimpleTestCase):
         with self.assertRaisesRegex(SandboxLimitExceeded, "output exceeded"):
             SandboxRunner().run_transformation("return {'x': 'a' * 1000}", {}, {})
 
+    @override_settings(OCMO_SANDBOX_MAX_OUTPUT_BYTES=64 * 1024)
+    def test_output_limit_stops_a_running_guest(self):
+        from core.exceptions import SandboxLimitExceeded
+
+        # Escapes the restricted builtins to write in an endless loop.
+        body = (
+            "for c in ().__class__.__base__.__subclasses__():\n"
+            "    if c.__name__ == '_wrap_close':\n"
+            "        out = c.__init__.__globals__['sys'].stdout\n"
+            "while True:\n"
+            "    out.write('x' * 8192)"
+        )
+        with self.assertRaisesRegex(SandboxLimitExceeded, "output exceeded"):
+            SandboxRunner().run_transformation(body, {}, {}, timeout=20)
+
     def test_open_fails(self):
         body = "open('/etc/passwd')\nreturn config"
         with self.assertRaises(SandboxError):

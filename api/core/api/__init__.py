@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from ninja import Router
 from ninja.errors import ValidationError as InputValidationError
 from pydantic import ValidationError as PydanticValidationError
+from redis.exceptions import ConnectionError as RedisConnectionError
+from redis.exceptions import TimeoutError as RedisTimeoutError
 
 from ..exceptions import (
     ActiveTagCannotBeDeleted,
@@ -117,6 +119,11 @@ def register_exception_handlers(api):
     @api.exception_handler(TaskNotRetriable)
     def conflict_error(request, exc):
         return create_error_response(api, request, exc, str(exc), 409)
+
+    @api.exception_handler(RedisConnectionError)
+    @api.exception_handler(RedisTimeoutError)
+    def broker_unavailable(request, exc):
+        return create_error_response(api, request, exc, "Valkey/Redis is unavailable", 503)
 
     @api.exception_handler(TaskInspectionUnavailable)
     def task_inspection_unavailable(request, exc):

@@ -66,3 +66,17 @@ class EncryptedJSONSerializer(JSONSerializer):
         key = _encryption_key()
         plaintext = AESGCM(key).decrypt(nonce, ciphertext, None)
         return json.loads(plaintext.decode(), object_hook=_json_object_hook)
+
+
+_TEXT_PREFIX = "ocmo1:"
+
+
+def encrypt_text(text: str) -> str:
+    return _TEXT_PREFIX + base64.b64encode(EncryptedJSONSerializer.dumps(text)).decode("ascii")
+
+
+def decrypt_text(text: str) -> str:
+    """Inverse of encrypt_text; text RQ wrote on its own (without the prefix) is returned unchanged."""
+    if not text.startswith(_TEXT_PREFIX):
+        return text
+    return EncryptedJSONSerializer.loads(base64.b64decode(text[len(_TEXT_PREFIX) :]))

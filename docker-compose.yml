@@ -105,6 +105,9 @@ services:
       api:
         condition: service_healthy
     command: ["ocmo-api", "worker"]
+    # The image healthcheck probes the API port, which the worker does not serve.
+    healthcheck:
+      disable: true
     restart: unless-stopped
     networks:
       - ocmo-network

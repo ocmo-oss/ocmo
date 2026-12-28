@@ -10,7 +10,7 @@ Before `1.0.0`, minor releases may include breaking API or behavior changes.
 
 ### Added
 
-- **[feat] API:** Internal async task worker (`core.tasks`) on RQ 3 with Valkey/Redis broker; CLI (`ocmo-api worker`, `tasks`, `cron`); encrypted queue payloads; task allowlist; CPython WASI sandbox runner for transformation bodies (issue #51 groundwork).
+- **[feat] API:** Internal async task worker (`core.tasks`) on RQ 3 with Valkey/Redis broker; CLI (`ocmo-api worker`, `tasks`, `cron`); encrypted queue payloads and failure tracebacks; task allowlist; CPython WASI sandbox runner for transformation bodies (issue #51 groundwork).
 - **[feat] API:** Global-admin HTTP API to list, inspect, cancel, and retry background tasks, with status totals (`/api/v1/tasks/`, `~stats/`, `{id}`, `{id}/~cancel/`, `{id}/~retry/`).
 - **[feat] API:** `/api/health` reports the task broker as `checks.task_broker` (informational; does not fail the probe).
 - **[feat] API:** The production image includes the CPython WASI runtime; its download is verified against a pinned SHA-256.
@@ -20,7 +20,6 @@ Before `1.0.0`, minor releases may include breaking API or behavior changes.
 
 - **[feat] API:** Background work requires Valkey (or Redis) and `ocmo-api worker` processes; drop in-process `embedded` runtime. Dev compose includes Valkey and a worker by default. If the broker is unreachable, committed writes still succeed and the undelivered events are logged.
 - **[chore] API:** Calling an `@ocmo_task` function enqueues it, and jobs are stored under a stable task name; webhook delivery is `WebhookManager.deliver`. The worker now enforces the task allowlist. Transformation-body AST validation removed from `core.tasks` (deferred to the transformations feature).
-- **[chore] Docs:** `docs/internal/async-tasks.md` describes broker, workers, and sandbox.
 
 ## [0.9.0]
 
