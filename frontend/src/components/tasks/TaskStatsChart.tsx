@@ -49,7 +49,11 @@ export function TaskStatsChart({
 
   return (
     <div className="relative mb-4 pt-1">
-      <div className={trackClass} role="img" aria-label="Task status distribution">
+      <div
+        className={trackClass}
+        role="img"
+        aria-label="Task status distribution"
+      >
         <div className="flex h-full w-full">
           {SEGMENTS.map((seg) => {
             const count = totals[seg.key];

@@ -29,7 +29,10 @@ export function normalizeTaskParameters(params: unknown): unknown {
   if (typeof params === "object") {
     const out: Record<string, unknown> = {};
     for (const [key, raw] of Object.entries(params)) {
-      if (typeof raw === "string" && (key === "body" || key.endsWith("_json"))) {
+      if (
+        typeof raw === "string" &&
+        (key === "body" || key.endsWith("_json"))
+      ) {
         out[key] = tryParseJsonString(raw);
       } else if (raw !== null && typeof raw === "object") {
         out[key] = normalizeTaskParameters(raw);
@@ -106,7 +109,8 @@ function ParameterRows({
                   colSpan={2}
                   className={cn(
                     "py-0.5 text-[11px] font-medium text-gray-600 dark:text-gray-300",
-                    depth > 0 && "border-l border-slate-200 pl-2 dark:border-gray-600",
+                    depth > 0 &&
+                      "border-l border-slate-200 pl-2 dark:border-gray-600",
                   )}
                 >
                   {key}
@@ -122,7 +126,8 @@ function ParameterRows({
             val.length > 0 &&
             val.every(
               (item) =>
-                item === null || ["string", "number", "boolean"].includes(typeof item),
+                item === null ||
+                ["string", "number", "boolean"].includes(typeof item),
             );
           return (
             <tr

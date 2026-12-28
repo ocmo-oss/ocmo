@@ -1,6 +1,7 @@
 import { format, formatDistanceToNow } from "date-fns";
 
-export type UserDateTimeStyle = "default" | "short" | "long" | "date" | "seconds";
+export type UserDateTimeStyle =
+  "default" | "short" | "long" | "date" | "seconds";
 
 /** Browser IANA timezone used for all user-facing datetime display. */
 export function getUserTimeZone(): string {

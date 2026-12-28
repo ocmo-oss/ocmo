@@ -1,9 +1,5 @@
 import { api } from "./client";
-import type {
-  TaskDetail,
-  TaskListResponse,
-  TaskStatsResponse,
-} from "./types";
+import type { TaskDetail, TaskListResponse, TaskStatsResponse } from "./types";
 
 export interface TaskListParams {
   status?: string;
@@ -31,7 +27,9 @@ export const tasksApi = {
   },
 
   get(taskId: string, signal?: AbortSignal) {
-    return api.get<TaskDetail>(`/tasks/${encodeURIComponent(taskId)}`, { signal });
+    return api.get<TaskDetail>(`/tasks/${encodeURIComponent(taskId)}`, {
+      signal,
+    });
   },
 
   cancel(taskId: string) {

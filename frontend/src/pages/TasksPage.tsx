@@ -1,6 +1,12 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, RefreshCw, RotateCw, XCircle } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  RotateCw,
+  XCircle,
+} from "lucide-react";
 import { tasksApi, type TaskListParams } from "../api/tasks";
 import type { Task, TaskDetail, TaskStatus } from "../api/types";
 import { formatUserDateTime } from "../lib/datetime";
@@ -29,14 +35,15 @@ const STATUS_OPTIONS: Array<{ value: "" | TaskStatus; label: string }> = [
 
 type EnqueuedWindow = "" | "1h" | "24h" | "7d" | "30d" | "custom";
 
-const ENQUEUED_WINDOW_OPTIONS: Array<{ value: EnqueuedWindow; label: string }> = [
-  { value: "", label: "Any time" },
-  { value: "1h", label: "Last hour" },
-  { value: "24h", label: "Last 24 hours" },
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "custom", label: "Custom range…" },
-];
+const ENQUEUED_WINDOW_OPTIONS: Array<{ value: EnqueuedWindow; label: string }> =
+  [
+    { value: "", label: "Any time" },
+    { value: "1h", label: "Last hour" },
+    { value: "24h", label: "Last 24 hours" },
+    { value: "7d", label: "Last 7 days" },
+    { value: "30d", label: "Last 30 days" },
+    { value: "custom", label: "Custom range…" },
+  ];
 
 const PAGE_SIZE = 50;
 
@@ -53,7 +60,10 @@ function localDateTimeToIso(local: string): string | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
-function enqueuedPresetRange(window: EnqueuedWindow): { from?: string; to?: string } {
+function enqueuedPresetRange(window: EnqueuedWindow): {
+  from?: string;
+  to?: string;
+} {
   if (!window || window === "custom") return {};
   const now = Date.now();
   const ms =
@@ -67,7 +77,9 @@ function enqueuedPresetRange(window: EnqueuedWindow): { from?: string; to?: stri
   return { from: new Date(now - ms).toISOString() };
 }
 
-function statusVariant(status: TaskStatus): "default" | "success" | "warning" | "error" {
+function statusVariant(
+  status: TaskStatus,
+): "default" | "success" | "warning" | "error" {
   switch (status) {
     case "finished":
       return "success";
@@ -81,7 +93,12 @@ function statusVariant(status: TaskStatus): "default" | "success" | "warning" | 
 }
 
 function canCancel(status: TaskStatus): boolean {
-  return status === "queued" || status === "started" || status === "scheduled" || status === "deferred";
+  return (
+    status === "queued" ||
+    status === "started" ||
+    status === "scheduled" ||
+    status === "deferred"
+  );
 }
 
 function formatJson(value: unknown): string {
@@ -176,17 +193,23 @@ function TaskDetailModal({
       <dl className="space-y-3 text-sm">
         <div className="flex flex-wrap gap-4">
           <div>
-            <dt className="text-xs font-medium uppercase text-gray-500">Status</dt>
+            <dt className="text-xs font-medium uppercase text-gray-500">
+              Status
+            </dt>
             <dd className="mt-1">
               <Badge variant={statusVariant(task.status)}>{task.status}</Badge>
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase text-gray-500">Task type</dt>
+            <dt className="text-xs font-medium uppercase text-gray-500">
+              Task type
+            </dt>
             <dd className="mt-0.5">{task.task_type}</dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase text-gray-500">Namespace</dt>
+            <dt className="text-xs font-medium uppercase text-gray-500">
+              Namespace
+            </dt>
             <dd className="mt-0.5">{task.namespace || "—"}</dd>
           </div>
         </div>
@@ -196,21 +219,35 @@ function TaskDetailModal({
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <dt className="text-xs font-medium uppercase text-gray-500">Enqueued</dt>
-            <dd className="mt-0.5 font-mono text-xs">{formatTaskDateTime(task.enqueued_at)}</dd>
+            <dt className="text-xs font-medium uppercase text-gray-500">
+              Enqueued
+            </dt>
+            <dd className="mt-0.5 font-mono text-xs">
+              {formatTaskDateTime(task.enqueued_at)}
+            </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase text-gray-500">Started</dt>
-            <dd className="mt-0.5 font-mono text-xs">{formatTaskDateTime(task.started_at)}</dd>
+            <dt className="text-xs font-medium uppercase text-gray-500">
+              Started
+            </dt>
+            <dd className="mt-0.5 font-mono text-xs">
+              {formatTaskDateTime(task.started_at)}
+            </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium uppercase text-gray-500">Ended</dt>
-            <dd className="mt-0.5 font-mono text-xs">{formatTaskDateTime(task.ended_at)}</dd>
+            <dt className="text-xs font-medium uppercase text-gray-500">
+              Ended
+            </dt>
+            <dd className="mt-0.5 font-mono text-xs">
+              {formatTaskDateTime(task.ended_at)}
+            </dd>
           </div>
         </div>
         {"parameters" in task && task.parameters != null && (
           <div>
-            <dt className="mb-2 text-xs font-medium uppercase text-gray-500">Parameters</dt>
+            <dt className="mb-2 text-xs font-medium uppercase text-gray-500">
+              Parameters
+            </dt>
             <dd>
               <TaskParametersView parameters={task.parameters} />
             </dd>
@@ -218,15 +255,21 @@ function TaskDetailModal({
         )}
         {"result" in task && task.result != null && (
           <div>
-            <dt className="text-xs font-medium uppercase text-gray-500">Output</dt>
+            <dt className="text-xs font-medium uppercase text-gray-500">
+              Output
+            </dt>
             <dd className="mt-0.5 max-h-48 overflow-auto rounded-md bg-slate-50 p-2 font-mono text-xs dark:bg-gray-800">
-              <pre className="whitespace-pre-wrap">{formatJson(task.result)}</pre>
+              <pre className="whitespace-pre-wrap">
+                {formatJson(task.result)}
+              </pre>
             </dd>
           </div>
         )}
         {(task.stacktrace || task.error_summary) && (
           <div>
-            <dt className="text-xs font-medium uppercase text-gray-500">Stack trace</dt>
+            <dt className="text-xs font-medium uppercase text-gray-500">
+              Stack trace
+            </dt>
             <dd className="mt-0.5 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-red-50 p-2 font-mono text-xs text-red-900 dark:bg-red-950/40 dark:text-red-200">
               {task.stacktrace || task.error_summary}
             </dd>
@@ -289,7 +332,10 @@ export function TasksPage() {
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
 
-  const setFilter = <K extends keyof typeof filters>(key: K, value: (typeof filters)[K]) => {
+  const setFilter = <K extends keyof typeof filters>(
+    key: K,
+    value: (typeof filters)[K],
+  ) => {
     setPage(1);
     setFilters((f) => ({ ...f, [key]: value }));
   };
@@ -321,7 +367,8 @@ export function TasksPage() {
 
       {inspectionUnavailable && (
         <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
-          Task inspection is not available on this API instance (Valkey worker stack required).
+          Task inspection is not available on this API instance (Valkey worker
+          stack required).
         </div>
       )}
 
@@ -370,7 +417,10 @@ export function TasksPage() {
                         className={filterInputClass}
                         value={filters.enqueued_window}
                         onChange={(e) =>
-                          setFilter("enqueued_window", e.target.value as EnqueuedWindow)
+                          setFilter(
+                            "enqueued_window",
+                            e.target.value as EnqueuedWindow,
+                          )
                         }
                       >
                         {ENQUEUED_WINDOW_OPTIONS.map((opt) => (
@@ -384,19 +434,28 @@ export function TasksPage() {
                           <input
                             type="datetime-local"
                             aria-label="Enqueued from"
-                            className={cn(filterInputClass, "mt-0 min-w-0 flex-1")}
+                            className={cn(
+                              filterInputClass,
+                              "mt-0 min-w-0 flex-1",
+                            )}
                             value={filters.enqueued_from_local}
                             onChange={(e) =>
                               setFilter("enqueued_from_local", e.target.value)
                             }
                           />
-                          <span className="shrink-0 text-[10px] text-gray-400" aria-hidden>
+                          <span
+                            className="shrink-0 text-[10px] text-gray-400"
+                            aria-hidden
+                          >
                             –
                           </span>
                           <input
                             type="datetime-local"
                             aria-label="Enqueued to"
-                            className={cn(filterInputClass, "mt-0 min-w-0 flex-1")}
+                            className={cn(
+                              filterInputClass,
+                              "mt-0 min-w-0 flex-1",
+                            )}
                             value={filters.enqueued_to_local}
                             onChange={(e) =>
                               setFilter("enqueued_to_local", e.target.value)
@@ -411,7 +470,10 @@ export function TasksPage() {
                         className={filterInputClass}
                         value={filters.status}
                         onChange={(e) =>
-                          setFilter("status", e.target.value as typeof filters.status)
+                          setFilter(
+                            "status",
+                            e.target.value as typeof filters.status,
+                          )
                         }
                       >
                         {STATUS_OPTIONS.map((opt) => (
@@ -467,7 +529,10 @@ export function TasksPage() {
                 <tbody className="divide-y divide-slate-200 bg-surface-elevated dark:divide-gray-800 dark:bg-gray-900">
                   {data.items.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-4 py-8 text-center text-sm text-gray-500">
+                      <td
+                        colSpan={5}
+                        className="px-4 py-8 text-center text-sm text-gray-500"
+                      >
                         No tasks match the current filters
                       </td>
                     </tr>
@@ -482,7 +547,9 @@ export function TasksPage() {
                         {formatTaskDateTime(task.enqueued_at)}
                       </td>
                       <td className="px-3 py-2.5">
-                        <Badge variant={statusVariant(task.status)}>{task.status}</Badge>
+                        <Badge variant={statusVariant(task.status)}>
+                          {task.status}
+                        </Badge>
                       </td>
                       <td className="px-3 py-2.5 text-sm text-gray-800 dark:text-gray-200">
                         {task.task_type}
@@ -501,7 +568,8 @@ export function TasksPage() {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-500">
               <span>
                 {data.total} task{data.total === 1 ? "" : "s"}
-                {data.total > PAGE_SIZE && ` · page ${data.page} of ${totalPages}`}
+                {data.total > PAGE_SIZE &&
+                  ` · page ${data.page} of ${totalPages}`}
               </span>
               <div className="flex items-center gap-1">
                 <Button
