@@ -80,7 +80,7 @@ The policy resource is the transformator name.
 | Operation | Description |
 |-----------|-------------|
 | `transformator:read` | List and view transformators, including code |
-| `transformator:write` | Create or update simple and global transformators |
+| `transformator:write` | Create or update simple and global transformators; run **Test** on unsaved code |
 | `transformator:delete` | Delete a transformator |
 
 Using a simple transformator from `_ocmo.transformators` needs no transformator permission.

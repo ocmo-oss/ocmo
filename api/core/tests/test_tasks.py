@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from django.test import TestCase, override_settings
 
-from core.exceptions import TaskNotFound
+from core.exceptions import TaskNotCancellable, TaskNotFound
 from core.managers.tasks import TaskManager
 from core.managers.webhook import WebhookManager
 from core.tasks.allowlist import OcmoJob
@@ -122,6 +122,39 @@ class TaskSubsystemTests(TestCase):
             ("prod", "apps/api", ["upper", "tag"], "failed"),
         )
         self.assertIn("nope", info.error_summary or "")
+
+    def test_kill_horse_without_child_does_not_signal_process_group(self):
+        worker = OcmoWorker(
+            [get_queue("sandbox")],
+            connection=get_queue("sandbox").connection,
+            serializer=EncryptedJSONSerializer,
+        )
+        worker._horse_pid = 0
+        with patch("os.killpg") as killpg:
+            worker.kill_horse()
+        killpg.assert_not_called()
+
+    def test_cancel_started_sandbox_job_is_rejected(self):
+        job = MagicMock()
+        job.get_status.return_value = "started"
+        job.func_name = "run_in_sandbox"
+        job.connection = MagicMock()
+        with (
+            patch.object(TaskManager, "_fetch", return_value=job),
+            patch("core.managers.tasks.tasks_run_sync", return_value=False),
+            patch("core.managers.tasks.send_stop_job_command") as stop,
+        ):
+            with self.assertRaises(TaskNotCancellable):
+                TaskManager().cancel("sandbox-running")
+        stop.assert_not_called()
+
+    @patch("core.managers.tasks.backend_supports_inspection", return_value=True)
+    def test_global_stats_count_logical_sandbox_failure_as_failed(self, _inspect):
+        with patch("core.tasks.sandbox.runner.SandboxRunner") as runner_cls:
+            runner_cls.return_value.run_functions.return_value = {"ok": False, "error": "ValueError: nope", "line": 1}
+            run_in_sandbox.using(job_id="sandbox-stats")([("upper", "return config")], [{}], {}, False)
+        totals = TaskManager().stats().totals
+        self.assertEqual((totals.succeeded, totals.failed), (0, 1))
 
     def test_encrypted_serializer_roundtrip(self):
         ser = EncryptedJSONSerializer()

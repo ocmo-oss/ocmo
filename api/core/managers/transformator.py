@@ -102,6 +102,7 @@ class TransformatorManager:
             item.code = code
             item.revision += 1
             item.updated_by = AuthManager.resolve_actor_identity(self.auth)
+            item.full_clean(validate_unique=False, validate_constraints=False)
             item.save()
             self._bump_revision()
         return item

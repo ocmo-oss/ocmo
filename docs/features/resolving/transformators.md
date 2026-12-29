@@ -4,7 +4,7 @@ A transformator is a Python function stored in a namespace. It receives the conf
 
 They are not related to [parameter transformers](parameters.md) (`{!name|upper}`), which change a single placeholder value.
 
-Transformators are **opt-in per namespace** (like change requests). Turn on **Enable transformators** in **Namespace settings** (`transformators_enabled` on the namespace API). When off, the Transformators UI and API are hidden and resolves fail if a config lists names in `_ocmo.transformators`.
+Transformators are **opt-in per namespace** (like change requests). Turn on **Enable transformators** in **Namespace settings** (`transformators_enabled` on the namespace API). When off, the Transformators UI and API are hidden. Resolves fail if a config lists names in `_ocmo.transformators`; global transformators are skipped with no error when nothing is listed.
 
 ---
 
@@ -111,7 +111,7 @@ A global transformator changes the output of every config in the namespace as so
 ## Where they run
 
 ```
-parameters → extend → transformators → output name → render → cast
+parameters → extend → output name → transformators → render → cast
 ```
 
 - A simple transformator applies to the config that declares it. With `extend`, a source's own transformators run on the source **before** it is merged; the extending config's run on the merged result.

@@ -21,6 +21,9 @@ Before `1.0.0`, minor releases may include breaking API or behavior changes.
 ### Fixed
 
 - **[fix] API:** Resolve no longer runs or serves cached transformator output when transformators are disabled for the namespace.
+- **[fix] API:** Canceling a running transformator job no longer SIGKILLs the worker; started sandbox jobs cannot be canceled and end at the sandbox timeout.
+- **[fix] API:** Global task stats count logical transformator failures as failed, matching the task list.
+- **[fix] Frontend:** Transformator pages explain when the feature is disabled instead of a generic not-found state; the activity bar shows Transformators for read or write.
 
 ### Changed
 

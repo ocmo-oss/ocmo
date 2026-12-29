@@ -38,6 +38,7 @@ interface AreaVisibility {
   canAudit: boolean;
   lockCanRead: boolean;
   transformatorCanRead: boolean;
+  transformatorCanWrite: boolean;
   transformatorsFeatureEnabled: boolean;
 }
 
@@ -84,7 +85,8 @@ const AREAS: Area[] = [
     path: (ns) => `/ns/${ns}/transformators`,
     isActive: (pathname) => isNamespaceRoute(pathname, "transformators"),
     visible: (gates) =>
-      gates.transformatorsFeatureEnabled && gates.transformatorCanRead,
+      gates.transformatorsFeatureEnabled &&
+      (gates.transformatorCanRead || gates.transformatorCanWrite),
   },
   {
     id: "settings",
@@ -132,6 +134,7 @@ export function ActivityBar() {
     canAudit: nsPermissions.canAudit,
     lockCanRead: lockPermissions.canRead,
     transformatorCanRead: transformatorPermissions.canRead,
+    transformatorCanWrite: transformatorPermissions.canWrite,
     transformatorsFeatureEnabled: Boolean(nsMeta?.transformators_enabled),
   };
 

@@ -181,6 +181,8 @@ Query params for `~resolve`: `version`, `cast`, `trace_only`, `mark-stable`, `no
 
 `code` is the body of `def transform(config, context):`. See [Transformators](../features/resolving/transformators.md).
 
+These routes return **404** when `transformators_enabled` is false for the namespace.
+
 ---
 
 ## Propagation

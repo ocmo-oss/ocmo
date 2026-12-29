@@ -162,12 +162,15 @@ function statusVariant(
   }
 }
 
-function canCancel(status: TaskStatus): boolean {
+function canCancel(task: { status: TaskStatus; task_type: string }): boolean {
+  if (task.status === "started" && task.task_type === "Transformator") {
+    return false;
+  }
   return (
-    status === "queued" ||
-    status === "started" ||
-    status === "scheduled" ||
-    status === "deferred"
+    task.status === "queued" ||
+    task.status === "started" ||
+    task.status === "scheduled" ||
+    task.status === "deferred"
   );
 }
 
@@ -245,7 +248,7 @@ function TaskDetailModal({
               Retry
             </Button>
           )}
-          {canCancel(task.status) && (
+          {canCancel(task) && (
             <Button
               variant="danger"
               size="sm"

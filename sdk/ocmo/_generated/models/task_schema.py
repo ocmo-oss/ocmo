@@ -18,7 +18,7 @@ class TaskSchema:
     """
     Attributes:
         id (str): Task id
-        task_type (str): Category (Webhook, Transformer, System, …)
+        task_type (str): Category (Webhook, Transformator, System, …)
         status (TaskSchemaStatus):
         namespace (None | str | Unset): Namespace context when known
         enqueued_at (datetime.datetime | None | Unset):

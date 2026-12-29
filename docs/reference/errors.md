@@ -50,6 +50,7 @@ Invalid JSON body. Check the `Content-Type` header and body syntax.
 | `NotFound` — item path does not exist | Check the path; use `ls` or `navigate` to browse |
 | `VersionNotFound` — requested version or tag does not exist | Check available versions with `get version`; use `@latest` or `@stable` |
 | `PropagationNotConfigured` — `POST /~propagate/` on a config without `_ocmo.propagation` | Add a `propagation` block to the config's `_ocmo` |
+| `TransformatorNotEnabled` — transformator routes while `transformators_enabled` is off | Enable transformators in namespace settings |
 
 ---
 

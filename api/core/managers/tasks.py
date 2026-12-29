@@ -190,7 +190,34 @@ class TaskManager:
             failed += FailedJobRegistry(queue=q).get_job_count()
             # RQ never expires canceled entries; skip the ones housekeeping has not trimmed yet.
             failed += q.connection.zcount(CanceledJobRegistry(queue=q).key, canceled_cutoff, "+inf")
+        logical_failed = min(self._sandbox_logical_failure_count(), succeeded)
+        succeeded -= logical_failed
+        failed += logical_failed
         return TaskStatusTotals(in_queue=in_queue, started=started, succeeded=succeeded, failed=failed)
+
+    def _sandbox_logical_failure_count(self) -> int:
+        """Finished ``run_in_sandbox`` jobs that returned ``ok: false`` still sit in the finished registry."""
+        q = get_queue("sandbox")
+        job_ids = FinishedJobRegistry(queue=q).get_job_ids()
+        count = 0
+        for start in range(0, len(job_ids), SCAN_LIMIT_PER_REGISTRY):
+            fetched = OcmoJob.fetch_many(
+                job_ids[start : start + SCAN_LIMIT_PER_REGISTRY],
+                connection=q.connection,
+                serializer=EncryptedJSONSerializer,
+            )
+            for job in fetched:
+                if job is None:
+                    continue
+                return_value = None
+                try:
+                    return_value = job.return_value()
+                except ValueError, TypeError:
+                    continue
+                logical = sandbox_logical_status("finished", job.func_name, return_value)
+                if logical is not None and logical[0] == "failed":
+                    count += 1
+        return count
 
     @require_permissions(_task_job_access)
     def get(self, task_id: str) -> TaskDetail:
@@ -358,6 +385,10 @@ class TaskManager:
         if status == "started":
             if tasks_run_sync():
                 raise TaskNotCancellable(task_id, "Cannot cancel running jobs in synchronous test mode")
+            if (job.func_name or "") == "run_in_sandbox":
+                raise TaskNotCancellable(
+                    task_id, "Cannot cancel a running transformator job; wait for the sandbox timeout"
+                )
             send_stop_job_command(job.connection, task_id)
             job.cancel()
             return

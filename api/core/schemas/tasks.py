@@ -21,7 +21,7 @@ TaskStatusSchema = Literal[
 
 class TaskSchema(Schema):
     id: str = Field(..., description="Task id")
-    task_type: str = Field(..., description="Category (Webhook, Transformer, System, …)")
+    task_type: str = Field(..., description="Category (Webhook, Transformator, System, …)")
     namespace: str | None = Field(default=None, description="Namespace context when known")
     status: TaskStatusSchema
     enqueued_at: datetime | None = None

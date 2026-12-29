@@ -11,7 +11,7 @@ from redis import Redis
 from redis.backoff import NoBackoff
 from redis.retry import Retry
 from rq import Queue
-from rq.worker import Worker, WorkerStatus
+from rq.worker import SHUTDOWN_SIGNAL, Worker, WorkerStatus
 
 from .allowlist import OcmoJob
 from .serializer import EncryptedJSONSerializer
@@ -40,6 +40,13 @@ class OcmoWorker(Worker):
         execution = self.prepare_execution(job)
         self.perform_job(job, queue, execution)
         self.set_state(WorkerStatus.IDLE)
+
+    def kill_horse(self, sig=SHUTDOWN_SIGNAL):  # noqa: ANN001
+        """Do not signal the worker process group when a sandbox job runs in-process."""
+        if not self.horse_pid:
+            self.log.warning("Worker %s: skip kill_horse; no work-horse (in-process job)", self.name)
+            return
+        return super().kill_horse(sig)
 
     def perform_job(self, job, queue, execution):  # noqa: ANN001
         connections.close_all()

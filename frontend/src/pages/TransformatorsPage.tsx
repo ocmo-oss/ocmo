@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Plus } from "lucide-react";
+import { namespacesApi } from "../api/namespaces";
 import { transformatorsApi } from "../api/transformators";
 import { QueryAccessGate } from "../components/QueryAccessGate";
 import { PermissionDenied } from "../components/items/PermissionDenied";
@@ -28,6 +29,13 @@ export function TransformatorsPage() {
   const navigate = useNavigate();
   const permissions = useTransformatorPermissions(namespace);
   const [offset, setOffset] = useState(0);
+  const { data: nsMeta, isLoading: nsMetaLoading } = useQuery({
+    queryKey: ["namespace", namespace],
+    queryFn: ({ signal }) => namespacesApi.get(namespace!, signal),
+    enabled: !!namespace,
+    staleTime: 60_000,
+  });
+  const featureEnabled = Boolean(nsMeta?.transformators_enabled);
 
   useEffect(() => {
     setOffset(0);
@@ -37,13 +45,34 @@ export function TransformatorsPage() {
     queryKey: ["transformators", namespace, offset],
     queryFn: ({ signal }) =>
       transformatorsApi.list(namespace!, { limit: PAGE_SIZE, offset }, signal),
-    enabled: !!namespace,
+    enabled: !!namespace && featureEnabled,
     staleTime: 15_000,
   });
 
-  if (!permissions.isReady) return loading;
+  if (nsMetaLoading || !permissions.isReady) return loading;
+  if (!featureEnabled) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <p className="text-sm text-gray-500">
+          Transformators are not enabled for this namespace.{" "}
+          <Link
+            to={`/ns/${namespace}/settings`}
+            className="text-brand-600 hover:underline"
+          >
+            Enable them in namespace settings
+          </Link>
+          .
+        </p>
+      </div>
+    );
+  }
   // Name-restricted policies grant no area-wide read but still list items.
-  if (!permissions.canRead && data && data.count === 0) {
+  if (
+    !permissions.canRead &&
+    !permissions.canWrite &&
+    data &&
+    data.count === 0
+  ) {
     return <PermissionDenied message={DENIED} />;
   }
 

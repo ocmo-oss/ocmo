@@ -9,8 +9,8 @@ the documented pipeline steps:
     2. Pop and validate the ``_ocmo`` metadata block (strip it from data)
     3. Apply parameters (``{!param}`` placeholders + ``{!omit}``)
     4. Apply ``_ocmo.extend`` (stack / broadcast / zip / replicate)
-    5. Apply ``_ocmo.name`` after merge (``{.selector}`` placeholders)
-       and run transformators (``_ocmo.transformators``, then global ones)
+    5. Apply ``_ocmo.name`` after merge (``{.selector}`` placeholders on pre-transform data),
+       then run transformators (``_ocmo.transformators``, then global ones)
     6. Apply ``_ocmo.render`` (broadcast / zip / replicate) — incompatible with cast
     7. Deduplicate output names when needed
     8. Apply cast (priority: ``?cast=`` → resolver default → ``_ocmo.cast`` → yaml)

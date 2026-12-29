@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import MonacoEditor, { type OnMount } from "@monaco-editor/react";
 import { Field, Label, Switch } from "@headlessui/react";
@@ -12,6 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ApiError } from "../api/client";
+import { namespacesApi } from "../api/namespaces";
 import { transformatorsApi } from "../api/transformators";
 import type {
   Transformator,
@@ -44,13 +45,40 @@ const DENIED = "You do not have permission to view this transformator.";
 export function TransformatorEditorPage() {
   const { namespace, name } = useParams<{ namespace: string; name: string }>();
   const isNew = name === NEW_ROUTE;
+  const { data: nsMeta, isLoading: nsMetaLoading } = useQuery({
+    queryKey: ["namespace", namespace],
+    queryFn: ({ signal }) => namespacesApi.get(namespace!, signal),
+    enabled: !!namespace,
+    staleTime: 60_000,
+  });
+  const featureEnabled = Boolean(nsMeta?.transformators_enabled);
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["transformator", namespace, name],
     queryFn: ({ signal }) => transformatorsApi.get(namespace!, name!, signal),
-    enabled: !isNew,
+    enabled: !isNew && featureEnabled,
     retry: false,
   });
+
+  if (nsMetaLoading) {
+    return <Skeleton className="m-6 h-64 w-full" />;
+  }
+  if (!featureEnabled) {
+    return (
+      <div className="flex h-full items-center justify-center p-6">
+        <p className="text-sm text-gray-500">
+          Transformators are not enabled for this namespace.{" "}
+          <Link
+            to={`/ns/${namespace}/settings`}
+            className="text-brand-600 hover:underline"
+          >
+            Enable them in namespace settings
+          </Link>
+          .
+        </p>
+      </div>
+    );
+  }
 
   if (isNew) return <TransformatorForm key={NEW_ROUTE} />;
 
