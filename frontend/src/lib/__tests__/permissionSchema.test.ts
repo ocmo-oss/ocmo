@@ -3,6 +3,7 @@ import {
   extractPermissionActionEnum,
   FALLBACK_PERMISSION_ACTIONS,
   lockPermissionOps,
+  transformatorPermissionOps,
 } from "../permissionSchema";
 
 const permissionsSchema = {
@@ -40,6 +41,15 @@ describe("permissionSchema", () => {
     expect(FALLBACK_PERMISSION_ACTIONS).toContain("lock:read");
     expect(FALLBACK_PERMISSION_ACTIONS).toContain("lock:write");
     expect(FALLBACK_PERMISSION_ACTIONS).toContain("lock:delete");
+  });
+
+  it("selects transformator permission probes from schema actions", () => {
+    expect(transformatorPermissionOps(FALLBACK_PERMISSION_ACTIONS)).toEqual([
+      "transformator:read",
+      "transformator:write",
+      "transformator:delete",
+    ]);
+    expect(transformatorPermissionOps(["config:read"])).toEqual([]);
   });
 
   it("selects lock permission probes from schema actions", () => {

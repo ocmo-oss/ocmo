@@ -100,7 +100,7 @@ properties:
             match any resource or verb.
           items:
             type: string
-            pattern: ^(config|template|resolver|secret|lock|folder|\*):(read|write|delete|resolve|tag|describe|audit|\*)$
+            pattern: ^(config|template|resolver|secret|lock|folder|transformator|\*):(read|write|delete|resolve|tag|describe|audit|\*)$
             enum:
             - config:read
             - config:write
@@ -129,6 +129,9 @@ properties:
             - lock:read
             - lock:write
             - lock:delete
+            - transformator:read
+            - transformator:write
+            - transformator:delete
             - folder:describe
             - folder:audit
             - config:*
@@ -136,6 +139,7 @@ properties:
             - resolver:*
             - secret:*
             - lock:*
+            - transformator:*
             - '*:read'
             - '*:write'
             - '*:delete'

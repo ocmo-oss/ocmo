@@ -12,7 +12,7 @@ from core.managers.tasks import TaskManager
 from core.managers.webhook import WebhookManager
 from core.tasks.allowlist import OcmoJob
 from core.tasks.broker import OcmoWorker, get_queue, reset_for_tests
-from core.tasks.jobs_builtin import tasks_housekeeping
+from core.tasks.jobs_builtin import run_in_sandbox, tasks_housekeeping
 from core.tasks.registry import ocmo_task
 from core.tasks.serializer import EncryptedJSONSerializer
 from core.tests.task_helpers import echo_task
@@ -97,6 +97,31 @@ class TaskSubsystemTests(TestCase):
     def test_housekeeping_runs(self):
         result = tasks_housekeeping().wait(timeout=5)
         self.assertIsInstance(result, int)
+
+    def test_sandbox_job_carries_transformator_context_and_logical_failure(self):
+        with patch("core.tasks.sandbox.runner.SandboxRunner") as runner_cls:
+            runner_cls.return_value.run_functions.return_value = {
+                "ok": False,
+                "error": "ValueError: nope",
+                "line": 4,
+            }
+            run_in_sandbox.using(
+                job_id="sandbox-inspect",
+                job_meta={
+                    "ocmo_namespace": "prod",
+                    "ocmo_config_path": "apps/api",
+                    "ocmo_transformators": ["upper", "tag"],
+                },
+            )([("upper", "return config"), ("tag", "return config")], [{}], {}, False)
+
+        job = get_queue("sandbox").fetch_job("sandbox-inspect")
+        self.assertEqual(job.meta["ocmo_namespace"], "prod")
+        info = TaskManager()._job_to_info(job)
+        self.assertEqual(
+            (info.namespace, info.config_path, info.transformators, info.status),
+            ("prod", "apps/api", ["upper", "tag"], "failed"),
+        )
+        self.assertIn("nope", info.error_summary or "")
 
     def test_encrypted_serializer_roundtrip(self):
         ser = EncryptedJSONSerializer()

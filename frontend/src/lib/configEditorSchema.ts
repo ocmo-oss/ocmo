@@ -59,6 +59,49 @@ export function filterMetadataSchemaForEditor(
   return { ...ocmoSchema, properties: filtered };
 }
 
+/** Drop `_ocmo` property keys (e.g. when a namespace feature is disabled). */
+export function omitOcmoProperties(
+  ocmoSchema: Record<string, unknown>,
+  omitKeys: string[],
+): Record<string, unknown> {
+  if (omitKeys.length === 0) return ocmoSchema;
+  const properties = ocmoSchema.properties;
+  if (
+    !properties ||
+    typeof properties !== "object" ||
+    Array.isArray(properties)
+  ) {
+    return ocmoSchema;
+  }
+  const props = { ...(properties as Record<string, unknown>) };
+  for (const key of omitKeys) {
+    delete props[key];
+  }
+  return { ...ocmoSchema, properties: props };
+}
+
+/** Offer *names* as completions for the items of `_ocmo.transformators`. */
+export function withTransformatorNames(
+  ocmoSchema: Record<string, unknown>,
+  names: string[],
+): Record<string, unknown> {
+  const properties = ocmoSchema.properties as
+    Record<string, Record<string, unknown>> | undefined;
+  const transformators = properties?.transformators;
+  if (!transformators || names.length === 0) return ocmoSchema;
+
+  return {
+    ...ocmoSchema,
+    properties: {
+      ...properties,
+      transformators: {
+        ...transformators,
+        items: { type: "string", enum: names },
+      },
+    },
+  };
+}
+
 export interface BuildConfigEditorSchemaOptions {
   isJsonSchemaMode?: boolean;
   /** Use *dataSchema* as-is instead of the generic JSON Schema document template. */

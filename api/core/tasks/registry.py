@@ -44,6 +44,10 @@ class TaskSpec:
     on_commit: bool
     namespace_from_owner: str | None
     present: Callable[[tuple, dict], Any] | None
+    present_result: Callable[[Any], Any] | None = None
+    hide_result: bool = False
+    # Seconds a job may wait in the queue before the broker drops it.
+    queue_ttl: int | None = None
 
 
 @dataclass(frozen=True)
@@ -54,12 +58,15 @@ class BoundTask:
     owner: Any = None
     run_after: datetime | timedelta | None = None
     job_id: str | None = None
+    job_meta: dict[str, Any] | None = None
 
     def __call__(self, *args: Any, **kwargs: Any) -> TaskHandle:
         spec = self.spec
         meta = {"ocmo_task_type": spec.task_type}
         if self.owner is not None and spec.namespace_from_owner:
             meta["ocmo_namespace"] = getattr(self.owner, spec.namespace_from_owner).name
+        if self.job_meta:
+            meta.update(self.job_meta)
         job_id = self.job_id or uuid.uuid4().hex
         submit = functools.partial(_submit, spec, job_id, args, kwargs, meta, self.run_after)
         if spec.on_commit:
@@ -81,8 +88,12 @@ class BoundTask:
         timeout: int | None = None,
         result_ttl: int | None = None,
         failure_ttl: int | None = None,
+        queue_ttl: int | None = None,
+        job_meta: dict[str, Any] | None = None,
     ) -> BoundTask:
         spec = self.spec
+        if queue_ttl is not None:
+            spec = replace(spec, queue_ttl=queue_ttl)
         if queue is not None:
             spec = replace(spec, queue=queue)
         if timeout is not None:
@@ -96,6 +107,7 @@ class BoundTask:
             spec=spec,
             run_after=run_after if run_after is not None else self.run_after,
             job_id=job_id if job_id is not None else self.job_id,
+            job_meta=job_meta if job_meta is not None else self.job_meta,
         )
 
 
@@ -143,6 +155,8 @@ def _submit(
         enqueue_kwargs["unique"] = True
     if spec.retry is not None:
         enqueue_kwargs["retry"] = spec.retry
+    if spec.queue_ttl is not None:
+        enqueue_kwargs["ttl"] = spec.queue_ttl
 
     if run_after is None:
         queue.enqueue(spec.name, **enqueue_kwargs)
@@ -164,6 +178,8 @@ def ocmo_task(
     on_commit: bool = True,
     namespace_from_owner: str | None = None,
     present: Callable[[tuple, dict], Any] | None = None,
+    present_result: Callable[[Any], Any] | None = None,
+    hide_result: bool = False,
 ) -> Callable[[Callable[..., Any]], TaskDescriptor]:
     """Register a stateless function as an OCMO task.
 
@@ -189,6 +205,8 @@ def ocmo_task(
             on_commit=on_commit,
             namespace_from_owner=namespace_from_owner,
             present=present,
+            present_result=present_result,
+            hide_result=hide_result,
         )
         register_task(spec)
         return TaskDescriptor(spec=spec)

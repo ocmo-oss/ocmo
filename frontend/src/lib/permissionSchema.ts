@@ -29,6 +29,9 @@ export const FALLBACK_PERMISSION_ACTIONS: readonly string[] = [
   "lock:read",
   "lock:write",
   "lock:delete",
+  "transformator:read",
+  "transformator:write",
+  "transformator:delete",
   "folder:describe",
   "folder:audit",
   "config:*",
@@ -36,6 +39,7 @@ export const FALLBACK_PERMISSION_ACTIONS: readonly string[] = [
   "resolver:*",
   "secret:*",
   "lock:*",
+  "transformator:*",
   "*:read",
   "*:write",
   "*:delete",
@@ -49,6 +53,12 @@ export const FALLBACK_PERMISSION_ACTIONS: readonly string[] = [
 export const PERMISSIONS_POLICY_CONFIG_PATH = "_permissions";
 
 const LOCK_PERMISSION_OPS = ["lock:read", "lock:write", "lock:delete"] as const;
+
+const TRANSFORMATOR_PERMISSION_OPS = [
+  "transformator:read",
+  "transformator:write",
+  "transformator:delete",
+] as const;
 
 export function extractPermissionActionEnum(
   schema: JsonSchemaDocument,
@@ -94,4 +104,11 @@ export function extractPermissionActionEnum(
 export function lockPermissionOps(actions: readonly string[]): string[] {
   const available = new Set(actions);
   return LOCK_PERMISSION_OPS.filter((op) => available.has(op));
+}
+
+export function transformatorPermissionOps(
+  actions: readonly string[],
+): string[] {
+  const available = new Set(actions);
+  return TRANSFORMATOR_PERMISSION_OPS.filter((op) => available.has(op));
 }

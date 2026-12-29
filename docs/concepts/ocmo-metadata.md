@@ -100,6 +100,17 @@ See [Extend](../features/resolving/extend.md) for modes, merge semantics, and ex
 
 ---
 
+### `transformators`
+
+Names of simple [transformators](../features/resolving/transformators.md) to run over this config's data, in order. At most `OCMO_MAX_CONFIG_TRANSFORMATORS` (default 3).
+
+```yaml
+_ocmo:
+  transformators: [fix-names, add-labels]
+```
+
+---
+
 ### `render`
 
 Apply Jinja2 templates to this config's data. The template output becomes the artifact.

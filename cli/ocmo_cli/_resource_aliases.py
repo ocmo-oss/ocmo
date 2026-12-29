@@ -11,6 +11,7 @@ RESOURCE_ALIASES: dict[str, list[str]] = {
     "folder": ["dir", "folders"],
     "item": [],
     "lock": ["locks"],
+    "transformator": ["transformators"],
     "version": ["ver", "versions"],
     "audit": ["events"],
     "globalpermission": ["gp", "globalpermissions"],

@@ -41,3 +41,19 @@ class TaskScanWindowTests(TestCase):
     def test_totals_are_not_capped_by_the_window(self, _inspect):
         self._finished("default")
         self.assertEqual(TaskManager().stats().totals.succeeded, 4)
+
+    def test_stats_namespace_totals_match_scan_window(self, _inspect):
+        for i in range(2):
+            echo_task.using(
+                job_meta={"ocmo_namespace": "ns-b"},
+                result_ttl=100 + i,
+            )("x")
+        for i in range(2):
+            echo_task.using(
+                job_meta={"ocmo_namespace": "ns-a"},
+                result_ttl=200 + i,
+            )("x")
+        overview = TaskManager().stats(namespace="ns-a")
+        self.assertEqual(overview.totals.succeeded, 2)
+        self.assertEqual(overview.namespaces, ["ns-a"])
+        self.assertEqual(len(overview.task_types), 1)

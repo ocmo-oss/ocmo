@@ -117,6 +117,8 @@ python3 -c "import os, base64; print(base64.b64encode(os.urandom(32)).decode())"
 | `OCMO_MAX_RENDER_TEMPLATES` | `50` | Max templates in one render list |
 | `OCMO_MAX_CONFIG_PARAMETERS` | `50` | Max `param_<name>` overrides per resolve request |
 | `OCMO_MAX_PARAMETER_TRANSFORMERS` | `10` | Max chained transformers per parameter |
+| `OCMO_MAX_CONFIG_TRANSFORMATORS` | `3` | Max simple [transformators](../features/resolving/transformators.md) per config |
+| `OCMO_TRANSFORMATOR_WAIT_SECONDS` | `20` | How long a resolve waits for the worker before `503` |
 | `OCMO_MAX_PROPAGATION_TARGETS` | `5` | Max targets in `_ocmo.propagation.targets` |
 
 ### Async tasks (RQ)
@@ -127,10 +129,10 @@ python3 -c "import os, base64; print(base64.b64encode(os.urandom(32)).decode())"
 | `OCMO_TASKS_DEFAULT_TIMEOUT` | `300` | Default RQ job timeout (seconds) |
 | `OCMO_TASKS_RESULT_TTL` | `3600` | Successful job metadata TTL in the broker |
 | `OCMO_TASKS_FAILURE_TTL` | `86400` | Failed/canceled job metadata TTL in the broker |
-| `OCMO_SANDBOX_DIR` | `/opt/ocmo/wasm` | CPython WASI runtime. Included in the production image; elsewhere run `ocmo-api sandbox install` (the dev compose stack uses `/app/.sandbox-wasm`; run `ocmo-api sandbox install --dest /app/.sandbox-wasm` once) |
-| `OCMO_SANDBOX_TIMEOUT_SECONDS` | `10` | Max seconds per sandboxed transformation |
+| `OCMO_SANDBOX_DIR` | `/opt/ocmo/wasm` | CPython WASI runtime. Included in the production image; elsewhere run `ocmo-api sandbox install` (the dev compose worker installs it into `/app/.sandbox-wasm` on first start) |
+| `OCMO_SANDBOX_TIMEOUT_SECONDS` | `10` | Max execution seconds per sandbox job (all transformators of one config) |
 | `OCMO_SANDBOX_MEMORY_MB` | `128` | WASM memory limit |
-| `OCMO_SANDBOX_MAX_OUTPUT_BYTES` | `1048576` | Captured stdout limit from the guest |
+| `OCMO_SANDBOX_MAX_OUTPUT_BYTES` | `1048576` | Guest output limit, per config output |
 
 ### Production server (gunicorn)
 

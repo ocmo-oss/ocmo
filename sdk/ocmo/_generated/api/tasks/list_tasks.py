@@ -17,6 +17,7 @@ def _get_kwargs(
     task_type: None | str | Unset = UNSET,
     namespace: None | str | Unset = UNSET,
     id: None | str | Unset = UNSET,
+    name: None | str | Unset = UNSET,
     enqueued_from: datetime.datetime | None | Unset = UNSET,
     enqueued_to: datetime.datetime | None | Unset = UNSET,
     page: int | Unset = 1,
@@ -51,6 +52,13 @@ def _get_kwargs(
     else:
         json_id = id
     params["id"] = json_id
+
+    json_name: None | str | Unset
+    if isinstance(name, Unset):
+        json_name = UNSET
+    else:
+        json_name = name
+    params["name"] = json_name
 
     json_enqueued_from: None | str | Unset
     if isinstance(enqueued_from, Unset):
@@ -127,6 +135,7 @@ def sync_detailed(
     task_type: None | str | Unset = UNSET,
     namespace: None | str | Unset = UNSET,
     id: None | str | Unset = UNSET,
+    name: None | str | Unset = UNSET,
     enqueued_from: datetime.datetime | None | Unset = UNSET,
     enqueued_to: datetime.datetime | None | Unset = UNSET,
     page: int | Unset = 1,
@@ -134,7 +143,7 @@ def sync_detailed(
 ) -> Response[ErrorSchema | TaskListSchema]:
     """List Tasks
 
-     List background tasks (global administrator only).
+     List background tasks (global administrator, or ``namespace:write`` when ``namespace`` is set).
 
     Filtering and ``total`` cover the newest 500 jobs per queue and state.
 
@@ -143,6 +152,7 @@ def sync_detailed(
         task_type (None | str | Unset):
         namespace (None | str | Unset):
         id (None | str | Unset):
+        name (None | str | Unset): Case-insensitive substring match on the task display name
         enqueued_from (datetime.datetime | None | Unset):
         enqueued_to (datetime.datetime | None | Unset):
         page (int | Unset):  Default: 1.
@@ -161,6 +171,7 @@ def sync_detailed(
         task_type=task_type,
         namespace=namespace,
         id=id,
+        name=name,
         enqueued_from=enqueued_from,
         enqueued_to=enqueued_to,
         page=page,
@@ -181,6 +192,7 @@ def sync(
     task_type: None | str | Unset = UNSET,
     namespace: None | str | Unset = UNSET,
     id: None | str | Unset = UNSET,
+    name: None | str | Unset = UNSET,
     enqueued_from: datetime.datetime | None | Unset = UNSET,
     enqueued_to: datetime.datetime | None | Unset = UNSET,
     page: int | Unset = 1,
@@ -188,7 +200,7 @@ def sync(
 ) -> ErrorSchema | TaskListSchema | None:
     """List Tasks
 
-     List background tasks (global administrator only).
+     List background tasks (global administrator, or ``namespace:write`` when ``namespace`` is set).
 
     Filtering and ``total`` cover the newest 500 jobs per queue and state.
 
@@ -197,6 +209,7 @@ def sync(
         task_type (None | str | Unset):
         namespace (None | str | Unset):
         id (None | str | Unset):
+        name (None | str | Unset): Case-insensitive substring match on the task display name
         enqueued_from (datetime.datetime | None | Unset):
         enqueued_to (datetime.datetime | None | Unset):
         page (int | Unset):  Default: 1.
@@ -216,6 +229,7 @@ def sync(
         task_type=task_type,
         namespace=namespace,
         id=id,
+        name=name,
         enqueued_from=enqueued_from,
         enqueued_to=enqueued_to,
         page=page,
@@ -230,6 +244,7 @@ async def asyncio_detailed(
     task_type: None | str | Unset = UNSET,
     namespace: None | str | Unset = UNSET,
     id: None | str | Unset = UNSET,
+    name: None | str | Unset = UNSET,
     enqueued_from: datetime.datetime | None | Unset = UNSET,
     enqueued_to: datetime.datetime | None | Unset = UNSET,
     page: int | Unset = 1,
@@ -237,7 +252,7 @@ async def asyncio_detailed(
 ) -> Response[ErrorSchema | TaskListSchema]:
     """List Tasks
 
-     List background tasks (global administrator only).
+     List background tasks (global administrator, or ``namespace:write`` when ``namespace`` is set).
 
     Filtering and ``total`` cover the newest 500 jobs per queue and state.
 
@@ -246,6 +261,7 @@ async def asyncio_detailed(
         task_type (None | str | Unset):
         namespace (None | str | Unset):
         id (None | str | Unset):
+        name (None | str | Unset): Case-insensitive substring match on the task display name
         enqueued_from (datetime.datetime | None | Unset):
         enqueued_to (datetime.datetime | None | Unset):
         page (int | Unset):  Default: 1.
@@ -264,6 +280,7 @@ async def asyncio_detailed(
         task_type=task_type,
         namespace=namespace,
         id=id,
+        name=name,
         enqueued_from=enqueued_from,
         enqueued_to=enqueued_to,
         page=page,
@@ -282,6 +299,7 @@ async def asyncio(
     task_type: None | str | Unset = UNSET,
     namespace: None | str | Unset = UNSET,
     id: None | str | Unset = UNSET,
+    name: None | str | Unset = UNSET,
     enqueued_from: datetime.datetime | None | Unset = UNSET,
     enqueued_to: datetime.datetime | None | Unset = UNSET,
     page: int | Unset = 1,
@@ -289,7 +307,7 @@ async def asyncio(
 ) -> ErrorSchema | TaskListSchema | None:
     """List Tasks
 
-     List background tasks (global administrator only).
+     List background tasks (global administrator, or ``namespace:write`` when ``namespace`` is set).
 
     Filtering and ``total`` cover the newest 500 jobs per queue and state.
 
@@ -298,6 +316,7 @@ async def asyncio(
         task_type (None | str | Unset):
         namespace (None | str | Unset):
         id (None | str | Unset):
+        name (None | str | Unset): Case-insensitive substring match on the task display name
         enqueued_from (datetime.datetime | None | Unset):
         enqueued_to (datetime.datetime | None | Unset):
         page (int | Unset):  Default: 1.
@@ -318,6 +337,7 @@ async def asyncio(
             task_type=task_type,
             namespace=namespace,
             id=id,
+            name=name,
             enqueued_from=enqueued_from,
             enqueued_to=enqueued_to,
             page=page,

@@ -3,12 +3,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronLeft,
   ChevronRight,
+  Info,
   RefreshCw,
   RotateCw,
   XCircle,
 } from "lucide-react";
 import { tasksApi, type TaskListParams } from "../api/tasks";
-import type { Task, TaskDetail, TaskStatus } from "../api/types";
+import type {
+  Task,
+  TaskDetail,
+  TaskRetentionInfo,
+  TaskStatus,
+} from "../api/types";
 import { formatUserDateTime } from "../lib/datetime";
 import { Button } from "../components/ui/Button";
 import { Modal } from "../components/ui/Modal";
@@ -21,6 +27,70 @@ import { cn } from "../components/ui/cn";
 import { pushApiError } from "../store/notifications";
 import { showToast } from "../components/ui/Toast";
 import { ApiError } from "../api/client";
+import { Tooltip } from "../components/ui/Tooltip";
+
+function formatRetentionDuration(seconds: number): string {
+  if (seconds >= 86400 && seconds % 86400 === 0) {
+    const days = seconds / 86400;
+    return `${days} day${days === 1 ? "" : "s"}`;
+  }
+  if (seconds >= 3600 && seconds % 3600 === 0) {
+    const hours = seconds / 3600;
+    return `${hours} hour${hours === 1 ? "" : "s"}`;
+  }
+  if (seconds >= 60 && seconds % 60 === 0) {
+    const minutes = seconds / 60;
+    return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  }
+  return `${seconds} seconds`;
+}
+
+function TaskRetentionTooltip({
+  retention,
+}: {
+  retention: TaskRetentionInfo | undefined;
+}) {
+  const defaultResult = retention?.default_result_ttl_seconds ?? 3600;
+  const defaultFailure = retention?.default_failure_ttl_seconds ?? 86400;
+  const transformator = retention?.transformator_result_ttl_seconds ?? 7200;
+  const scanLimit = retention?.scan_limit_per_registry ?? 500;
+  const housekeeping =
+    retention?.housekeeping_schedule ?? "Every 6 hours (UTC)";
+
+  return (
+    <Tooltip
+      side="bottom"
+      align="start"
+      content={
+        <span className="block max-w-xs text-left text-xs leading-relaxed">
+          <strong className="font-semibold">Job retention</strong>
+          <br />
+          Finished tasks are removed from the broker after their result TTL.
+          Most tasks use the server default (
+          {formatRetentionDuration(defaultResult)}). Transformator runs are kept
+          for {formatRetentionDuration(transformator)}.
+          <br />
+          <br />
+          Failed and canceled tasks are kept for{" "}
+          {formatRetentionDuration(defaultFailure)}. Expired registry entries
+          are trimmed {housekeeping.toLowerCase()}.
+          <br />
+          <br />
+          This page lists and filters within the newest {scanLimit} jobs per
+          queue and state.
+        </span>
+      }
+    >
+      <button
+        type="button"
+        className="rounded p-0.5 text-gray-400 hover:bg-slate-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300"
+        aria-label="How long tasks are kept"
+      >
+        <Info className="h-4 w-4" aria-hidden />
+      </button>
+    </Tooltip>
+  );
+}
 
 const STATUS_OPTIONS: Array<{ value: "" | TaskStatus; label: string }> = [
   { value: "", label: "All" },
@@ -110,6 +180,11 @@ function formatJson(value: unknown): string {
   }
 }
 
+function formatTaskResult(value: unknown): string {
+  if (typeof value === "string") return value;
+  return formatJson(value);
+}
+
 function TaskDetailModal({
   taskId,
   summary,
@@ -159,7 +234,7 @@ function TaskDetailModal({
       size="2xl"
       footer={
         <>
-          {task.status === "failed" && (
+          {task.status === "failed" && task.stacktrace && (
             <Button
               variant="secondary"
               size="sm"
@@ -206,12 +281,36 @@ function TaskDetailModal({
             </dt>
             <dd className="mt-0.5">{task.task_type}</dd>
           </div>
+          {task.display_name && (
+            <div>
+              <dt className="text-xs font-medium uppercase text-gray-500">
+                Name
+              </dt>
+              <dd className="mt-0.5">{task.display_name}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-xs font-medium uppercase text-gray-500">
               Namespace
             </dt>
             <dd className="mt-0.5">{task.namespace || "—"}</dd>
           </div>
+          {task.config_path && (
+            <div>
+              <dt className="text-xs font-medium uppercase text-gray-500">
+                Config
+              </dt>
+              <dd className="mt-0.5 font-mono text-xs">{task.config_path}</dd>
+            </div>
+          )}
+          {task.transformators && task.transformators.length > 0 && (
+            <div>
+              <dt className="text-xs font-medium uppercase text-gray-500">
+                Transformators
+              </dt>
+              <dd className="mt-0.5">{task.transformators.join(", ")}</dd>
+            </div>
+          )}
         </div>
         <div>
           <dt className="text-xs font-medium uppercase text-gray-500">ID</dt>
@@ -260,15 +359,15 @@ function TaskDetailModal({
             </dt>
             <dd className="mt-0.5 max-h-48 overflow-auto rounded-md bg-slate-50 p-2 font-mono text-xs dark:bg-gray-800">
               <pre className="whitespace-pre-wrap">
-                {formatJson(task.result)}
+                {formatTaskResult(task.result)}
               </pre>
             </dd>
           </div>
         )}
-        {(task.stacktrace || task.error_summary) && (
+        {task.error_summary && (
           <div>
             <dt className="text-xs font-medium uppercase text-gray-500">
-              Stack trace
+              {task.stacktrace ? "Stack trace" : "Error"}
             </dt>
             <dd className="mt-0.5 max-h-64 overflow-auto whitespace-pre-wrap rounded-md bg-red-50 p-2 font-mono text-xs text-red-900 dark:bg-red-950/40 dark:text-red-200">
               {task.stacktrace || task.error_summary}
@@ -280,13 +379,15 @@ function TaskDetailModal({
   );
 }
 
-export function TasksPage() {
+export function TasksPage({ scopedNamespace }: { scopedNamespace?: string }) {
+  const showNamespaceColumn = !scopedNamespace;
   const qc = useQueryClient();
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState({
     status: "" as "" | TaskStatus,
     task_type: "",
     namespace: "",
+    name: "",
     id: "",
     enqueued_window: "" as EnqueuedWindow,
     enqueued_from_local: "",
@@ -294,17 +395,24 @@ export function TasksPage() {
   });
   const [selected, setSelected] = useState<Task | null>(null);
 
+  const statsQueryKey = useMemo(
+    () => ["tasks", "stats", scopedNamespace ?? "all"] as const,
+    [scopedNamespace],
+  );
+
   const { data: statsData, isLoading: statsLoading } = useQuery({
-    queryKey: ["tasks", "stats"],
-    queryFn: ({ signal }) => tasksApi.stats(signal),
+    queryKey: statsQueryKey,
+    queryFn: ({ signal }) => tasksApi.stats(scopedNamespace, signal),
     refetchInterval: 30_000,
   });
 
   const listParams: TaskListParams = useMemo(() => {
     const p: TaskListParams = { page, page_size: PAGE_SIZE };
+    if (scopedNamespace) p.namespace = scopedNamespace;
     if (filters.status) p.status = filters.status;
     if (filters.task_type) p.task_type = filters.task_type;
-    if (filters.namespace) p.namespace = filters.namespace;
+    if (!scopedNamespace && filters.namespace) p.namespace = filters.namespace;
+    if (filters.name.trim()) p.name = filters.name.trim();
     if (filters.id.trim()) p.id = filters.id.trim();
     if (filters.enqueued_window === "custom") {
       const from = localDateTimeToIso(filters.enqueued_from_local);
@@ -317,7 +425,7 @@ export function TasksPage() {
       if (range.to) p.enqueued_to = range.to;
     }
     return p;
-  }, [filters, page]);
+  }, [filters, page, scopedNamespace]);
 
   const queryKey = useMemo(() => ["tasks", "list", listParams], [listParams]);
 
@@ -344,267 +452,317 @@ export function TasksPage() {
   const namespaceOptions = statsData?.namespaces ?? [];
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
-          Background tasks
-        </h1>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            void refetch();
-            void qc.invalidateQueries({ queryKey: ["tasks", "stats"] });
-          }}
-          disabled={isFetching}
-        >
-          <RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} />
-          Refresh
-        </Button>
-      </div>
+    <div className="flex h-full min-h-0 w-full flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-6xl px-6 py-8">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-gray-100">
+              Background tasks
+              <TaskRetentionTooltip retention={statsData?.retention} />
+            </h1>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                void refetch();
+                void qc.invalidateQueries({ queryKey: statsQueryKey });
+              }}
+              disabled={isFetching}
+            >
+              <RefreshCw
+                className={cn("h-4 w-4", isFetching && "animate-spin")}
+              />
+              Refresh
+            </Button>
+          </div>
 
-      <TaskStatsChart totals={statsData?.totals} isLoading={statsLoading} />
+          <TaskStatsChart totals={statsData?.totals} isLoading={statsLoading} />
 
-      {inspectionUnavailable && (
-        <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
-          Task inspection is not available on this API instance (Valkey worker
-          stack required).
-        </div>
-      )}
+          {inspectionUnavailable && (
+            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100">
+              Task inspection is not available on this API instance (Valkey
+              worker stack required).
+            </div>
+          )}
 
-      {isLoading && (
-        <div className="space-y-2">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full rounded-lg" />
-          ))}
-        </div>
-      )}
+          {isLoading && (
+            <div className="space-y-2">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-12 w-full rounded-lg" />
+              ))}
+            </div>
+          )}
 
-      <QueryAccessGate
-        isLoading={isLoading}
-        isError={isError && !inspectionUnavailable}
-        error={error}
-        hasData={!!data}
-        permissionDeniedMessage="Global administrator access is required to view background tasks."
-        loadingFallback={null}
-      >
-        {data && (
-          <>
-            <div className="overflow-hidden rounded-lg border border-slate-300 dark:border-gray-700">
-              <table className="min-w-full divide-y divide-slate-300 dark:divide-gray-700">
-                <thead className="bg-surface dark:bg-gray-800/50">
-                  <tr>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
-                      Enqueued
-                    </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
-                      Status
-                    </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
-                      Type
-                    </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
-                      Namespace
-                    </th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
-                      ID
-                    </th>
-                  </tr>
-                  <tr className="border-t border-slate-200 dark:border-gray-700">
-                    <th className="px-3 pb-2 pt-1 align-top">
-                      <select
-                        aria-label="Enqueued time"
-                        className={filterInputClass}
-                        value={filters.enqueued_window}
-                        onChange={(e) =>
-                          setFilter(
-                            "enqueued_window",
-                            e.target.value as EnqueuedWindow,
-                          )
-                        }
-                      >
-                        {ENQUEUED_WINDOW_OPTIONS.map((opt) => (
-                          <option key={opt.value || "any"} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                      {filters.enqueued_window === "custom" && (
-                        <div className="mt-1 flex min-w-0 flex-nowrap items-center gap-1">
-                          <input
-                            type="datetime-local"
-                            aria-label="Enqueued from"
-                            className={cn(
-                              filterInputClass,
-                              "mt-0 min-w-0 flex-1",
-                            )}
-                            value={filters.enqueued_from_local}
+          <QueryAccessGate
+            isLoading={isLoading}
+            isError={isError && !inspectionUnavailable}
+            error={error}
+            hasData={!!data}
+            permissionDeniedMessage={
+              scopedNamespace
+                ? "You do not have permission to view background tasks for this namespace."
+                : "Global administrator access is required to view background tasks."
+            }
+            loadingFallback={null}
+          >
+            {data && (
+              <>
+                <div className="overflow-hidden rounded-lg border border-slate-300 dark:border-gray-700">
+                  <table className="min-w-full divide-y divide-slate-300 dark:divide-gray-700">
+                    <thead className="bg-surface dark:bg-gray-800/50">
+                      <tr>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                          Enqueued
+                        </th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                          Status
+                        </th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                          Type
+                        </th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                          Name
+                        </th>
+                        {showNamespaceColumn && (
+                          <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                            Namespace
+                          </th>
+                        )}
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                          ID
+                        </th>
+                      </tr>
+                      <tr className="border-t border-slate-200 dark:border-gray-700">
+                        <th className="px-3 pb-2 pt-1 align-top">
+                          <select
+                            aria-label="Enqueued time"
+                            className={filterInputClass}
+                            value={filters.enqueued_window}
                             onChange={(e) =>
-                              setFilter("enqueued_from_local", e.target.value)
+                              setFilter(
+                                "enqueued_window",
+                                e.target.value as EnqueuedWindow,
+                              )
                             }
-                          />
-                          <span
-                            className="shrink-0 text-[10px] text-gray-400"
-                            aria-hidden
                           >
-                            –
-                          </span>
-                          <input
-                            type="datetime-local"
-                            aria-label="Enqueued to"
-                            className={cn(
-                              filterInputClass,
-                              "mt-0 min-w-0 flex-1",
-                            )}
-                            value={filters.enqueued_to_local}
+                            {ENQUEUED_WINDOW_OPTIONS.map((opt) => (
+                              <option
+                                key={opt.value || "any"}
+                                value={opt.value}
+                              >
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                          {filters.enqueued_window === "custom" && (
+                            <div className="mt-1 flex min-w-0 flex-nowrap items-center gap-1">
+                              <input
+                                type="datetime-local"
+                                aria-label="Enqueued from"
+                                className={cn(
+                                  filterInputClass,
+                                  "mt-0 min-w-0 flex-1",
+                                )}
+                                value={filters.enqueued_from_local}
+                                onChange={(e) =>
+                                  setFilter(
+                                    "enqueued_from_local",
+                                    e.target.value,
+                                  )
+                                }
+                              />
+                              <span
+                                className="shrink-0 text-[10px] text-gray-400"
+                                aria-hidden
+                              >
+                                –
+                              </span>
+                              <input
+                                type="datetime-local"
+                                aria-label="Enqueued to"
+                                className={cn(
+                                  filterInputClass,
+                                  "mt-0 min-w-0 flex-1",
+                                )}
+                                value={filters.enqueued_to_local}
+                                onChange={(e) =>
+                                  setFilter("enqueued_to_local", e.target.value)
+                                }
+                              />
+                            </div>
+                          )}
+                        </th>
+                        <th className="px-3 pb-2 pt-1">
+                          <select
+                            aria-label="Filter status"
+                            className={filterInputClass}
+                            value={filters.status}
                             onChange={(e) =>
-                              setFilter("enqueued_to_local", e.target.value)
+                              setFilter(
+                                "status",
+                                e.target.value as typeof filters.status,
+                              )
                             }
+                          >
+                            {STATUS_OPTIONS.map((opt) => (
+                              <option
+                                key={opt.value || "all"}
+                                value={opt.value}
+                              >
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </th>
+                        <th className="px-3 pb-2 pt-1">
+                          <select
+                            aria-label="Filter task type"
+                            className={filterInputClass}
+                            value={filters.task_type}
+                            onChange={(e) =>
+                              setFilter("task_type", e.target.value)
+                            }
+                          >
+                            <option value="">All types</option>
+                            {taskTypeOptions.map((t) => (
+                              <option key={t} value={t}>
+                                {t}
+                              </option>
+                            ))}
+                          </select>
+                        </th>
+                        <th className="px-3 pb-2 pt-1">
+                          <input
+                            type="text"
+                            placeholder="Filter…"
+                            aria-label="Filter name"
+                            className={filterInputClass}
+                            value={filters.name}
+                            onChange={(e) => setFilter("name", e.target.value)}
                           />
-                        </div>
+                        </th>
+                        {showNamespaceColumn && (
+                          <th className="px-3 pb-2 pt-1">
+                            <select
+                              aria-label="Filter namespace"
+                              className={filterInputClass}
+                              value={filters.namespace}
+                              onChange={(e) =>
+                                setFilter("namespace", e.target.value)
+                              }
+                            >
+                              <option value="">All namespaces</option>
+                              <option value="__none__">(none)</option>
+                              {namespaceOptions.map((ns) => (
+                                <option key={ns} value={ns}>
+                                  {ns}
+                                </option>
+                              ))}
+                            </select>
+                          </th>
+                        )}
+                        <th className="px-3 pb-2 pt-1">
+                          <input
+                            type="text"
+                            placeholder="Filter…"
+                            aria-label="Filter id"
+                            className={filterInputClass}
+                            value={filters.id}
+                            onChange={(e) => setFilter("id", e.target.value)}
+                          />
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 bg-surface-elevated dark:divide-gray-800 dark:bg-gray-900">
+                      {data.items.length === 0 && (
+                        <tr>
+                          <td
+                            colSpan={showNamespaceColumn ? 6 : 5}
+                            className="px-4 py-8 text-center text-sm text-gray-500"
+                          >
+                            No tasks match the current filters
+                          </td>
+                        </tr>
                       )}
-                    </th>
-                    <th className="px-3 pb-2 pt-1">
-                      <select
-                        aria-label="Filter status"
-                        className={filterInputClass}
-                        value={filters.status}
-                        onChange={(e) =>
-                          setFilter(
-                            "status",
-                            e.target.value as typeof filters.status,
-                          )
-                        }
-                      >
-                        {STATUS_OPTIONS.map((opt) => (
-                          <option key={opt.value || "all"} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </th>
-                    <th className="px-3 pb-2 pt-1">
-                      <select
-                        aria-label="Filter task type"
-                        className={filterInputClass}
-                        value={filters.task_type}
-                        onChange={(e) => setFilter("task_type", e.target.value)}
-                      >
-                        <option value="">All types</option>
-                        {taskTypeOptions.map((t) => (
-                          <option key={t} value={t}>
-                            {t}
-                          </option>
-                        ))}
-                      </select>
-                    </th>
-                    <th className="px-3 pb-2 pt-1">
-                      <select
-                        aria-label="Filter namespace"
-                        className={filterInputClass}
-                        value={filters.namespace}
-                        onChange={(e) => setFilter("namespace", e.target.value)}
-                      >
-                        <option value="">All namespaces</option>
-                        <option value="__none__">(none)</option>
-                        {namespaceOptions.map((ns) => (
-                          <option key={ns} value={ns}>
-                            {ns}
-                          </option>
-                        ))}
-                      </select>
-                    </th>
-                    <th className="px-3 pb-2 pt-1">
-                      <input
-                        type="text"
-                        placeholder="Filter…"
-                        aria-label="Filter id"
-                        className={filterInputClass}
-                        value={filters.id}
-                        onChange={(e) => setFilter("id", e.target.value)}
-                      />
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 bg-surface-elevated dark:divide-gray-800 dark:bg-gray-900">
-                  {data.items.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={5}
-                        className="px-4 py-8 text-center text-sm text-gray-500"
-                      >
-                        No tasks match the current filters
-                      </td>
-                    </tr>
-                  )}
-                  {data.items.map((task) => (
-                    <tr
-                      key={task.id}
-                      className="cursor-pointer hover:bg-slate-100 dark:hover:bg-gray-800/50"
-                      onClick={() => setSelected(task)}
+                      {data.items.map((task) => (
+                        <tr
+                          key={task.id}
+                          className="cursor-pointer hover:bg-slate-100 dark:hover:bg-gray-800/50"
+                          onClick={() => setSelected(task)}
+                        >
+                          <td className="px-3 py-2.5 font-mono text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">
+                            {formatTaskDateTime(task.enqueued_at)}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <Badge variant={statusVariant(task.status)}>
+                              {task.status}
+                            </Badge>
+                          </td>
+                          <td className="px-3 py-2.5 text-sm text-gray-800 dark:text-gray-200">
+                            {task.task_type}
+                          </td>
+                          <td className="px-3 py-2.5 text-sm text-gray-800 dark:text-gray-200">
+                            {task.display_name || "—"}
+                          </td>
+                          {showNamespaceColumn && (
+                            <td className="px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400">
+                              {task.namespace || "—"}
+                            </td>
+                          )}
+                          <td className="px-3 py-2.5 font-mono text-[11px] text-gray-500 break-all">
+                            {task.id}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-500">
+                  <span>
+                    {data.total} task{data.total === 1 ? "" : "s"}
+                    {data.total > PAGE_SIZE &&
+                      ` · page ${data.page} of ${totalPages}`}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
                     >
-                      <td className="px-3 py-2.5 font-mono text-xs text-gray-600 dark:text-gray-400 whitespace-nowrap">
-                        {formatTaskDateTime(task.enqueued_at)}
-                      </td>
-                      <td className="px-3 py-2.5">
-                        <Badge variant={statusVariant(task.status)}>
-                          {task.status}
-                        </Badge>
-                      </td>
-                      <td className="px-3 py-2.5 text-sm text-gray-800 dark:text-gray-200">
-                        {task.task_type}
-                      </td>
-                      <td className="px-3 py-2.5 text-sm text-gray-600 dark:text-gray-400">
-                        {task.namespace || "—"}
-                      </td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] text-gray-500 break-all">
-                        {task.id}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-500">
-              <span>
-                {data.total} task{data.total === 1 ? "" : "s"}
-                {data.total > PAGE_SIZE &&
-                  ` · page ${data.page} of ${totalPages}`}
-              </span>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  Previous
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </>
-        )}
-      </QueryAccessGate>
+                      <ChevronLeft className="h-4 w-4" />
+                      Previous
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={page >= totalPages}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </>
+            )}
+          </QueryAccessGate>
 
-      {selected && (
-        <TaskDetailModal
-          taskId={selected.id}
-          summary={selected}
-          onClose={() => setSelected(null)}
-          onCanceled={() => void qc.invalidateQueries({ queryKey: ["tasks"] })}
-          onRetried={() => void qc.invalidateQueries({ queryKey: ["tasks"] })}
-        />
-      )}
+          {selected && (
+            <TaskDetailModal
+              taskId={selected.id}
+              summary={selected}
+              onClose={() => setSelected(null)}
+              onCanceled={() =>
+                void qc.invalidateQueries({ queryKey: ["tasks"] })
+              }
+              onRetried={() =>
+                void qc.invalidateQueries({ queryKey: ["tasks"] })
+              }
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

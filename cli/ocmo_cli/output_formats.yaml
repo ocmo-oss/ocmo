@@ -124,6 +124,14 @@ commands:
     wide:
       fields: "*"
 
+  get transformator:
+    profile: list_wide
+    name_field: name
+    table:
+      fields: [name, type, revision, updated_by, description]
+    wide:
+      fields: "*"
+
   get audit:
     profile: list_wide
     name_field: id
@@ -182,6 +190,9 @@ commands:
     profile: list
     name_field: path
 
+  create transformator:
+    profile: list
+
   # ── Generated: update / delete / move / copy / tag ─────────────────────────
 
   update namespace:
@@ -213,6 +224,9 @@ commands:
     profile: list
     name_field: path
 
+  update transformator:
+    profile: list
+
   delete namespace:
     profile: list
     name_field: namespace
@@ -231,6 +245,9 @@ commands:
   delete lock:
     profile: list
     name_field: path
+
+  delete transformator:
+    profile: list
 
   tag item:
     profile: list_versions

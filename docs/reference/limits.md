@@ -18,6 +18,8 @@ Server-side limits and their controlling environment variables.
 | Max configs in `_ocmo.extend` list | `OCMO_MAX_EXTEND_CONFIGS` | see server | Per config |
 | Max extend recursion depth | `OCMO_MAX_EXTEND_DEPTH` | see server | Transitive extends |
 | Max templates in `_ocmo.render` list | `OCMO_MAX_RENDER_TEMPLATES` | see server | |
+| Max simple transformators per config | `OCMO_MAX_CONFIG_TRANSFORMATORS` | 3 | Global ones are not counted |
+| Transformator body size | — | 64 KiB | |
 | Max propagation targets | `OCMO_MAX_PROPAGATION_TARGETS` | 5 | Per `_ocmo.propagation.targets` |
 
 ## Artifact and caching TTLs

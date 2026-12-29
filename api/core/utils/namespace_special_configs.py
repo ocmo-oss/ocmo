@@ -5,11 +5,11 @@ from __future__ import annotations
 import secrets
 from pathlib import Path
 
+from ..exceptions import NotFound
 from ..managers.secret import SecretManager
 from ..managers.tree import TreeManager
 from ..managers.tree_capabilities import BUILTIN_NAMESPACE_SECRET_PATHS
 from ..models import Namespace
-from ..models.tree import TreeItem
 from .permissions_schema_document import permissions_schema_yaml
 
 _BUILTIN_SCHEMA_DIR = Path(__file__).resolve().parent.parent / "data" / "builtin_schemas"
@@ -64,7 +64,7 @@ def sync_permissions_webhooks_schema_configs(namespace: Namespace) -> list[str]:
         mgr = TreeManager(namespace, schema_path, auth=None)
         try:
             mgr.get_or_raise(["config"])
-        except TreeItem.DoesNotExist:
+        except NotFound:
             mgr.create_item(content, "config")
             updated.append(schema_path)
             continue

@@ -59,6 +59,7 @@ OCMO is a YAML configuration management platform. Configs are stored in versione
     - [Parameters](features/resolving/parameters.md)
     - [Extend](features/resolving/extend.md)
     - [Render (templates)](features/resolving/render.md)
+    - [Transformators](features/resolving/transformators.md)
     - [Cast (output formats)](features/resolving/cast.md)
     - [Output naming](features/resolving/output-naming.md)
     - [Folder resolve](features/resolving/folders.md)

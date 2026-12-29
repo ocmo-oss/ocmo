@@ -289,8 +289,9 @@ class AuthManager:
         if namespace is None:
             return False
 
-        # Lock list probes use resource="" (see LockManager.list_active).
-        if type_ == "lock" and resource in (None, ""):
+        # Lock list probes use resource="" (see LockManager.list_active); the
+        # transformator area is probed the same way.
+        if type_ in ("lock", "transformator") and resource in (None, ""):
             return self.permissions(namespace).check_tree(operation, "", request_ctx)
 
         if not resource:

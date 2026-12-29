@@ -124,6 +124,7 @@ class NamespaceSchema(Schema):
     change_requests_auto_reject_on_new_version: bool
     change_requests_max_open_per_user_per_resource: int
     change_requests_reset_approvals_on_change: bool
+    transformators_enabled: bool
     created_at: datetime
     updated_at: datetime
 
@@ -249,7 +250,7 @@ class ProductVersionSchema(Schema):
     version: str = Field(
         ...,
         description="Deployed package version",
-        examples=["0.10.0"],
+        examples=["0.11.0"],
     )
     license: str = Field(
         ...,
@@ -714,6 +715,41 @@ class LockSchema(Schema):
 class LocksListSchema(Schema):
     locks: list[LockSchema]
     count: int
+
+
+# Transformators
+class TransformatorSummarySchema(Schema):
+    """Transformator without its code."""
+
+    name: str = Field(..., description="Name, unique in the namespace", examples=["fix-encoding"])
+    type: Literal["simple", "global"] = Field(..., description="When the transformator runs", examples=["simple"])
+    description: str = Field("", description="What the transformator does")
+    revision: int = Field(..., ge=1, description="Incremented on every change", examples=[3])
+    updated_by: str = Field("", description="Identity that last saved it")
+    created_at: datetime
+    updated_at: datetime
+
+
+class TransformatorSchema(TransformatorSummarySchema):
+    """Transformator with its code."""
+
+    code: str = Field(..., description="Python body of `def transform(config, context):`")
+
+
+class TransformatorsListSchema(Schema):
+    transformators: list[TransformatorSummarySchema]
+    count: int = Field(..., ge=0, description="Number of transformators the caller can read")
+
+
+class TransformatorTestResultSchema(Schema):
+    """Outcome of a test run."""
+
+    ok: bool = Field(..., description="Whether the transformator returned a config")
+    result: str | None = Field(None, description="Returned config as YAML", examples=["name: API\n"])
+    error: str | None = Field(None, description="Why it failed", examples=["ValueError: replicas must be positive"])
+    line: int | None = Field(None, description="Line of the body that failed", examples=[2])
+    output: str = Field("", description="What the code printed")
+    output_truncated: bool = Field(False, description="Output beyond 64 KiB was dropped")
 
 
 # Global Permissions

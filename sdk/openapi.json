@@ -7021,6 +7021,24 @@
           },
           {
             "in": "query",
+            "name": "name",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive substring match on the task display name",
+              "title": "Name"
+            },
+            "required": false,
+            "description": "Case-insensitive substring match on the task display name"
+          },
+          {
+            "in": "query",
             "name": "enqueued_from",
             "schema": {
               "anyOf": [
@@ -7109,7 +7127,7 @@
             }
           }
         },
-        "description": "List background tasks (global administrator only).\n\nFiltering and ``total`` cover the newest 500 jobs per queue and state.",
+        "description": "List background tasks (global administrator, or ``namespace:write`` when ``namespace`` is set).\n\nFiltering and ``total`` cover the newest 500 jobs per queue and state.",
         "tags": [
           "Tasks"
         ],
@@ -7124,7 +7142,24 @@
       "get": {
         "operationId": "list_task_stats",
         "summary": "Task Stats",
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "namespace",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Namespace"
+            },
+            "required": false
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -7157,7 +7192,7 @@
             }
           }
         },
-        "description": "Task status totals and filter facets (global administrator only).\n\nTotals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue and state.",
+        "description": "Task status totals and filter facets (global administrator, or ``namespace:write`` when ``namespace`` is set).\n\nWithout ``namespace``, totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500\nper queue and state. With ``namespace``, totals and facets cover only matching jobs within that same scan window.",
         "tags": [
           "Tasks"
         ],
@@ -7225,7 +7260,7 @@
             }
           }
         },
-        "description": "Get one background task (global administrator only).",
+        "description": "Get one background task (global administrator, or ``namespace:write`` on the job's namespace).",
         "tags": [
           "Tasks"
         ],
@@ -7303,7 +7338,7 @@
             }
           }
         },
-        "description": "Cancel a queued or running background task (global administrator only).",
+        "description": "Cancel a queued or running task.\n\nGlobal administrator, or ``namespace:write`` on the job's namespace.",
         "tags": [
           "Tasks"
         ],
@@ -7381,10 +7416,432 @@
             }
           }
         },
-        "description": "Re-enqueue a failed background task (global administrator only).",
+        "description": "Re-enqueue a failed background task (global administrator, or ``namespace:write`` on the job's namespace).",
         "tags": [
           "Tasks"
         ],
+        "security": [
+          {
+            "OAuth2AuthorizationCodeBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ns/{namespace}/~transformator/": {
+      "get": {
+        "operationId": "list_transformators",
+        "summary": "List Transformators",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "schema": {
+              "title": "Namespace",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransformatorsListSchema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "description": "List the transformators of the namespace that the caller can read.",
+        "tags": [
+          "Transformator"
+        ],
+        "security": [
+          {
+            "OAuth2AuthorizationCodeBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ns/{namespace}/~transformator/{name}": {
+      "get": {
+        "operationId": "get_transformator",
+        "summary": "Get Transformator",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "schema": {
+              "title": "Namespace",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransformatorSchema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "description": "Get a transformator with its code.",
+        "tags": [
+          "Transformator"
+        ],
+        "security": [
+          {
+            "OAuth2AuthorizationCodeBearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "create_transformator",
+        "summary": "Create Transformator",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "schema": {
+              "title": "Namespace",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransformatorSchema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "description": "Create a transformator. A `global` one takes effect on every resolve immediately.",
+        "tags": [
+          "Transformator"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransformatorPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "OAuth2AuthorizationCodeBearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "replace_transformator",
+        "summary": "Replace Transformator",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "schema": {
+              "title": "Namespace",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransformatorSchema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "description": "Replace a transformator's code and, when given, its type and description.",
+        "tags": [
+          "Transformator"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransformatorUpdatePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "OAuth2AuthorizationCodeBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "delete_transformator",
+        "summary": "Delete Transformator",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "schema": {
+              "title": "Namespace",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "description": "Delete a transformator. Configs that still list it stop resolving.",
+        "tags": [
+          "Transformator"
+        ],
+        "security": [
+          {
+            "OAuth2AuthorizationCodeBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ns/{namespace}/~transformator/{name}/~test/": {
+      "post": {
+        "operationId": "test_transformator",
+        "summary": "Test Transformator",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "schema": {
+              "title": "Namespace",
+              "type": "string"
+            },
+            "required": true
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransformatorTestResultSchema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "description": "Run unsaved code on dummy data. Used by the web UI; `name` need not exist yet.",
+        "tags": [
+          "Transformator"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransformatorTestPayload"
+              }
+            }
+          },
+          "required": true
+        },
         "security": [
           {
             "OAuth2AuthorizationCodeBearer": []
@@ -7529,7 +7986,7 @@
           "version": {
             "description": "Deployed package version",
             "examples": [
-              "0.10.0"
+              "0.11.0"
             ],
             "title": "Version",
             "type": "string"
@@ -8014,6 +8471,10 @@
             "title": "Change Requests Reset Approvals On Change",
             "type": "boolean"
           },
+          "transformators_enabled": {
+            "title": "Transformators Enabled",
+            "type": "boolean"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -8036,6 +8497,7 @@
           "change_requests_auto_reject_on_new_version",
           "change_requests_max_open_per_user_per_resource",
           "change_requests_reset_approvals_on_change",
+          "transformators_enabled",
           "created_at",
           "updated_at"
         ],
@@ -8252,6 +8714,17 @@
               }
             ],
             "title": "Change Requests Reset Approvals On Change"
+          },
+          "transformators_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transformators Enabled"
           }
         },
         "title": "NamespacePatchSchema",
@@ -11206,6 +11679,57 @@
             ],
             "description": "Worker origin metadata when set",
             "title": "Origin"
+          },
+          "config_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config path for transformator sandbox jobs",
+            "examples": [
+              "apps/api/prod"
+            ],
+            "title": "Config Path"
+          },
+          "transformators": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Transformator names run in this sandbox job",
+            "examples": [
+              [
+                "fix-encoding"
+              ]
+            ],
+            "title": "Transformators"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Webhook entry id, transformator name(s), or registered system task name",
+            "examples": [
+              "notify-slack",
+              "fix-encoding"
+            ],
+            "title": "Display Name"
           }
         },
         "required": [
@@ -11214,6 +11738,57 @@
           "status"
         ],
         "title": "TaskSchema",
+        "type": "object"
+      },
+      "TaskRetentionSchema": {
+        "description": "How long job metadata stays in the broker (actual per-job TTLs may differ).",
+        "properties": {
+          "default_result_ttl_seconds": {
+            "description": "Successful jobs use this TTL unless the task overrides it",
+            "examples": [
+              3600
+            ],
+            "title": "Default Result Ttl Seconds",
+            "type": "integer"
+          },
+          "default_failure_ttl_seconds": {
+            "description": "Failed jobs and canceled metadata retention",
+            "examples": [
+              86400
+            ],
+            "title": "Default Failure Ttl Seconds",
+            "type": "integer"
+          },
+          "transformator_result_ttl_seconds": {
+            "default": 7200,
+            "description": "TTL for transformator sandbox jobs",
+            "title": "Transformator Result Ttl Seconds",
+            "type": "integer"
+          },
+          "scan_limit_per_registry": {
+            "description": "Newest jobs per queue/state included in list filters and facets",
+            "examples": [
+              500
+            ],
+            "title": "Scan Limit Per Registry",
+            "type": "integer"
+          },
+          "housekeeping_schedule": {
+            "description": "When expired registry entries are trimmed",
+            "examples": [
+              "Every 6 hours (UTC)"
+            ],
+            "title": "Housekeeping Schedule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "default_result_ttl_seconds",
+          "default_failure_ttl_seconds",
+          "scan_limit_per_registry",
+          "housekeeping_schedule"
+        ],
+        "title": "TaskRetentionSchema",
         "type": "object"
       },
       "TaskStatsSchema": {
@@ -11234,12 +11809,16 @@
             },
             "title": "Namespaces",
             "type": "array"
+          },
+          "retention": {
+            "$ref": "#/components/schemas/TaskRetentionSchema"
           }
         },
         "required": [
           "totals",
           "task_types",
-          "namespaces"
+          "namespaces",
+          "retention"
         ],
         "title": "TaskStatsSchema",
         "type": "object"
@@ -11372,6 +11951,57 @@
             "description": "Worker origin metadata when set",
             "title": "Origin"
           },
+          "config_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Config path for transformator sandbox jobs",
+            "examples": [
+              "apps/api/prod"
+            ],
+            "title": "Config Path"
+          },
+          "transformators": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Transformator names run in this sandbox job",
+            "examples": [
+              [
+                "fix-encoding"
+              ]
+            ],
+            "title": "Transformators"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Webhook entry id, transformator name(s), or registered system task name",
+            "examples": [
+              "notify-slack",
+              "fix-encoding"
+            ],
+            "title": "Display Name"
+          },
           "parameters": {
             "description": "Task inputs (secrets redacted)",
             "title": "Parameters"
@@ -11399,6 +12029,377 @@
           "status"
         ],
         "title": "TaskDetailSchema",
+        "type": "object"
+      },
+      "TransformatorSummarySchema": {
+        "description": "Transformator without its code.",
+        "properties": {
+          "name": {
+            "description": "Name, unique in the namespace",
+            "examples": [
+              "fix-encoding"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "description": "When the transformator runs",
+            "enum": [
+              "simple",
+              "global"
+            ],
+            "examples": [
+              "simple"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "What the transformator does",
+            "title": "Description",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Incremented on every change",
+            "examples": [
+              3
+            ],
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "updated_by": {
+            "default": "",
+            "description": "Identity that last saved it",
+            "title": "Updated By",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "revision",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TransformatorSummarySchema",
+        "type": "object"
+      },
+      "TransformatorsListSchema": {
+        "properties": {
+          "transformators": {
+            "items": {
+              "$ref": "#/components/schemas/TransformatorSummarySchema"
+            },
+            "title": "Transformators",
+            "type": "array"
+          },
+          "count": {
+            "description": "Number of transformators the caller can read",
+            "minimum": 0,
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "transformators",
+          "count"
+        ],
+        "title": "TransformatorsListSchema",
+        "type": "object"
+      },
+      "TransformatorSchema": {
+        "description": "Transformator with its code.",
+        "properties": {
+          "name": {
+            "description": "Name, unique in the namespace",
+            "examples": [
+              "fix-encoding"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "description": "When the transformator runs",
+            "enum": [
+              "simple",
+              "global"
+            ],
+            "examples": [
+              "simple"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "What the transformator does",
+            "title": "Description",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Incremented on every change",
+            "examples": [
+              3
+            ],
+            "minimum": 1,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "updated_by": {
+            "default": "",
+            "description": "Identity that last saved it",
+            "title": "Updated By",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "code": {
+            "description": "Python body of `def transform(config, context):`",
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "revision",
+          "created_at",
+          "updated_at",
+          "code"
+        ],
+        "title": "TransformatorSchema",
+        "type": "object"
+      },
+      "TransformatorPayload": {
+        "additionalProperties": false,
+        "description": "Body for creating or replacing a transformator.",
+        "properties": {
+          "type": {
+            "default": "simple",
+            "description": "`simple` runs only for configs that list it in `_ocmo.transformators`; `global` runs on every config resolved in the namespace",
+            "enum": [
+              "simple",
+              "global"
+            ],
+            "examples": [
+              "simple"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "What the transformator does",
+            "examples": [
+              "Normalize the encoding name"
+            ],
+            "maxLength": 4096,
+            "title": "Description",
+            "type": "string"
+          },
+          "code": {
+            "description": "Python body of `def transform(config, context):`, without the header. Must `return` the config or `raise` an exception.",
+            "examples": [
+              "config['encoding'] = 'UTF-8'\nreturn config\n"
+            ],
+            "maxLength": 65536,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "TransformatorPayload",
+        "type": "object"
+      },
+      "TransformatorUpdatePayload": {
+        "additionalProperties": false,
+        "description": "Body for replacing a transformator's code; omitted fields keep their current value.",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "simple",
+                  "global"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New type; omit to keep the current one",
+            "examples": [
+              "global"
+            ],
+            "title": "Type"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New description; omit to keep the current one",
+            "examples": [
+              "Normalize the encoding name"
+            ],
+            "title": "Description"
+          },
+          "code": {
+            "description": "Python body of `def transform(config, context):`, without the header. Must `return` the config or `raise` an exception.",
+            "examples": [
+              "config['encoding'] = 'UTF-8'\nreturn config\n"
+            ],
+            "maxLength": 65536,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "TransformatorUpdatePayload",
+        "type": "object"
+      },
+      "TransformatorTestResultSchema": {
+        "description": "Outcome of a test run.",
+        "properties": {
+          "ok": {
+            "description": "Whether the transformator returned a config",
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Returned config as YAML",
+            "examples": [
+              "name: API\n"
+            ],
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed",
+            "examples": [
+              "ValueError: replicas must be positive"
+            ],
+            "title": "Error"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Line of the body that failed",
+            "examples": [
+              2
+            ],
+            "title": "Line"
+          },
+          "output": {
+            "default": "",
+            "description": "What the code printed",
+            "title": "Output",
+            "type": "string"
+          },
+          "output_truncated": {
+            "default": false,
+            "description": "Output beyond 64 KiB was dropped",
+            "title": "Output Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "TransformatorTestResultSchema",
+        "type": "object"
+      },
+      "TransformatorTestPayload": {
+        "additionalProperties": false,
+        "description": "Unsaved transformator code and the dummy data to run it on.",
+        "properties": {
+          "code": {
+            "description": "Python body of `def transform(config, context):`, without the header",
+            "examples": [
+              "print(config)\nreturn config"
+            ],
+            "maxLength": 65536,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "config": {
+            "description": "YAML passed as `config`; a `_ocmo` block is removed, as during a resolve",
+            "examples": [
+              "name: api\nreplicas: 2\n"
+            ],
+            "minLength": 1,
+            "title": "Config",
+            "type": "string"
+          },
+          "context": {
+            "default": "",
+            "description": "Optional YAML with `config` (`path`, `version`, `tag`), `parameters` and `metadata`; the rest of the context is filled in",
+            "examples": [
+              "config:\n  path: apps/api/prod\nparameters:\n  env: prod\n"
+            ],
+            "title": "Context",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "config"
+        ],
+        "title": "TransformatorTestPayload",
         "type": "object"
       },
       "ConfigCreatedWebhook": {

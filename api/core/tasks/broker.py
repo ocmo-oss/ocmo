@@ -11,7 +11,7 @@ from redis import Redis
 from redis.backoff import NoBackoff
 from redis.retry import Retry
 from rq import Queue
-from rq.worker import Worker
+from rq.worker import Worker, WorkerStatus
 
 from .allowlist import OcmoJob
 from .serializer import EncryptedJSONSerializer
@@ -25,9 +25,21 @@ _QUEUES: dict[str, Queue] = {}
 
 
 class OcmoWorker(Worker):
-    """Forking worker that drops DB connections before running jobs."""
+    """RQ worker that drops DB connections before running jobs."""
 
     job_class = OcmoJob
+
+    def execute_job(self, job, queue):  # noqa: ANN001
+        """Run ``sandbox`` jobs in this process; fork for everything else.
+
+        A forked job pays the wasmtime import and first-run setup every time, and wasmtime cannot
+        be warmed up before forking. The WASM guest is already isolated from the worker.
+        """
+        if queue.name != "sandbox":
+            return super().execute_job(job, queue)
+        execution = self.prepare_execution(job)
+        self.perform_job(job, queue, execution)
+        self.set_state(WorkerStatus.IDLE)
 
     def perform_job(self, job, queue, execution):  # noqa: ANN001
         connections.close_all()

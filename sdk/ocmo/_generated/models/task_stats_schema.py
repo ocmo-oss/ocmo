@@ -7,6 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
+    from ..models.task_retention_schema import TaskRetentionSchema
     from ..models.task_status_totals_schema import TaskStatusTotalsSchema
 
 
@@ -20,11 +21,13 @@ class TaskStatsSchema:
         totals (TaskStatusTotalsSchema):
         task_types (list[str]):
         namespaces (list[str]):
+        retention (TaskRetentionSchema): How long job metadata stays in the broker (actual per-job TTLs may differ).
     """
 
     totals: TaskStatusTotalsSchema
     task_types: list[str]
     namespaces: list[str]
+    retention: TaskRetentionSchema
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -34,6 +37,8 @@ class TaskStatsSchema:
 
         namespaces = self.namespaces
 
+        retention = self.retention.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -41,6 +46,7 @@ class TaskStatsSchema:
                 "totals": totals,
                 "task_types": task_types,
                 "namespaces": namespaces,
+                "retention": retention,
             }
         )
 
@@ -48,6 +54,7 @@ class TaskStatsSchema:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.task_retention_schema import TaskRetentionSchema  # noqa: PLC0415
         from ..models.task_status_totals_schema import TaskStatusTotalsSchema  # noqa: PLC0415
 
         d = dict(src_dict)
@@ -57,10 +64,13 @@ class TaskStatsSchema:
 
         namespaces = cast(list[str], d.pop("namespaces"))
 
+        retention = TaskRetentionSchema.from_dict(d.pop("retention"))
+
         task_stats_schema = cls(
             totals=totals,
             task_types=task_types,
             namespaces=namespaces,
+            retention=retention,
         )
 
         task_stats_schema.additional_properties = d

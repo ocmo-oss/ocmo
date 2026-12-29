@@ -4,13 +4,22 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from django.conf import settings
 from ninja import Query, Router
 
 from ..managers.auth import AuthManager
-from ..managers.tasks import STATUS_CHOICES, TaskManager
+from ..managers.tasks import SCAN_LIMIT_PER_REGISTRY, STATUS_CHOICES, TaskManager
 from ..operation_ids import CANCEL_TASK, GET_TASK, LIST_TASK_STATS, LIST_TASKS, RETRY_TASK
 from ..schemas import ErrorSchema, InfoSchema
-from ..schemas.tasks import TaskDetailSchema, TaskListSchema, TaskSchema, TaskStatsSchema, TaskStatusTotalsSchema
+from ..schemas.tasks import (
+    TaskDetailSchema,
+    TaskListSchema,
+    TaskRetentionSchema,
+    TaskSchema,
+    TaskStatsSchema,
+    TaskStatusTotalsSchema,
+)
+from ..tasks.cron import TASKS_HOUSEKEEPING_SCHEDULE_LABEL
 
 router = Router()
 
@@ -27,12 +36,17 @@ def list_tasks(
     task_type: str | None = None,
     namespace: str | None = None,
     task_id: str | None = Query(None, alias="id"),
+    display_name: str | None = Query(
+        None,
+        alias="name",
+        description="Case-insensitive substring match on the task display name",
+    ),
     enqueued_from: datetime | None = None,
     enqueued_to: datetime | None = None,
     page: int = Query(1, ge=1),
     page_size: int = Query(50, ge=1, le=100),
 ):
-    """List background tasks (global administrator only).
+    """List background tasks (global administrator, or ``namespace:write`` when ``namespace`` is set).
 
     Filtering and ``total`` cover the newest 500 jobs per queue and state.
     """
@@ -44,6 +58,7 @@ def list_tasks(
         task_type=task_type,
         namespace=namespace,
         task_id=task_id,
+        display_name=display_name,
         enqueued_from=enqueued_from,
         enqueued_to=enqueued_to,
         page=page,
@@ -63,13 +78,14 @@ def list_tasks(
     tags=["Tasks"],
     operation_id=LIST_TASK_STATS,
 )
-def task_stats(request):
-    """Task status totals and filter facets (global administrator only).
+def task_stats(request, namespace: str | None = None):
+    """Task status totals and filter facets (global administrator, or ``namespace:write`` when ``namespace`` is set).
 
-    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue and state.
+    Without ``namespace``, totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500
+    per queue and state. With ``namespace``, totals and facets cover only matching jobs within that same scan window.
     """
     auth = AuthManager.from_request(request)
-    overview = TaskManager(auth=auth).stats()
+    overview = TaskManager(auth=auth).stats(namespace=namespace)
     return TaskStatsSchema(
         totals=TaskStatusTotalsSchema(
             in_queue=overview.totals.in_queue,
@@ -79,6 +95,13 @@ def task_stats(request):
         ),
         task_types=overview.task_types,
         namespaces=overview.namespaces,
+        retention=TaskRetentionSchema(
+            default_result_ttl_seconds=int(getattr(settings, "OCMO_TASKS_RESULT_TTL", 3600)),
+            default_failure_ttl_seconds=int(getattr(settings, "OCMO_TASKS_FAILURE_TTL", 86400)),
+            transformator_result_ttl_seconds=7200,
+            scan_limit_per_registry=SCAN_LIMIT_PER_REGISTRY,
+            housekeeping_schedule=TASKS_HOUSEKEEPING_SCHEDULE_LABEL,
+        ),
     )
 
 
@@ -89,7 +112,7 @@ def task_stats(request):
     operation_id=GET_TASK,
 )
 def get_task(request, task_id: str):
-    """Get one background task (global administrator only)."""
+    """Get one background task (global administrator, or ``namespace:write`` on the job's namespace)."""
     auth = AuthManager.from_request(request)
     detail = TaskManager(auth=auth).get(task_id)
     return TaskDetailSchema.model_validate(detail, from_attributes=True)
@@ -102,7 +125,10 @@ def get_task(request, task_id: str):
     operation_id=CANCEL_TASK,
 )
 def cancel_task(request, task_id: str):
-    """Cancel a queued or running background task (global administrator only)."""
+    """Cancel a queued or running task.
+
+    Global administrator, or ``namespace:write`` on the job's namespace.
+    """
     auth = AuthManager.from_request(request)
     TaskManager(auth=auth).cancel(task_id)
     return 204, {"details": f"Task {task_id} canceled"}
@@ -115,7 +141,7 @@ def cancel_task(request, task_id: str):
     operation_id=RETRY_TASK,
 )
 def retry_task(request, task_id: str):
-    """Re-enqueue a failed background task (global administrator only)."""
+    """Re-enqueue a failed background task (global administrator, or ``namespace:write`` on the job's namespace)."""
     auth = AuthManager.from_request(request)
     detail = TaskManager(auth=auth).retry(task_id)
     return TaskDetailSchema.model_validate(detail, from_attributes=True)

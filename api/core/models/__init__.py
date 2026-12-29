@@ -7,4 +7,5 @@ from .lock import TreeLock
 from .namespace import Namespace
 from .resolver import Resolver
 from .secret import Secret, SecretVersion
+from .transformator import Transformator
 from .tree import TreeItem

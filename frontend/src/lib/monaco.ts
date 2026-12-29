@@ -11,6 +11,10 @@
 import { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 import {
+  conf as pythonConf,
+  language as pythonLanguage,
+} from "monaco-editor/languages/definitions/python/python.js";
+import {
   conf as yamlConf,
   language as yamlLanguage,
 } from "monaco-editor/languages/definitions/yaml/yaml.js";
@@ -25,6 +29,9 @@ import "./monacoSuggest.css";
 // pre-bundles into node_modules/.vite/deps and can 504 as "Outdated Optimize Dep".
 monaco.languages.setMonarchTokensProvider("yaml", yamlLanguage);
 monaco.languages.setLanguageConfiguration("yaml", yamlConf);
+// Same for Python (transformator editor).
+monaco.languages.setMonarchTokensProvider("python", pythonLanguage);
+monaco.languages.setLanguageConfiguration("python", pythonConf);
 
 monaco.languages.register({
   id: "jinja2",

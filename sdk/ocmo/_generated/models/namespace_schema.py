@@ -24,6 +24,7 @@ class NamespaceSchema:
         change_requests_auto_reject_on_new_version (bool):
         change_requests_max_open_per_user_per_resource (int):
         change_requests_reset_approvals_on_change (bool):
+        transformators_enabled (bool):
         created_at (datetime.datetime):
         updated_at (datetime.datetime):
     """
@@ -38,6 +39,7 @@ class NamespaceSchema:
     change_requests_auto_reject_on_new_version: bool
     change_requests_max_open_per_user_per_resource: int
     change_requests_reset_approvals_on_change: bool
+    transformators_enabled: bool
     created_at: datetime.datetime
     updated_at: datetime.datetime
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -63,6 +65,8 @@ class NamespaceSchema:
 
         change_requests_reset_approvals_on_change = self.change_requests_reset_approvals_on_change
 
+        transformators_enabled = self.transformators_enabled
+
         created_at = self.created_at.isoformat()
 
         updated_at = self.updated_at.isoformat()
@@ -81,6 +85,7 @@ class NamespaceSchema:
                 "change_requests_auto_reject_on_new_version": change_requests_auto_reject_on_new_version,
                 "change_requests_max_open_per_user_per_resource": change_requests_max_open_per_user_per_resource,
                 "change_requests_reset_approvals_on_change": change_requests_reset_approvals_on_change,
+                "transformators_enabled": transformators_enabled,
                 "created_at": created_at,
                 "updated_at": updated_at,
             }
@@ -111,6 +116,8 @@ class NamespaceSchema:
 
         change_requests_reset_approvals_on_change = d.pop("change_requests_reset_approvals_on_change")
 
+        transformators_enabled = d.pop("transformators_enabled")
+
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
@@ -126,6 +133,7 @@ class NamespaceSchema:
             change_requests_auto_reject_on_new_version=change_requests_auto_reject_on_new_version,
             change_requests_max_open_per_user_per_resource=change_requests_max_open_per_user_per_resource,
             change_requests_reset_approvals_on_change=change_requests_reset_approvals_on_change,
+            transformators_enabled=transformators_enabled,
             created_at=created_at,
             updated_at=updated_at,
         )

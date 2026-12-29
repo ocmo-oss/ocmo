@@ -21,6 +21,7 @@ def _namespace_item(name: str, *, item_id: int) -> dict:
         "webhooks_tag": "main",
         "git_sync_tag": "main",
         "change_requests_enabled": False,
+        "transformators_enabled": False,
         "change_requests_required_approvals": 1,
         "change_requests_auto_reject_on_new_version": True,
         "change_requests_max_open_per_user_per_resource": 1,

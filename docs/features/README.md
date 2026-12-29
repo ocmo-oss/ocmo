@@ -19,6 +19,7 @@ Each page describes one OCMO feature: what it is, how it behaves, and how to use
 | [Parameters](resolving/parameters.md) | `{!name}` placeholders: projected, dynamic, secret |
 | [Extend](resolving/extend.md) | Deep-merge other configs into this one |
 | [Render](resolving/render.md) | Apply Jinja2 templates to config data |
+| [Transformators](resolving/transformators.md) | Python functions that fix or validate config data during resolve |
 | [Cast](resolving/cast.md) | Output format: yaml, json, env, hcl, raw |
 | [Output naming](resolving/output-naming.md) | Override the artifact filename via `_ocmo.name` |
 | [Folder resolve](resolving/folders.md) | Resolve multiple configs in one call |

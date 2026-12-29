@@ -71,7 +71,8 @@ def prepare_kwargs(operation_id: str, kwargs: dict[str, Any]) -> dict[str, Any]:
     explicit_body = out.pop("body", UNSET)
     if not _is_unset(explicit_body):
         if isinstance(explicit_body, dict):
-            out["body"] = _build_body_payload(module, class_name, explicit_body)
+            wire = {name.removesuffix("_"): value for name, value in explicit_body.items()}
+            out["body"] = _build_body_payload(module, class_name, wire)
         else:
             out["body"] = explicit_body
         for field_name in field_names:
@@ -81,7 +82,8 @@ def prepare_kwargs(operation_id: str, kwargs: dict[str, Any]) -> dict[str, Any]:
     body_kwargs: dict[str, Any] = {}
     for name in field_names:
         if name in out:
-            body_kwargs[name] = out.pop(name)
+            # ``from_dict`` takes wire names: ``type_`` is sent as ``type``.
+            body_kwargs[name.removesuffix("_")] = out.pop(name)
 
     if body_kwargs:
         out["body"] = _build_body_payload(module, class_name, body_kwargs)

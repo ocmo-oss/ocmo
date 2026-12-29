@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildConfigEditorSchema,
   filterMetadataSchemaForEditor,
+  omitOcmoProperties,
 } from "../configEditorSchema";
 
 const mockOcmoSchema = {
@@ -15,6 +16,21 @@ const mockOcmoSchema = {
     },
   },
 };
+
+describe("omitOcmoProperties", () => {
+  it("removes listed keys from _ocmo properties", () => {
+    const schema = {
+      properties: {
+        extend: { type: "object" },
+        transformators: { type: "array" },
+      },
+    };
+    const out = omitOcmoProperties(schema, ["transformators"]);
+    const props = out.properties as Record<string, unknown>;
+    expect(props.extend).toBeDefined();
+    expect(props.transformators).toBeUndefined();
+  });
+});
 
 describe("filterMetadataSchemaForEditor", () => {
   it("keeps is_json_schema in normal config mode", () => {

@@ -208,6 +208,10 @@ OCMO_MAX_CONFIG_RESOLVE_DEPTH = int(os.environ.get("OCMO_MAX_CONFIG_RESOLVE_DEPT
 OCMO_MAX_EXTEND_CONFIGS = int(os.environ.get("OCMO_MAX_EXTEND_CONFIGS", "50"))
 OCMO_MAX_RENDER_TEMPLATES = int(os.environ.get("OCMO_MAX_RENDER_TEMPLATES", "50"))
 OCMO_MAX_CONFIG_PARAMETERS = int(os.environ.get("OCMO_MAX_CONFIG_PARAMETERS", "50"))
+# Simple transformators one config may list; global ones are not counted.
+OCMO_MAX_CONFIG_TRANSFORMATORS = int(os.environ.get("OCMO_MAX_CONFIG_TRANSFORMATORS", "3"))
+# How long a resolve waits for the sandbox worker before it fails with 503.
+OCMO_TRANSFORMATOR_WAIT_SECONDS = int(os.environ.get("OCMO_TRANSFORMATOR_WAIT_SECONDS", "20"))
 OCMO_MAX_PARAMETER_TRANSFORMERS = int(os.environ.get("OCMO_MAX_PARAMETER_TRANSFORMERS", "10"))
 OCMO_MAX_PROPAGATION_TARGETS = int(os.environ.get("OCMO_MAX_PROPAGATION_TARGETS", "5"))
 OCMO_WEBHOOKS_CACHE_SIZE = int(os.environ.get("OCMO_WEBHOOKS_CACHE_SIZE", "256"))

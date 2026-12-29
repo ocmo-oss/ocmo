@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { namespacesApi } from "../api/namespaces";
@@ -14,6 +14,12 @@ import { showToast } from "../components/ui/Toast";
 import { formatUserDateTime } from "../lib/datetime";
 import { useDefaultNamespace } from "../store/defaultNamespace";
 import { cn } from "../components/ui/cn";
+import { ChevronRight } from "lucide-react";
+
+const SECTION_TITLE_CLASS =
+  "text-sm font-medium leading-tight text-gray-700 dark:text-gray-300";
+const FIELD_LABEL_CLASS =
+  "text-xs font-medium leading-tight text-gray-600 dark:text-gray-400";
 
 function configDescriptionLink(
   namespace: string,
@@ -60,6 +66,7 @@ export function NamespaceSettingsPage() {
   const [crAutoReject, setCrAutoReject] = useState(true);
   const [crMaxOpen, setCrMaxOpen] = useState(1);
   const [crResetApprovals, setCrResetApprovals] = useState(true);
+  const [transformatorsEnabled, setTransformatorsEnabled] = useState(false);
 
   useEffect(() => {
     if (data) {
@@ -74,6 +81,7 @@ export function NamespaceSettingsPage() {
       setCrResetApprovals(
         data.change_requests_reset_approvals_on_change ?? true,
       );
+      setTransformatorsEnabled(data.transformators_enabled ?? false);
     }
   }, [data]);
 
@@ -89,6 +97,7 @@ export function NamespaceSettingsPage() {
         change_requests_auto_reject_on_new_version: crAutoReject,
         change_requests_max_open_per_user_per_resource: crMaxOpen,
         change_requests_reset_approvals_on_change: crResetApprovals,
+        transformators_enabled: transformatorsEnabled,
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["namespace", namespace] });
@@ -97,6 +106,37 @@ export function NamespaceSettingsPage() {
     },
     onError: (e: Error) => pushApiError("Failed to save settings", e),
   });
+
+  const isDirty = useMemo(() => {
+    if (!data) return false;
+    return (
+      description !== (data.description ?? "") ||
+      permTag !== data.permissions_tag ||
+      webhookTag !== data.webhooks_tag ||
+      gitSyncTag !== data.git_sync_tag ||
+      crEnabled !== (data.change_requests_enabled ?? false) ||
+      crRequiredApprovals !== (data.change_requests_required_approvals ?? 1) ||
+      crAutoReject !==
+        (data.change_requests_auto_reject_on_new_version ?? true) ||
+      crMaxOpen !==
+        (data.change_requests_max_open_per_user_per_resource ?? 1) ||
+      crResetApprovals !==
+        (data.change_requests_reset_approvals_on_change ?? true) ||
+      transformatorsEnabled !== (data.transformators_enabled ?? false)
+    );
+  }, [
+    data,
+    description,
+    permTag,
+    webhookTag,
+    gitSyncTag,
+    crEnabled,
+    crRequiredApprovals,
+    crAutoReject,
+    crMaxOpen,
+    crResetApprovals,
+    transformatorsEnabled,
+  ]);
 
   const readOnly = !nsPermissions.canWrite;
 
@@ -140,60 +180,80 @@ export function NamespaceSettingsPage() {
             >
               <Input
                 label="Description"
+                labelClassName={FIELD_LABEL_CLASS}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="py-1"
+                className="py-1 text-xs"
               />
 
-              <div className="space-y-3">
-                <NamespaceConfigTagField
-                  namespace={namespace!}
-                  path="_permissions"
-                  label="Permissions config"
-                  description={configDescriptionLink(
-                    namespace!,
-                    "_permissions",
-                    "used to evaluate access policies",
-                  )}
-                  value={permTag}
-                  onChange={setPermTag}
-                />
+              <details className="group rounded-md border border-slate-300 dark:border-gray-700">
+                <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 marker:content-none [&::-webkit-details-marker]:hidden">
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-open:rotate-90"
+                    aria-hidden
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className={SECTION_TITLE_CLASS}>Versions pin</p>
+                    <p className="text-[11px] leading-snug text-gray-400">
+                      Which config versions the namespace uses for permissions,
+                      webhooks, and Git sync.
+                    </p>
+                  </div>
+                </summary>
+                <div className="space-y-3 border-t border-slate-200 px-3 pb-3 pt-3 dark:border-gray-700">
+                  <NamespaceConfigTagField
+                    namespace={namespace!}
+                    path="_permissions"
+                    label="Permissions config"
+                    description={configDescriptionLink(
+                      namespace!,
+                      "_permissions",
+                      "used to evaluate access policies",
+                    )}
+                    value={permTag}
+                    onChange={setPermTag}
+                  />
 
-                <NamespaceConfigTagField
-                  namespace={namespace!}
-                  path="_webhooks"
-                  label="Webhooks config"
-                  description={configDescriptionLink(
-                    namespace!,
-                    "_webhooks",
-                    "used for webhook delivery configuration",
-                  )}
-                  value={webhookTag}
-                  onChange={setWebhookTag}
-                />
+                  <NamespaceConfigTagField
+                    namespace={namespace!}
+                    path="_webhooks"
+                    label="Webhooks config"
+                    description={configDescriptionLink(
+                      namespace!,
+                      "_webhooks",
+                      "used for webhook delivery configuration",
+                    )}
+                    value={webhookTag}
+                    onChange={setWebhookTag}
+                  />
 
-                <NamespaceConfigTagField
-                  namespace={namespace!}
-                  path="_git_sync"
-                  label="Git sync config"
-                  description={configDescriptionLink(
-                    namespace!,
-                    "_git_sync",
-                    "used for Git synchronization configuration",
-                  )}
-                  value={gitSyncTag}
-                  onChange={setGitSyncTag}
-                />
-              </div>
+                  <NamespaceConfigTagField
+                    namespace={namespace!}
+                    path="_git_sync"
+                    label="Git sync config"
+                    description={configDescriptionLink(
+                      namespace!,
+                      "_git_sync",
+                      "used for Git synchronization configuration",
+                    )}
+                    value={gitSyncTag}
+                    onChange={setGitSyncTag}
+                  />
+
+                  <div className="rounded-md border border-dashed p-2.5 text-[11px] leading-snug text-gray-400 dark:border-gray-600">
+                    <strong>Note:</strong> The active tag cannot be deleted
+                    while selected. To delete a tag, first point the namespace
+                    to a different version here.
+                  </div>
+                </div>
+              </details>
 
               <section
                 aria-labelledby="namespace-cr-settings"
                 className="space-y-3 rounded-md border border-slate-300 p-3 dark:border-gray-700"
               >
                 <div id="namespace-cr-settings">
-                  <p className="text-sm font-medium leading-tight text-gray-700 dark:text-gray-300">
-                    Change requests
-                  </p>
+                  <p className={SECTION_TITLE_CLASS}>Change requests</p>
                   <p className="text-[11px] leading-snug text-gray-400">
                     Propose changes on configs, templates, and secrets before
                     publishing a new version.
@@ -225,6 +285,7 @@ export function NamespaceSettingsPage() {
                     </p>
                     <Input
                       label="Required approvals"
+                      labelClassName={FIELD_LABEL_CLASS}
                       type="number"
                       min={0}
                       max={100}
@@ -232,10 +293,11 @@ export function NamespaceSettingsPage() {
                       onChange={(e) =>
                         setCrRequiredApprovals(Number(e.target.value) || 0)
                       }
-                      className="py-1"
+                      className="py-1 text-xs"
                     />
                     <Input
                       label="Max open change requests per user per resource"
+                      labelClassName={FIELD_LABEL_CLASS}
                       type="number"
                       min={1}
                       max={100}
@@ -243,7 +305,7 @@ export function NamespaceSettingsPage() {
                       onChange={(e) =>
                         setCrMaxOpen(Number(e.target.value) || 1)
                       }
-                      className="py-1"
+                      className="py-1 text-xs"
                     />
                     <label className="flex cursor-pointer items-start gap-2">
                       <input
@@ -282,39 +344,77 @@ export function NamespaceSettingsPage() {
                   </div>
                 )}
               </section>
+
+              <section
+                aria-labelledby="namespace-transformator-settings"
+                className="space-y-3 rounded-md border border-slate-300 p-3 dark:border-gray-700"
+              >
+                <div id="namespace-transformator-settings">
+                  <p className={SECTION_TITLE_CLASS}>Transformators</p>
+                  <p className="text-[11px] leading-snug text-gray-400">
+                    Python functions that transform config data during resolve,
+                    after extend and before render.
+                  </p>
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-2">
+                  <input
+                    type="checkbox"
+                    className="mt-px rounded border-slate-400 text-brand-600 focus:ring-brand-500 dark:border-gray-600"
+                    checked={transformatorsEnabled}
+                    onChange={(e) => setTransformatorsEnabled(e.target.checked)}
+                  />
+                  <span>
+                    <span className="block text-xs font-medium leading-tight text-gray-700 dark:text-gray-300">
+                      Enable transformators
+                    </span>
+                    <span className="mt-0.5 block text-[11px] leading-snug text-gray-500 dark:text-gray-400">
+                      Shows the Transformators area, API, and{" "}
+                      <span className="font-mono">_ocmo.transformators</span>{" "}
+                      during resolve. Requires a sandbox worker when used.
+                    </span>
+                  </span>
+                </label>
+              </section>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-2 rounded-md border border-slate-300 px-2.5 py-2 dark:border-gray-700">
-              <input
-                type="checkbox"
-                className="mt-px rounded border-slate-400 text-brand-600 focus:ring-brand-500 dark:border-gray-600"
-                checked={defaultNamespace === namespace}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    setDefaultNamespace(namespace!);
-                    showToast(`"${namespace}" is now your default namespace`);
-                  } else {
-                    clearDefaultNamespace();
-                    showToast("Default namespace cleared");
-                  }
-                }}
-              />
-              <span>
-                <span className="block text-xs font-medium leading-tight text-gray-700 dark:text-gray-300">
-                  Default namespace
+            <section
+              aria-labelledby="namespace-personal-settings"
+              className="space-y-2 rounded-md border border-slate-300 p-3 dark:border-gray-700"
+            >
+              <div id="namespace-personal-settings">
+                <p className={SECTION_TITLE_CLASS}>Your preferences</p>
+                <p className="text-[11px] leading-snug text-gray-400">
+                  Applies only to you on this browser. Not shared with other
+                  users and not stored on the server.
+                </p>
+              </div>
+              <label className="flex cursor-pointer items-start gap-2 rounded-md border border-slate-200 bg-slate-50/80 px-2.5 py-2 dark:border-gray-700 dark:bg-gray-800/40">
+                <input
+                  type="checkbox"
+                  className="mt-px rounded border-slate-400 text-brand-600 focus:ring-brand-500 dark:border-gray-600"
+                  checked={defaultNamespace === namespace}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setDefaultNamespace(namespace!);
+                      showToast(`"${namespace}" is now your default namespace`);
+                    } else {
+                      clearDefaultNamespace();
+                      showToast("Default namespace cleared");
+                    }
+                  }}
+                />
+                <span>
+                  <span className="block text-xs font-medium leading-tight text-gray-700 dark:text-gray-300">
+                    Default namespace
+                  </span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-gray-500 dark:text-gray-400">
+                    Open this namespace automatically when you sign in or click
+                    the OCMO logo.
+                  </span>
                 </span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-gray-500 dark:text-gray-400">
-                  Open this namespace automatically when you sign in or click
-                  the OCMO logo.
-                </span>
-              </span>
-            </label>
-
-            <div className="rounded-md border p-2.5 text-[11px] leading-snug text-gray-400 dark:border-gray-700">
-              <strong>Note:</strong> The active tag cannot be deleted while
-              selected. To delete a tag, first point the namespace to a
-              different version here.
-            </div>
+              </label>
+            </section>
           </div>
         </div>
 
@@ -330,6 +430,7 @@ export function NamespaceSettingsPage() {
                 variant="primary"
                 size="sm"
                 loading={mut.isPending}
+                disabled={!isDirty}
                 onClick={() => mut.mutate()}
               >
                 Save settings

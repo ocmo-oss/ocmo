@@ -12,15 +12,18 @@ from ...constants.audit_operations import (
     OP_CREATE_LOCK,
     OP_CREATE_NAMESPACE,
     OP_CREATE_PERMISSION,
+    OP_CREATE_TRANSFORMATOR,
     OP_DELETE_ITEM,
     OP_DELETE_LOCK,
     OP_DELETE_NAMESPACE,
     OP_DELETE_PERMISSION,
     OP_DELETE_TAG,
+    OP_DELETE_TRANSFORMATOR,
     OP_DIFF_ITEM,
     OP_DOWNLOAD_ARTIFACT,
     OP_LIST_LOCKS,
     OP_LIST_PERMISSIONS,
+    OP_LIST_TRANSFORMATORS,
     OP_LIST_VERSIONS,
     OP_MOVE_ITEM,
     OP_MOVE_PERMISSION,
@@ -30,16 +33,19 @@ from ...constants.audit_operations import (
     OP_READ_LOCK,
     OP_READ_NAMESPACE,
     OP_READ_PERMISSION,
+    OP_READ_TRANSFORMATOR,
     OP_REFERENCED_IN_RESOLVE,
     OP_RESOLVE,
     OP_ROTATE_TOKEN,
     OP_SEARCH,
     OP_SET_TAG,
+    OP_TEST_TRANSFORMATOR,
     OP_UPDATE_DESCRIPTION,
     OP_UPDATE_ITEM,
     OP_UPDATE_LOCK,
     OP_UPDATE_NAMESPACE,
     OP_UPDATE_PERMISSION,
+    OP_UPDATE_TRANSFORMATOR,
 )
 
 if TYPE_CHECKING:
@@ -75,6 +81,16 @@ _ENDPOINT_RULES: list[tuple[re.Pattern[str], dict[str, str] | str]] = [
             "DELETE": OP_DELETE_LOCK,
         },
     ),
+    (re.compile(r"/~transformator/[^/]+/~test"), OP_TEST_TRANSFORMATOR),
+    (
+        re.compile(r"/~transformator/"),
+        {
+            "GET": OP_READ_TRANSFORMATOR,
+            "POST": OP_CREATE_TRANSFORMATOR,
+            "PUT": OP_UPDATE_TRANSFORMATOR,
+            "DELETE": OP_DELETE_TRANSFORMATOR,
+        },
+    ),
     (re.compile(r"/~rotate"), OP_ROTATE_TOKEN),
 ]
 
@@ -87,6 +103,8 @@ def read_operation_for_type(object_type: str | None) -> str:
         return OP_READ_NAMESPACE
     if object_type == "lock":
         return OP_READ_LOCK
+    if object_type == "transformator":
+        return OP_READ_TRANSFORMATOR
     if object_type == "global_permission":
         return OP_READ_PERMISSION
     if object_type == "artifact":
@@ -134,6 +152,9 @@ def infer_operation(draft: AuditEventDraft) -> str:
 
     if object_type == "lock" and method == "GET" and draft.object_id == "*":
         return OP_LIST_LOCKS
+
+    if object_type == "transformator" and method == "GET" and draft.object_id == "*":
+        return OP_LIST_TRANSFORMATORS
 
     for pattern, rule in _ENDPOINT_RULES:
         if not pattern.search(endpoint):
@@ -302,6 +323,15 @@ def _timeline_message_body(
         return f"{actor} updated lock on {path}"
     if operation == OP_DELETE_LOCK:
         return f"{actor} deleted lock on {path}"
+
+    if operation == OP_CREATE_TRANSFORMATOR:
+        return f"{actor} created transformator `{object_id}`"
+    if operation == OP_UPDATE_TRANSFORMATOR:
+        return f"{actor} updated transformator `{object_id}`"
+    if operation == OP_TEST_TRANSFORMATOR:
+        return f"{actor} tested transformator `{object_id}`"
+    if operation == OP_DELETE_TRANSFORMATOR:
+        return f"{actor} deleted transformator `{object_id}`"
 
     if operation == OP_CREATE_NAMESPACE:
         return f"{actor} created namespace `{object_id}`"

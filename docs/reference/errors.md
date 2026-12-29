@@ -91,6 +91,8 @@ Validation failure. The `error` field contains a list of messages.
 | `ActiveTagCannotBeDeleted` | The tag is referenced as the namespace's active tag; change `permissions_tag` / `webhooks_tag` first |
 | `NamespaceActiveTagNotFound` | The namespace's active tag doesn't exist on the target config | Create or set the tag first |
 | Cast / resolve / parameter errors | Read the error message for specifics; use `trace_only` to debug |
+| `TransformatorInvalid` — rejected transformator code | Fix the reported lines; see [allowed code](../features/resolving/transformators.md#what-the-code-may-use) |
+| `TransformatorFailed` — a transformator raised or hit a sandbox limit during resolve | Read the message; it names the transformator and line |
 | Template `TemplateError` | Check Jinja2 syntax and variable names in the template |
 
 ---
@@ -111,6 +113,12 @@ A lock on the path (or an ancestor path) is blocking the write.
 Fix: remove the lock (`DELETE /~lock/{lock_path}`), wait for it to expire, or coordinate with whoever created it.
 
 See [Locks](../features/locks.md).
+
+---
+
+## 503 Service Unavailable
+
+`TransformatorUnavailable`: a resolve needs a transformator but no worker ran it in time. Check the task broker, the `ocmo-api worker` processes and the sandbox runtime.
 
 ---
 

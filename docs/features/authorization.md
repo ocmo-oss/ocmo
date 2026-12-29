@@ -184,11 +184,15 @@ Use `"*"` as a claim value to match any value for that claim.
 | `resolver:*` | All resolver actions |
 | `lock:read/write/delete` | Lock management |
 | `lock:*` | All lock actions |
+| `transformator:read/write/delete` | [Transformator](resolving/transformators.md) management; the resource is the transformator name |
+| `transformator:*` | All transformator actions |
 | `folder:describe/audit` | Folder-level description and audit |
 | `*:describe` | Set description on any item type |
 | `*:audit` | Query audit log for any item type |
 | `*:read` | Read access for all item types |
 | `*:*` | Full access (use sparingly) |
+
+> `*:*` and `*:write` on `**` include `transformator:write`, which covers global transformators that change every resolve in the namespace.
 
 > Resolver tokens always have implicit `config:resolve` and `secret:resolve` within their scope. Namespace policies cannot revoke this, but can grant out-of-scope access.
 

@@ -29,6 +29,8 @@ class CronEntry:
     kwargs: dict[str, Any] | None = None
 
 
+TASKS_HOUSEKEEPING_SCHEDULE_LABEL = "Every 6 hours (UTC)"
+
 CRON_JOBS: list[CronEntry] = [
     CronEntry(
         name="tasks-housekeeping",

@@ -15,8 +15,11 @@ import { ItemDetailPage } from "./pages/ItemDetailPage";
 import { NamespaceAuditPage, GlobalAuditPage } from "./pages/AuditPage";
 import { GlobalPermissionsPage } from "./pages/GlobalPermissionsPage";
 import { TasksPage } from "./pages/TasksPage";
+import { NamespaceTasksPage } from "./pages/NamespaceTasksPage";
 import { AboutPage } from "./pages/AboutPage";
 import { LocksPage } from "./pages/LocksPage";
+import { TransformatorsPage } from "./pages/TransformatorsPage";
+import { TransformatorEditorPage } from "./pages/TransformatorEditorPage";
 import { CrossConfigDiffPage } from "./pages/CrossConfigDiffPage";
 import { NamespaceSettingsPage } from "./pages/NamespaceSettingsPage";
 import { WorkspaceShell } from "./shell/WorkspaceShell";
@@ -122,8 +125,11 @@ const router = createBrowserRouter([
       { path: "audit/:eventId", element: <NamespaceAuditPage /> },
       { path: "locks", element: <LocksPage /> },
       { path: "locks/*", element: <LocksPage /> },
+      { path: "transformators", element: <TransformatorsPage /> },
+      { path: "transformators/:name", element: <TransformatorEditorPage /> },
       { path: "diff", element: <CrossConfigDiffPage /> },
       { path: "settings", element: <NamespaceSettingsPage /> },
+      { path: "tasks", element: <NamespaceTasksPage /> },
     ],
   },
   {

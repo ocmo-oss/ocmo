@@ -267,6 +267,32 @@ operations:
     scope: namespace
     cli: { action: delete, resource: lock, confirm: destructive }
 
+  list_transformators:
+    scope: namespace
+    cli: { action: get, resource: transformator }
+
+  get_transformator:
+    scope: namespace
+    cli: { action: get, resource: transformator }
+
+  create_transformator:
+    scope: namespace
+    cli: { action: create, resource: transformator }
+
+  replace_transformator:
+    scope: namespace
+    cli: { action: update, resource: transformator }
+
+  delete_transformator:
+    scope: namespace
+    cli: { action: delete, resource: transformator, confirm: destructive }
+
+  test_transformator:
+    scope: namespace
+    sdk: false
+    cli:
+      skip: "Dry run of unsaved transformator code for the web UI editor; not exposed in the SDK or CLI."
+
   propagate_config:
     scope: namespace
     cli: { action: propagate, resource: config }

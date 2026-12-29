@@ -130,6 +130,16 @@ prod = client.ns("prod")
 | `prod.unlock_path(path)` | Remove lock |
 | `prod.list_locks(**kwargs)` | List active locks |
 
+### Transformators
+
+| Method | Description |
+|--------|-------------|
+| `prod.create_transformator(name, code=..., type_="global", description=...)` | Create (`type_` defaults to simple) |
+| `prod.replace_transformator(name, code=...)` | Update; omitted fields are kept |
+| `prod.get_transformator(name)` | Get, including code |
+| `prod.list_transformators()` | List |
+| `prod.delete_transformator(name)` | Delete |
+
 ### Audit
 
 | Method | Description |

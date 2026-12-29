@@ -40,6 +40,10 @@ from ..exceptions import (
     TaskNotFound,
     TaskNotRetriable,
     TemplateRenderError,
+    TransformatorAlreadyExists,
+    TransformatorInvalid,
+    TransformatorNotEnabled,
+    TransformatorUnavailable,
     TreeItemConflict,
     Unauthenticated,
     UnknownCastFormat,
@@ -49,7 +53,7 @@ from ..exceptions import (
     WrongCopyTargetException,
     WrongMoveTargetException,
 )
-from ..models import GlobalPermissionRule, Namespace, TreeItem, TreeLock
+from ..models import GlobalPermissionRule, Namespace, Transformator, TreeItem, TreeLock
 from . import (
     audit,
     auth,
@@ -64,6 +68,7 @@ from . import (
     secret,
     tasks,
     template,
+    transformator,
     tree,
     webhooks,
 )
@@ -91,6 +96,7 @@ router.add_router("", audit.router)
 router.add_router("", change_request.router)
 router.add_router("", webhooks.router)
 router.add_router("", tasks.router)
+router.add_router("", transformator.router)
 
 
 def register_exception_handlers(api):
@@ -99,10 +105,12 @@ def register_exception_handlers(api):
     @api.exception_handler(Namespace.DoesNotExist)
     @api.exception_handler(GlobalPermissionRule.DoesNotExist)
     @api.exception_handler(TreeLock.DoesNotExist)
+    @api.exception_handler(Transformator.DoesNotExist)
     @api.exception_handler(VersionNotFound)
     @api.exception_handler(PropagationNotConfigured)
     @api.exception_handler(NotFound)
     @api.exception_handler(ChangeRequestNotFound)
+    @api.exception_handler(TransformatorNotEnabled)
     @api.exception_handler(TaskNotFound)
     def not_found_error(request, exc):
         return create_error_response(api, request, exc, str(exc), 404)
@@ -113,6 +121,7 @@ def register_exception_handlers(api):
     @api.exception_handler(WrongCopyTargetException)
     @api.exception_handler(TreeItemConflict)
     @api.exception_handler(LockAlreadyExists)
+    @api.exception_handler(TransformatorAlreadyExists)
     @api.exception_handler(ChangeRequestConflict)
     @api.exception_handler(ChangeRequestNotApplicable)
     @api.exception_handler(TaskNotCancellable)
@@ -124,6 +133,10 @@ def register_exception_handlers(api):
     @api.exception_handler(RedisTimeoutError)
     def broker_unavailable(request, exc):
         return create_error_response(api, request, exc, "Valkey/Redis is unavailable", 503)
+
+    @api.exception_handler(TransformatorUnavailable)
+    def transformator_unavailable(request, exc):
+        return create_error_response(api, request, exc, str(exc), 503)
 
     @api.exception_handler(TaskInspectionUnavailable)
     def task_inspection_unavailable(request, exc):
@@ -154,6 +167,7 @@ def register_exception_handlers(api):
     @api.exception_handler(ParameterError)
     @api.exception_handler(SecretParameterError)
     @api.exception_handler(TemplateRenderError)
+    @api.exception_handler(TransformatorInvalid)
     def unprocessable_handler(request, exc):
         return create_error_response(
             api,

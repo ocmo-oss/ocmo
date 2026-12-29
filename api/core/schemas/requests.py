@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from typing import Any, ClassVar, Literal
 
@@ -10,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, RootModel, field_validator, m
 from pydantic import ValidationError as PydanticValidationError
 
 from ..constants import PROBE_OPERATIONS, ParameterTransformer
+from ..models.transformator import TRANSFORMATOR_NAME_PATTERN
 from ..shortcuts import (
     assert_upload_size,
     make_template_environment,
@@ -74,6 +76,7 @@ class NamespacePatchSchema(Schema):
     change_requests_auto_reject_on_new_version: bool | None = None
     change_requests_max_open_per_user_per_resource: int | None = Field(None, ge=1, le=100)
     change_requests_reset_approvals_on_change: bool | None = None
+    transformators_enabled: bool | None = None
 
     @model_validator(mode="after")
     def check_at_least_one(self):
@@ -312,6 +315,110 @@ class ResolverRotateTokenPayload(Schema):
         description="Which token slot to rotate (1 or 2)",
         examples=[1],
     )
+
+
+# ── Transformators ──
+
+
+class TransformatorPayload(Schema):
+    """Body for creating or replacing a transformator."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["simple", "global"] = Field(
+        "simple",
+        description=(
+            "`simple` runs only for configs that list it in `_ocmo.transformators`; "
+            "`global` runs on every config resolved in the namespace"
+        ),
+        examples=["simple"],
+    )
+    description: str = Field(
+        "",
+        max_length=4096,
+        description="What the transformator does",
+        examples=["Normalize the encoding name"],
+    )
+    code: str = Field(
+        ...,
+        min_length=1,
+        max_length=65536,
+        description=(
+            "Python body of `def transform(config, context):`, without the header. "
+            "Must `return` the config or `raise` an exception."
+        ),
+        examples=["config['encoding'] = 'UTF-8'\nreturn config\n"],
+    )
+
+
+class TransformatorUpdatePayload(TransformatorPayload):
+    """Body for replacing a transformator's code; omitted fields keep their current value."""
+
+    type: Literal["simple", "global"] | None = Field(
+        None,
+        description="New type; omit to keep the current one",
+        examples=["global"],
+    )
+    description: str | None = Field(
+        None,
+        max_length=4096,
+        description="New description; omit to keep the current one",
+        examples=["Normalize the encoding name"],
+    )
+
+
+class TransformatorTestPayload(Schema):
+    """Unsaved transformator code and the dummy data to run it on."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(
+        ...,
+        min_length=1,
+        max_length=65536,
+        description="Python body of `def transform(config, context):`, without the header",
+        examples=["print(config)\nreturn config"],
+    )
+    config: str = Field(
+        ...,
+        min_length=1,
+        description="YAML passed as `config`; a `_ocmo` block is removed, as during a resolve",
+        examples=["name: api\nreplicas: 2\n"],
+    )
+    context: str = Field(
+        "",
+        description=(
+            "Optional YAML with `config` (`path`, `version`, `tag`), `parameters` and `metadata`; "
+            "the rest of the context is filled in"
+        ),
+        examples=["config:\n  path: apps/api/prod\nparameters:\n  env: prod\n"],
+    )
+
+    @field_validator("config", "context")
+    @classmethod
+    def validate_size(cls, value: str) -> str:
+        assert_upload_size(value, settings.OCMO_MAX_CONFIG_UPLOAD_BYTES, "Test data")
+        return value
+
+
+class TransformatorTestConfigSchema(Schema):
+    """``context["config"]`` of a test run."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    path: str = Field("test/config", min_length=1, max_length=4096, description="Config path")
+    version: int = Field(1, ge=1, description="Version being resolved")
+    tag: str = Field("latest", min_length=1, max_length=255, description="Requested version or tag")
+
+
+class TransformatorTestContextSchema(Schema):
+    """Parts of the context a test run may set."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    config: TransformatorTestConfigSchema = Field(default_factory=TransformatorTestConfigSchema)
+    parameters: dict[str, Any] = Field(default_factory=dict, description="Parameter values")
+    metadata: dict[str, Any] | None = Field(None, description="`_ocmo` block; defaults to the one in the config")
 
 
 # ── Tree locks ──
@@ -684,6 +791,14 @@ class ConfigOcmoMetadataSchema(BaseModel):
             },
         ],
     )
+    transformators: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Names of `simple` transformators applied, in this order, to this config's data "
+            "after extend and before render and cast. Global transformators run without being listed."
+        ),
+        examples=[["fix-encoding"]],
+    )
     name: str | None = Field(
         None,
         description=(
@@ -718,6 +833,7 @@ class ConfigOcmoMetadataSchema(BaseModel):
                 self.render,
                 self.cast,
                 self.parameters,
+                self.transformators,
                 self.name,
                 self.validation,
                 self.propagation,
@@ -736,6 +852,19 @@ class ConfigOcmoMetadataSchema(BaseModel):
                 raise ValueError("Parameter name 'omit' is reserved (used by the {!omit} placeholder)")
             if not name or not name.replace("_", "").isalnum():
                 raise ValueError(f"Invalid parameter name '{name}': must be alphanumeric with underscores")
+        return v
+
+    @field_validator("transformators")
+    @classmethod
+    def validate_transformator_names(cls, v):
+        limit = settings.OCMO_MAX_CONFIG_TRANSFORMATORS
+        if len(v) > limit:
+            raise ValueError(f"_ocmo.transformators cannot list more than {limit} transformators")
+        if len(set(v)) != len(v):
+            raise ValueError("_ocmo.transformators cannot list a transformator twice")
+        for name in v:
+            if not re.fullmatch(TRANSFORMATOR_NAME_PATTERN, name):
+                raise ValueError(f"Invalid transformator name '{name}'")
         return v
 
     @model_validator(mode="after")
@@ -777,6 +906,7 @@ class ConfigOcmoMetadataSchema(BaseModel):
                 self.render,
                 self.cast,
                 self.parameters,
+                self.transformators,
                 self.name,
                 self.validation,
                 self.propagation,
