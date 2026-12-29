@@ -7,13 +7,28 @@ from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.error_schema import ErrorSchema
 from ...models.task_stats_schema import TaskStatsSchema
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
-def _get_kwargs() -> dict[str, Any]:
+def _get_kwargs(
+    *,
+    namespace: None | str | Unset = UNSET,
+) -> dict[str, Any]:
+    params: dict[str, Any] = {}
+
+    json_namespace: None | str | Unset
+    if isinstance(namespace, Unset):
+        json_namespace = UNSET
+    else:
+        json_namespace = namespace
+    params["namespace"] = json_namespace
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/api/v1/tasks/~stats/",
+        "params": params,
     }
 
     return _kwargs
@@ -57,13 +72,20 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
+    namespace: None | str | Unset = UNSET,
 ) -> Response[ErrorSchema | TaskStatsSchema]:
     """Task Stats
 
-     Task status totals and filter facets (global administrator only).
+     Task status totals and filter facets (global administrator, or ``namespace:write`` when
+    ``namespace`` is set).
 
-    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue
-    and state.
+    Without ``namespace``, totals count all retained jobs; ``task_types`` and ``namespaces`` come from
+    the newest 500
+    per queue and state. With ``namespace``, totals and facets cover only matching jobs within that same
+    scan window.
+
+    Args:
+        namespace (None | str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -73,7 +95,9 @@ def sync_detailed(
         Response[ErrorSchema | TaskStatsSchema]
     """
 
-    kwargs = _get_kwargs()
+    kwargs = _get_kwargs(
+        namespace=namespace,
+    )
 
     response = client.get_httpx_client().request(
         **kwargs,
@@ -85,13 +109,20 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
+    namespace: None | str | Unset = UNSET,
 ) -> ErrorSchema | TaskStatsSchema | None:
     """Task Stats
 
-     Task status totals and filter facets (global administrator only).
+     Task status totals and filter facets (global administrator, or ``namespace:write`` when
+    ``namespace`` is set).
 
-    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue
-    and state.
+    Without ``namespace``, totals count all retained jobs; ``task_types`` and ``namespaces`` come from
+    the newest 500
+    per queue and state. With ``namespace``, totals and facets cover only matching jobs within that same
+    scan window.
+
+    Args:
+        namespace (None | str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -103,19 +134,27 @@ def sync(
 
     return sync_detailed(
         client=client,
+        namespace=namespace,
     ).parsed
 
 
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
+    namespace: None | str | Unset = UNSET,
 ) -> Response[ErrorSchema | TaskStatsSchema]:
     """Task Stats
 
-     Task status totals and filter facets (global administrator only).
+     Task status totals and filter facets (global administrator, or ``namespace:write`` when
+    ``namespace`` is set).
 
-    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue
-    and state.
+    Without ``namespace``, totals count all retained jobs; ``task_types`` and ``namespaces`` come from
+    the newest 500
+    per queue and state. With ``namespace``, totals and facets cover only matching jobs within that same
+    scan window.
+
+    Args:
+        namespace (None | str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -125,7 +164,9 @@ async def asyncio_detailed(
         Response[ErrorSchema | TaskStatsSchema]
     """
 
-    kwargs = _get_kwargs()
+    kwargs = _get_kwargs(
+        namespace=namespace,
+    )
 
     response = await client.get_async_httpx_client().request(**kwargs)
 
@@ -135,13 +176,20 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
+    namespace: None | str | Unset = UNSET,
 ) -> ErrorSchema | TaskStatsSchema | None:
     """Task Stats
 
-     Task status totals and filter facets (global administrator only).
+     Task status totals and filter facets (global administrator, or ``namespace:write`` when
+    ``namespace`` is set).
 
-    Totals count all retained jobs; ``task_types`` and ``namespaces`` come from the newest 500 per queue
-    and state.
+    Without ``namespace``, totals count all retained jobs; ``task_types`` and ``namespaces`` come from
+    the newest 500
+    per queue and state. With ``namespace``, totals and facets cover only matching jobs within that same
+    scan window.
+
+    Args:
+        namespace (None | str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -154,5 +202,6 @@ async def asyncio(
     return (
         await asyncio_detailed(
             client=client,
+            namespace=namespace,
         )
     ).parsed

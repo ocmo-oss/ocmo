@@ -28,6 +28,23 @@ uv sync
 uv run pytest -v
 ```
 
+### Transformator resolve benchmark (optional)
+
+Compares full resolve time (extend, parameters, render, cast) without a transformator,
+with an **O(n)** sandbox transformator, and with **O(n²)** logic. Each iteration uses a
+unique ``param_bench`` query parameter so the resolve cache is not reused.
+
+Requires API, worker (``sandbox`` queue), and WASI runtime.
+
+```bash
+cd smoke
+OCMO_API_URL=http://localhost:8000 uv run python bench_transformator_resolve.py
+```
+
+Tune with ``OCMO_BENCH_ITEMS`` (default 400), ``OCMO_BENCH_RUNS`` (40), ``OCMO_BENCH_WARMUP`` (5).
+
+As a pytest smoke check (shorter): ``OCMO_BENCHMARK=1 uv run pytest test_bench_transformator.py -v -s``.
+
 Resolver token visibility and rotation:
 
 ```bash

@@ -38,11 +38,23 @@ class Namespace(models.Model):
     change_requests_auto_reject_on_new_version = models.BooleanField(default=True)
     change_requests_max_open_per_user_per_resource = models.PositiveSmallIntegerField(default=1)
     change_requests_reset_approvals_on_change = models.BooleanField(default=True)
+    transformators_enabled = models.BooleanField(default=False)
+    # Bumped on every transformator change; part of the resolve cache keys.
+    transformators_revision = models.PositiveBigIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        # Only an atomic F() update may write the revision; a full save of an older
+        # instance would roll it back and revive invalidated resolve cache entries.
+        if not self._state.adding and kwargs.get("update_fields") is None:
+            kwargs["update_fields"] = [
+                f.name for f in self._meta.concrete_fields if not f.primary_key and f.name != "transformators_revision"
+            ]
+        super().save(*args, **kwargs)
 
     class Meta:
         constraints = [

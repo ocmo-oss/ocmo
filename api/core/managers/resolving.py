@@ -9,7 +9,8 @@ the documented pipeline steps:
     2. Pop and validate the ``_ocmo`` metadata block (strip it from data)
     3. Apply parameters (``{!param}`` placeholders + ``{!omit}``)
     4. Apply ``_ocmo.extend`` (stack / broadcast / zip / replicate)
-    5. Apply ``_ocmo.name`` after merge (``{.selector}`` placeholders)
+    5. Apply ``_ocmo.name`` after merge (``{.selector}`` placeholders on pre-transform data),
+       then run transformators (``_ocmo.transformators``, then global ones)
     6. Apply ``_ocmo.render`` (broadcast / zip / replicate) — incompatible with cast
     7. Deduplicate output names when needed
     8. Apply cast (priority: ``?cast=`` → resolver default → ``_ocmo.cast`` → yaml)
@@ -37,6 +38,7 @@ from django.core.exceptions import ValidationError
 from jinja2 import TemplateError
 from ruamel.yaml import YAML
 
+from ..constants.resolve import OMIT
 from ..decorators import PermCheck, arg, require_permissions
 from ..exceptions import (
     CannotCast,
@@ -44,6 +46,7 @@ from ..exceptions import (
     InvalidCastOption,
     NotFound,
     TemplateRenderError,
+    TransformatorFailed,
     UnknownCastFormat,
     UnknownCastOption,
 )
@@ -75,8 +78,9 @@ from .auth import AuthManager
 from .cast import CastManager
 from .config_validation import ConfigValidationManager
 from .resolve_parameters import ResolveParametersManager
+from .transformator import TransformatorManager
 from .tree import TreeManager
-from .tree_capabilities import normalize_tree_path
+from .tree_capabilities import BUILTIN_NAMESPACE_PATHS, normalize_tree_path
 lazy from .change_request import ChangeRequestManager
 
 logger = logging.getLogger(__name__)
@@ -386,6 +390,8 @@ class ResolvePipelineManager:
             auth=self.auth,
             no_creds=self.no_creds,
         )
+        # Kept for transformators: parameter substitution rewrites metadata fields.
+        metadata_as_written = metadata.model_copy(deep=True)
         data, metadata = params_mgr.apply(raw_doc, metadata)
 
         # Record resolved secrets as cache participants and add to trace.
@@ -444,6 +450,9 @@ class ResolvePipelineManager:
             if not self.defer_output_naming:
                 self._finalize_output_name(outputs[0])
 
+        # Transformators: an extend source is transformed before it is merged.
+        self._apply_transformators(metadata_as_written, params_mgr, outputs, is_root=not chain)
+
         # 6) Render (incompatible with cast — schema enforces this).
         if metadata.render is not None:
             outputs = self._apply_render(metadata.render, outputs, new_chain, my_trace)
@@ -479,6 +488,48 @@ class ResolvePipelineManager:
                 raise
 
         return outputs
+
+    # ----- transformators -----
+
+    def _apply_transformators(self, metadata, params_mgr, outputs: list[_ResolvedOutput], *, is_root: bool) -> None:
+        path = self.config_obj.path
+        if not self.namespace.transformators_enabled:
+            if metadata.transformators:
+                raise TransformatorFailed(
+                    "Transformators are not enabled for this namespace",
+                    f"Config '{path}' lists transformators in _ocmo.transformators",
+                )
+            return
+
+        # Built-in configs skip global ones, so a broken one cannot stop webhooks or git sync.
+        include_global = is_root and normalize_tree_path(path) not in BUILTIN_NAMESPACE_PATHS
+        if not metadata.transformators and not include_global:
+            return
+        context = {
+            "namespace": self.namespace.name,
+            "config": {
+                "path": path,
+                "name": self.config_obj.name,
+                "version": self.version_obj.version,
+                "tag": self.requested_version,
+            },
+            "metadata": metadata.model_dump(mode="json", by_alias=True, exclude_none=True),
+            "parameters": {
+                name: params_mgr.parameters_effective[name]
+                for name, meta in params_mgr.parameters_meta.items()
+                if meta["type"] != "secret" and params_mgr.parameters_effective[name] is not OMIT
+            },
+        }
+        data, applied = TransformatorManager(self.namespace, auth=self.auth).apply(
+            [out.raw_data for out in outputs],
+            declared=metadata.transformators,
+            include_global=include_global,
+            context=context,
+        )
+        for out, value in zip(outputs, data, strict=True):
+            out.raw_data = value
+            for name, revision in applied:
+                out.trace[f"transformator:{name}@{revision}"] = {}
 
     # ----- extend -----
 

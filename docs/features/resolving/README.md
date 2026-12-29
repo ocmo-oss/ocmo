@@ -20,10 +20,11 @@ For each config, steps run in this order:
 1. Load config body → strip _ocmo block
 2. Parameters       → substitute {!name} placeholders (body + extend/render refs)
 3. Extend           → deep-merge referenced configs
-4. Output name      → apply _ocmo.name after merge ({.selector} placeholders)
-5. Render           → apply Jinja2 templates (# ocmo.name: overrides extend name)
-6. Cast             → serialize to output format
-7. Store artifact   → write to backend, mint download URL
+4. Output name      → apply _ocmo.name ({.selector} placeholders, pre-transformation data)
+5. Transformators   → run Python functions over the data
+6. Render           → apply Jinja2 templates (# ocmo.name: overrides extend name)
+7. Cast             → serialize to output format
+8. Store artifact   → write to backend, mint download URL
 ```
 
 See [Output naming](output-naming.md) for placeholder syntax and per-mode name ownership.
@@ -256,6 +257,7 @@ For Nginx offload (X-Accel-Redirect), set `OCMO_RESOLVE_DOWNLOAD_XACCEL_LOCATION
 |-------|------|
 | Parameters — `{!name}` substitution | [Parameters](parameters.md) |
 | Extend — deep-merge other configs | [Extend](extend.md) |
+| Transformators — Python functions over config data | [Transformators](transformators.md) |
 | Render — Jinja2 templates | [Render](render.md) |
 | Cast — output format | [Cast](cast.md) |
 | Output naming — `_ocmo.name` | [Output naming](output-naming.md) |

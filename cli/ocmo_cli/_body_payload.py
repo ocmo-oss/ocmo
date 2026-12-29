@@ -43,6 +43,14 @@ _CREATE_REQUIREMENTS: dict[str, tuple[tuple[str, ...], str]] = {
         ("reason",),
         "update lock requires --reason with a lock rationale.",
     ),
+    "create_transformator": (
+        ("code",),
+        "create transformator requires -f with the Python function body.",
+    ),
+    "replace_transformator": (
+        ("code",),
+        "update transformator requires -f with the Python function body.",
+    ),
 }
 
 _ADDRESS_REQUIRED_OPS = frozenset({"create_lock"})
@@ -52,10 +60,15 @@ _BODY_PAYLOAD_PATH_ARG_OPS = frozenset(
     {
         "create_lock",
         "replace_lock",
+        "create_transformator",
+        "replace_transformator",
         "rotate_resolver_token",
         "set_tag",
     }
 )
+
+# -f holds Python source for these, not a YAML/JSON document.
+_SOURCE_BODY_OPS = frozenset({"create_transformator", "replace_transformator"})
 
 # Extra CLI kwargs that must not be merged into the rule/document body.
 _BODY_PAYLOAD_EXCLUDED_EXTRA: dict[str, frozenset[str]] = {
@@ -94,7 +107,9 @@ def prepare_body_payload(
         return {}
 
     payload: dict[str, Any] = {}
-    if content:
+    if content and op_id in _SOURCE_BODY_OPS:
+        payload = {"code": content}
+    elif content:
         payload = parse_structured_content(content)
 
     if address is not None and op_id not in _BODY_PAYLOAD_PATH_ARG_OPS:

@@ -76,7 +76,9 @@ def sync_detailed(
 ) -> Response[ErrorSchema | InfoSchema]:
     """Cancel Task
 
-     Cancel a queued or running background task (global administrator only).
+     Cancel a queued or running task.
+
+    Global administrator, or ``namespace:write`` on the job's namespace.
 
     Args:
         task_id (str):
@@ -107,7 +109,9 @@ def sync(
 ) -> ErrorSchema | InfoSchema | None:
     """Cancel Task
 
-     Cancel a queued or running background task (global administrator only).
+     Cancel a queued or running task.
+
+    Global administrator, or ``namespace:write`` on the job's namespace.
 
     Args:
         task_id (str):
@@ -133,7 +137,9 @@ async def asyncio_detailed(
 ) -> Response[ErrorSchema | InfoSchema]:
     """Cancel Task
 
-     Cancel a queued or running background task (global administrator only).
+     Cancel a queued or running task.
+
+    Global administrator, or ``namespace:write`` on the job's namespace.
 
     Args:
         task_id (str):
@@ -162,7 +168,9 @@ async def asyncio(
 ) -> ErrorSchema | InfoSchema | None:
     """Cancel Task
 
-     Cancel a queued or running background task (global administrator only).
+     Cancel a queued or running task.
+
+    Global administrator, or ``namespace:write`` on the job's namespace.
 
     Args:
         task_id (str):

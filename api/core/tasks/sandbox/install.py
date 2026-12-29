@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import compileall
 import hashlib
 import io
+import py_compile
 import shutil
+import sys
 import urllib.request
 import zipfile
 from pathlib import Path
 
-from .runner import CPYTHON_WASI_SHA256, CPYTHON_WASI_URL_ASSETS
+from .runner import CPYTHON_WASI_SHA256, CPYTHON_WASI_URL_ASSETS, GUEST_STDLIB_PATH, engine_config
 
 
 def install_sandbox_runtime(dest: Path) -> None:
@@ -41,20 +44,27 @@ def install_sandbox_runtime(dest: Path) -> None:
         if target_lib.exists():
             shutil.rmtree(target_lib)
         shutil.copytree(lib_src, target_lib)
-    guest_src = Path(__file__).resolve().parent / "guest" / "entry.py"
-    guest_dest = dest / "guest" / "entry.py"
-    guest_dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(guest_src, guest_dest)
     shutil.rmtree(staging, ignore_errors=True)
-
-    try:
-        import wasmtime
-
-        engine = wasmtime.Engine()
-        module = wasmtime.Module.from_file(engine, str(target_wasm))
-        cwasm = dest / "python.cwasm"
-        cwasm.write_bytes(module.serialize())
-    except Exception:
-        pass
+    precompile(dest)
 
     (dest / "SHA256SUMS").write_text(f"{digest}  bundle.zip\n", encoding="utf-8")
+
+
+def precompile(dest: Path) -> None:
+    """Compile the module and the stdlib once, instead of on every sandbox run."""
+    import wasmtime
+
+    engine = wasmtime.Engine(engine_config())
+    module = wasmtime.Module.from_file(engine, str(dest / "python.wasm"))
+    (dest / "python.cwasm").write_bytes(module.serialize())
+
+    # The guest mounts lib read-only, so it cannot cache bytecode itself. Host bytecode only fits
+    # the guest when both run the same minor version.
+    if sys.version_info[:2] == (3, 15):
+        compileall.compile_dir(
+            str(dest / "lib"),
+            quiet=2,
+            stripdir=str(dest / "lib"),
+            prependdir=GUEST_STDLIB_PATH,
+            invalidation_mode=py_compile.PycInvalidationMode.UNCHECKED_HASH,
+        )

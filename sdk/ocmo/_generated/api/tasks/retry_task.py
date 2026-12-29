@@ -76,7 +76,8 @@ def sync_detailed(
 ) -> Response[ErrorSchema | TaskDetailSchema]:
     """Retry Task
 
-     Re-enqueue a failed background task (global administrator only).
+     Re-enqueue a failed background task (global administrator, or ``namespace:write`` on the job's
+    namespace).
 
     Args:
         task_id (str):
@@ -107,7 +108,8 @@ def sync(
 ) -> ErrorSchema | TaskDetailSchema | None:
     """Retry Task
 
-     Re-enqueue a failed background task (global administrator only).
+     Re-enqueue a failed background task (global administrator, or ``namespace:write`` on the job's
+    namespace).
 
     Args:
         task_id (str):
@@ -133,7 +135,8 @@ async def asyncio_detailed(
 ) -> Response[ErrorSchema | TaskDetailSchema]:
     """Retry Task
 
-     Re-enqueue a failed background task (global administrator only).
+     Re-enqueue a failed background task (global administrator, or ``namespace:write`` on the job's
+    namespace).
 
     Args:
         task_id (str):
@@ -162,7 +165,8 @@ async def asyncio(
 ) -> ErrorSchema | TaskDetailSchema | None:
     """Retry Task
 
-     Re-enqueue a failed background task (global administrator only).
+     Re-enqueue a failed background task (global administrator, or ``namespace:write`` on the job's
+    namespace).
 
     Args:
         task_id (str):

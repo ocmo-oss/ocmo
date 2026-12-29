@@ -96,6 +96,17 @@ Command grammar: `ocmo [global-flags] <action> [resource-type] [path[@version]] 
 
 ---
 
+## Transformator commands
+
+| Command | Description |
+|---------|-------------|
+| `ocmo -n <ns> create transformator <name> -f <file.py> [--type global] [--description <text>]` | Create; the file holds the function body |
+| `ocmo -n <ns> update transformator <name> -f <file.py>` | Update |
+| `ocmo -n <ns> get transformator [name]` | List or get; add `--field code` to print the code |
+| `ocmo -n <ns> delete transformator <name>` | Delete |
+
+---
+
 ## Navigation and search
 
 | Command | Description |

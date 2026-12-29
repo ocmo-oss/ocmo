@@ -25,6 +25,7 @@ class NamespacePatchSchema:
         change_requests_auto_reject_on_new_version (bool | None | Unset):
         change_requests_max_open_per_user_per_resource (int | None | Unset):
         change_requests_reset_approvals_on_change (bool | None | Unset):
+        transformators_enabled (bool | None | Unset):
     """
 
     name: None | str | Unset = UNSET
@@ -37,6 +38,7 @@ class NamespacePatchSchema:
     change_requests_auto_reject_on_new_version: bool | None | Unset = UNSET
     change_requests_max_open_per_user_per_resource: int | None | Unset = UNSET
     change_requests_reset_approvals_on_change: bool | None | Unset = UNSET
+    transformators_enabled: bool | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -100,6 +102,12 @@ class NamespacePatchSchema:
         else:
             change_requests_reset_approvals_on_change = self.change_requests_reset_approvals_on_change
 
+        transformators_enabled: bool | None | Unset
+        if isinstance(self.transformators_enabled, Unset):
+            transformators_enabled = UNSET
+        else:
+            transformators_enabled = self.transformators_enabled
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -125,6 +133,8 @@ class NamespacePatchSchema:
             )
         if change_requests_reset_approvals_on_change is not UNSET:
             field_dict["change_requests_reset_approvals_on_change"] = change_requests_reset_approvals_on_change
+        if transformators_enabled is not UNSET:
+            field_dict["transformators_enabled"] = transformators_enabled
 
         return field_dict
 
@@ -230,6 +240,15 @@ class NamespacePatchSchema:
             d.pop("change_requests_reset_approvals_on_change", UNSET)
         )
 
+        def _parse_transformators_enabled(data: object) -> bool | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(bool | None | Unset, data)
+
+        transformators_enabled = _parse_transformators_enabled(d.pop("transformators_enabled", UNSET))
+
         namespace_patch_schema = cls(
             name=name,
             description=description,
@@ -241,6 +260,7 @@ class NamespacePatchSchema:
             change_requests_auto_reject_on_new_version=change_requests_auto_reject_on_new_version,
             change_requests_max_open_per_user_per_resource=change_requests_max_open_per_user_per_resource,
             change_requests_reset_approvals_on_change=change_requests_reset_approvals_on_change,
+            transformators_enabled=transformators_enabled,
         )
 
         namespace_patch_schema.additional_properties = d

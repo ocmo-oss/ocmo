@@ -4,10 +4,14 @@ import {
   fetchConfigDataSchema,
   fetchConfigMetadataSchema,
 } from "../api/schema";
+import { namespacesApi } from "../api/namespaces";
+import { transformatorsApi } from "../api/transformators";
 import { permissionsConfigPath } from "../lib/builtinPaths";
 import {
   buildConfigEditorSchema,
   configEditorModelPath,
+  omitOcmoProperties,
+  withTransformatorNames,
 } from "../lib/configEditorSchema";
 import { isJsonSchemaConfigContent } from "../lib/ocmoMetadata";
 import { PERMISSIONS_POLICY_CONFIG_PATH } from "../lib/permissionSchema";
@@ -60,15 +64,45 @@ export function useConfigYamlSchema({
       hasSavedVersion && (!isJsonSchemaMode || isPermissionsPolicyConfig),
   });
 
+  const namespaceQuery = useQuery({
+    queryKey: ["namespace", namespace],
+    queryFn: ({ signal }) => namespacesApi.get(namespace, signal),
+    staleTime: 60_000,
+  });
+  const transformatorsFeatureEnabled = Boolean(
+    namespaceQuery.data?.transformators_enabled,
+  );
+
+  // Only readable names are offered; a config may list any name.
+  const transformatorsQuery = useQuery({
+    queryKey: ["transformators", namespace],
+    queryFn: ({ signal }) =>
+      transformatorsApi.list(namespace, { limit: 500 }, signal),
+    enabled: transformatorsFeatureEnabled,
+    staleTime: 30_000,
+    retry: false,
+  });
+
   const composedSchema = useMemo(() => {
     if (!metadataQuery.data || !configMetadataKey) {
       return null;
     }
     const useExplicitDataSchema =
       isPermissionsPolicyConfig && Boolean(dataSchemaQuery.data);
+    let ocmoSchema = metadataQuery.data;
+    if (!transformatorsFeatureEnabled) {
+      ocmoSchema = omitOcmoProperties(ocmoSchema, ["transformators"]);
+    } else {
+      ocmoSchema = withTransformatorNames(
+        ocmoSchema,
+        (transformatorsQuery.data?.transformators ?? [])
+          .filter((item) => item.type === "simple")
+          .map((item) => item.name),
+      );
+    }
     return buildConfigEditorSchema(
       configMetadataKey,
-      metadataQuery.data,
+      ocmoSchema,
       dataSchemaQuery.data ?? null,
       {
         isJsonSchemaMode: isJsonSchemaMode && !useExplicitDataSchema,
@@ -78,6 +112,8 @@ export function useConfigYamlSchema({
   }, [
     configMetadataKey,
     metadataQuery.data,
+    transformatorsFeatureEnabled,
+    transformatorsQuery.data,
     dataSchemaQuery.data,
     isJsonSchemaMode,
     isPermissionsPolicyConfig,

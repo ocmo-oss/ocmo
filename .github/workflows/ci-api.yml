@@ -34,6 +34,7 @@ jobs:
       POSTGRES_PORT: "5432"
       DJANGO_SECRET_KEY: ci-test-secret-key
       DJANGO_DEBUG: "False"
+      OCMO_SANDBOX_DIR: /tmp/ocmo-wasm
     services:
       postgres:
         image: postgres:15-alpine
@@ -67,6 +68,10 @@ jobs:
 
       - name: Mypy
         run: uv run mypy core ocmoapi
+
+      # Without the runtime the sandbox and transformator tests are skipped.
+      - name: Install WASI sandbox runtime
+        run: uv run ocmo-api sandbox install
 
       - name: Unit tests
         run: uv run python manage.py test --keepdb -v2

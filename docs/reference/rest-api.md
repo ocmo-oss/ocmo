@@ -57,17 +57,19 @@ Interactive docs (Swagger): `https://<ocmo-host>/api/docs`
 
 ---
 
-## Background tasks (global admin only)
+## Background tasks
+
+Global administrators may list all tasks and use every endpoint without a ``namespace`` filter. Users with **namespace:write** on a namespace may list, inspect stats, get, cancel, and retry tasks that belong to that namespace (``?namespace={ns}`` or jobs tagged with ``ocmo_namespace``).
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/api/v1/tasks/` | List tasks, newest first (`?status=`, `?task_type=`, `?namespace=`, `?id=`, `?enqueued_from=`, `?enqueued_to=`, `?page=`, `?page_size=`) |
-| `GET` | `/api/v1/tasks/~stats/` | Status totals and the available task types and namespaces |
+| `GET` | `/api/v1/tasks/` | List tasks, newest first (`?status=`, `?task_type=`, `?namespace=`, `?name=`, `?id=`, `?enqueued_from=`, `?enqueued_to=`, `?page=`, `?page_size=`) |
+| `GET` | `/api/v1/tasks/~stats/` | Status totals, filter facets, and broker retention settings; optional `?namespace=` scopes totals and facets to that namespace within the scan window |
 | `GET` | `/api/v1/tasks/{task_id}` | Task details: parameters (secrets redacted), result, traceback |
 | `POST` | `/api/v1/tasks/{task_id}/~cancel/` | Cancel a queued or running task |
 | `POST` | `/api/v1/tasks/{task_id}/~retry/` | Re-enqueue a failed task |
 
-The list, its filters, `total`, and the filter options cover the newest 500 jobs per queue and state. The status totals count all retained jobs.
+The list, its filters, `total`, and the filter options cover the newest 500 jobs per queue and state. Without `namespace` on `~stats/`, status totals count all retained jobs; with `namespace`, totals count only matching jobs within the same scan window.
 
 ---
 
@@ -163,6 +165,23 @@ Query params for `~resolve`: `version`, `cast`, `trace_only`, `mark-stable`, `no
 | `POST` | `~lock/{path}` | Create lock — body: `{reason, expires_at?}` |
 | `PUT` | `~lock/{path}` | Replace lock |
 | `DELETE` | `~lock/{path}` | Remove lock |
+
+---
+
+## Transformators
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `~transformator/` | List (`limit`, `offset`); code is not included |
+| `GET` | `~transformator/{name}` | Get one, including `code` |
+| `POST` | `~transformator/{name}` | Create — body: `{code, type?, description?}` |
+| `PUT` | `~transformator/{name}` | Update — body: `{code, type?, description?}`; omitted fields are kept |
+| `DELETE` | `~transformator/{name}` | Delete |
+| `POST` | `~transformator/{name}/~test/` | Run unsaved code on dummy data — body: `{code, config, context?}`; used by the web UI, not exposed in the SDK or CLI |
+
+`code` is the body of `def transform(config, context):`. See [Transformators](../features/resolving/transformators.md).
+
+These routes return **404** when `transformators_enabled` is false for the namespace.
 
 ---
 

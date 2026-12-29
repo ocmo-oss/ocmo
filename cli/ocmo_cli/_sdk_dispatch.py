@@ -27,6 +27,10 @@ _POSITIONAL_ADDRESS: dict[str, str] = {
 _KEYWORD_ADDRESS: dict[str, str] = {
     "create_namespace": "name",
     "create_global_permission": "id",
+    "get_transformator": "name",
+    "create_transformator": "name",
+    "replace_transformator": "name",
+    "delete_transformator": "name",
 }
 
 # Create/update ops whose ADDRESS is not a tree path (skip segment validation).
@@ -34,6 +38,10 @@ NON_TREE_ADDRESS_OPS = frozenset(
     {
         "create_namespace",
         "create_global_permission",
+        "get_transformator",
+        "create_transformator",
+        "replace_transformator",
+        "delete_transformator",
     }
 )
 
@@ -81,7 +89,12 @@ _SDK_PARAM_CATALOG: dict[str, SdkExtraParam] = {
     "description": SdkExtraParam(
         "description",
         "description",
-        "Human-readable namespace description.",
+        "Human-readable description.",
+    ),
+    "type_": SdkExtraParam(
+        "type_",
+        "type",
+        "simple (listed in _ocmo.transformators) or global (every config). Create defaults to simple.",
     ),
     "tagged_only": SdkExtraParam(
         "tagged_only",
@@ -134,6 +147,9 @@ _OP_EXTRA_PARAMS: dict[str, list[str]] = {
     "create_lock": ["reason", "expires_at"],
     "replace_lock": ["reason", "expires_at"],
     "create_namespace": ["description"],
+    "create_transformator": ["type_", "description"],
+    "replace_transformator": ["type_", "description"],
+    "list_transformators": ["limit", "offset"],
     "create_global_permission": ["position"],
     "list_item_versions": ["limit", "offset", "tagged_only"],
     "delete_item": ["preview"],
@@ -175,6 +191,7 @@ NO_ADDRESS_OPS = frozenset(
         "list_namespace_audit",
         "list_global_permissions",
         "list_locks",
+        "list_transformators",
         "list_cast_formats",
         "health",
     }
@@ -303,7 +320,7 @@ def unwrap_list_payload(data: Any) -> list[dict[str, Any]] | None:
     if isinstance(data, list):
         return [r for r in data if isinstance(r, dict)]
     if isinstance(data, dict):
-        for key in ("items", "children", "versions", "locks", "rules", "formats"):
+        for key in ("items", "children", "versions", "locks", "transformators", "rules", "formats"):
             value = data.get(key)
             if isinstance(value, list):
                 return [r for r in value if isinstance(r, dict)]

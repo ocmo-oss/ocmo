@@ -251,3 +251,41 @@ class SandboxTimeout(SandboxError):
 
 class SandboxLimitExceeded(SandboxError):
     pass
+
+
+class SandboxUnavailable(SandboxError):
+    """The runtime itself is missing or broken; not the author's fault."""
+
+    pass
+
+
+class TransformatorAlreadyExists(Exception):
+    """A transformator with this name already exists in the namespace (409)."""
+
+
+class TransformatorInvalid(Exception):
+    """A transformator body failed validation on save (422)."""
+
+    def __init__(self, messages: list[str]):
+        super().__init__("; ".join(messages))
+        self.messages = messages
+
+
+class TransformatorFailed(CannotResolveConfig):
+    """A transformator stopped a resolve (422).
+
+    ``messages`` goes to the caller. ``str()`` stays generic because it is stored in the
+    audit log and the message raised by the code can contain config values.
+    """
+
+    def __init__(self, summary: str, detail: str | None = None):
+        super().__init__(summary)
+        self.messages = [f"{summary}: {detail}" if detail else summary]
+
+
+class TransformatorNotEnabled(Exception):
+    """Transformators are not enabled for this namespace (404)."""
+
+
+class TransformatorUnavailable(Exception):
+    """Transformators cannot run now: no broker, worker or sandbox runtime (503)."""

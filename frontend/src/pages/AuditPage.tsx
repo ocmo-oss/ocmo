@@ -35,6 +35,7 @@ import {
 } from "../lib/auditTable";
 import { Button } from "../components/ui/Button";
 import { Badge } from "../components/ui/Badge";
+import { SearchableSelect } from "../components/ui/SearchableSelect";
 import { Modal } from "../components/ui/Modal";
 import { Skeleton } from "../components/ui/Skeleton";
 import { cn } from "../components/ui/cn";
@@ -348,10 +349,17 @@ function ColumnPickerModal({
   );
 }
 
-const FILTER_INPUT_CLASS = cn(
-  "mt-0.5 w-full min-w-0 rounded border border-slate-400 bg-surface-elevated px-1.5 py-0.5 text-[11px] leading-tight shadow-sm",
+const FILTER_FIELD_BASE_CLASS = cn(
+  "mt-0.5 box-border h-6 w-full min-w-0 rounded border border-slate-400 bg-surface-elevated px-1.5 text-[11px] leading-none shadow-sm",
   "placeholder:text-gray-400 dark:border-gray-600 dark:bg-gray-800 dark:placeholder:text-gray-500",
   "focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500",
+);
+
+const FILTER_INPUT_CLASS = cn(FILTER_FIELD_BASE_CLASS, "block py-0");
+
+const FILTER_SELECT_TRIGGER_CLASS = cn(
+  FILTER_FIELD_BASE_CLASS,
+  "flex items-center justify-between gap-1 py-0",
 );
 
 function ColumnHeaderFilter({
@@ -380,18 +388,13 @@ function ColumnHeaderFilter({
         : [{ value: "", label: "any" }, ...(filterOptions ?? [])];
 
     return (
-      <select
+      <SearchableSelect
         value={value}
-        onChange={(e) => onChange(filterKey, e.target.value)}
-        className={FILTER_INPUT_CLASS}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {options.map((option) => (
-          <option key={option.value || "__any__"} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        onChange={(next) => onChange(filterKey, next)}
+        options={options}
+        triggerClassName={FILTER_SELECT_TRIGGER_CLASS}
+        ariaLabel={placeholder ?? String(filterKey)}
+      />
     );
   }
 
@@ -407,7 +410,10 @@ function ColumnHeaderFilter({
       value={value}
       onChange={(e) => onChange(filterKey, e.target.value)}
       placeholder={placeholder}
-      className={FILTER_INPUT_CLASS}
+      className={cn(
+        FILTER_INPUT_CLASS,
+        filterType === "datetime" && "h-auto min-h-6 py-0.5",
+      )}
       onClick={(e) => e.stopPropagation()}
     />
   );

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-PERMISSION_ACTION_RESOURCES = ("config", "template", "resolver", "secret", "lock", "folder", "*")
+PERMISSION_ACTION_RESOURCES = ("config", "template", "resolver", "secret", "lock", "folder", "transformator", "*")
 PERMISSION_ACTION_VERBS = ("read", "write", "delete", "resolve", "tag", "describe", "audit", "*")
 
 # Concrete ``<resource>:<verb>`` pairs enforced by namespace ABAC (tree managers / can-i probes).
@@ -34,12 +34,15 @@ PERMISSION_CONCRETE_ACTIONS: tuple[str, ...] = (
     "lock:read",
     "lock:write",
     "lock:delete",
+    "transformator:read",
+    "transformator:write",
+    "transformator:delete",
     "folder:describe",
     "folder:audit",
 )
 
 PERMISSION_RESOURCE_WILDCARD_ACTIONS: tuple[str, ...] = tuple(
-    f"{resource}:*" for resource in ("config", "template", "resolver", "secret", "lock")
+    f"{resource}:*" for resource in ("config", "template", "resolver", "secret", "lock", "transformator")
 )
 
 PERMISSION_VERB_WILDCARD_ACTIONS: tuple[str, ...] = tuple(
@@ -54,6 +57,6 @@ PERMISSION_ACTIONS: tuple[str, ...] = (
 )
 
 PERMISSION_ACTION_PATTERN = (
-    r"^(config|template|resolver|secret|lock|folder|\*):"
+    r"^(config|template|resolver|secret|lock|folder|transformator|\*):"
     r"(read|write|delete|resolve|tag|describe|audit|\*)$"
 )

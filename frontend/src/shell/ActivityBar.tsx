@@ -7,10 +7,15 @@ import {
   Lock,
   Shield,
   GitCompare,
+  Wand2,
+  ListTodo,
 } from "lucide-react";
 import { cn } from "../components/ui/cn";
+import { useQuery } from "@tanstack/react-query";
+import { namespacesApi } from "../api/namespaces";
 import { useNamespacePermissions } from "../hooks/useNamespacePermissions";
 import { useLockPermissions } from "../hooks/useLockPermissions";
+import { useTransformatorPermissions } from "../hooks/useTransformatorPermissions";
 import { permissionsConfigPath } from "../lib/builtinPaths";
 import { parseChangeRequestRoute } from "../lib/changeRequestRoutes";
 
@@ -32,6 +37,9 @@ interface AreaVisibility {
   canWrite: boolean;
   canAudit: boolean;
   lockCanRead: boolean;
+  transformatorCanRead: boolean;
+  transformatorCanWrite: boolean;
+  transformatorsFeatureEnabled: boolean;
 }
 
 const AREAS: Area[] = [
@@ -71,11 +79,29 @@ const AREAS: Area[] = [
     visible: (gates) => gates.canRead,
   },
   {
+    id: "transformators",
+    label: "Transformators",
+    icon: <Wand2 className="h-5 w-5" />,
+    path: (ns) => `/ns/${ns}/transformators`,
+    isActive: (pathname) => isNamespaceRoute(pathname, "transformators"),
+    visible: (gates) =>
+      gates.transformatorsFeatureEnabled &&
+      (gates.transformatorCanRead || gates.transformatorCanWrite),
+  },
+  {
     id: "settings",
     label: "Namespace settings",
     icon: <Settings className="h-5 w-5" />,
     path: (ns) => `/ns/${ns}/settings`,
     isActive: (pathname) => isNamespaceRoute(pathname, "settings"),
+    visible: (gates) => gates.canWrite,
+  },
+  {
+    id: "tasks",
+    label: "Background tasks",
+    icon: <ListTodo className="h-5 w-5" />,
+    path: (ns) => `/ns/${ns}/tasks`,
+    isActive: (pathname) => isNamespaceRoute(pathname, "tasks"),
     visible: (gates) => gates.canWrite,
   },
   {
@@ -93,6 +119,12 @@ export function ActivityBar() {
   const { pathname } = useLocation();
   const nsPermissions = useNamespacePermissions(namespace);
   const lockPermissions = useLockPermissions(namespace);
+  const transformatorPermissions = useTransformatorPermissions(namespace);
+  const { data: nsMeta, isLoading: nsMetaLoading } = useQuery({
+    queryKey: ["namespace", namespace],
+    queryFn: ({ signal }) => namespacesApi.get(namespace!, signal),
+    staleTime: 60_000,
+  });
 
   if (!namespace) return null;
 
@@ -101,12 +133,20 @@ export function ActivityBar() {
     canWrite: nsPermissions.canWrite,
     canAudit: nsPermissions.canAudit,
     lockCanRead: lockPermissions.canRead,
+    transformatorCanRead: transformatorPermissions.canRead,
+    transformatorCanWrite: transformatorPermissions.canWrite,
+    transformatorsFeatureEnabled: Boolean(nsMeta?.transformators_enabled),
   };
 
   const changeRequestBack = parseChangeRequestRoute(pathname);
 
   const visibleAreas = AREAS.filter((area) => {
-    if (nsPermissions.isLoading || !lockPermissions.isReady) {
+    if (
+      nsPermissions.isLoading ||
+      nsMetaLoading ||
+      !lockPermissions.isReady ||
+      !transformatorPermissions.isReady
+    ) {
       return area.id === "configs";
     }
     return area.visible(gates);

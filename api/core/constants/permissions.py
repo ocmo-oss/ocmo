@@ -35,6 +35,9 @@ PROBE_OPERATIONS = frozenset(
         "lock:read",
         "lock:write",
         "lock:delete",
+        "transformator:read",
+        "transformator:write",
+        "transformator:delete",
         "folder:describe",
         "folder:audit",
     }

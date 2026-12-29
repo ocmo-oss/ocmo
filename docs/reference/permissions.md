@@ -73,6 +73,18 @@ Every operation string used in `_permissions` policies, global permission rules,
 | `lock:write` | Create or update a lock |
 | `lock:delete` | Remove a lock |
 
+## Transformator operations
+
+The policy resource is the transformator name.
+
+| Operation | Description |
+|-----------|-------------|
+| `transformator:read` | List and view transformators, including code |
+| `transformator:write` | Create or update simple and global transformators; run **Test** on unsaved code |
+| `transformator:delete` | Delete a transformator |
+
+Using a simple transformator from `_ocmo.transformators` needs no transformator permission.
+
 ## Notes
 
 - Resolvers have **implicit** `config:resolve` and `secret:resolve` within their `access_scope`. No `_permissions` entry needed.

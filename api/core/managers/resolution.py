@@ -551,6 +551,8 @@ class ResolutionManager:
             no_creds=self.no_creds,
             content_version=content_version,
             extend_fingerprint=extend_fingerprint,
+            transformators_revision=self.namespace.transformators_revision,
+            transformators_enabled=self.namespace.transformators_enabled,
         )
         art_entry = ResolveCacheManager.get(art_key)
         if art_entry is not None and ResolveCacheManager.is_valid(art_entry, self.namespace):
@@ -571,6 +573,8 @@ class ResolutionManager:
             no_creds=self.no_creds,
             content_version=content_version,
             extend_fingerprint=extend_fingerprint,
+            transformators_revision=self.namespace.transformators_revision,
+            transformators_enabled=self.namespace.transformators_enabled,
         )
         res_entry = ResolveCacheManager.get(res_key)
         if res_entry is not None and ResolveCacheManager.participants_valid(res_entry, self.namespace):

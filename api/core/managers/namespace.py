@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import F
 from django.db.utils import IntegrityError
 
 from ..constants.audit_operations import (
@@ -109,6 +110,10 @@ class NamespaceManager:
         if self.ns is None:
             raise Namespace.DoesNotExist(f"Namespace '{self.ns_name}' not found")
         invalidate_webhooks = "webhooks_tag" in payload.model_fields_set
+        bump_transformator_revision = (
+            "transformators_enabled" in payload.model_fields_set
+            and payload.transformators_enabled != self.ns.transformators_enabled
+        )
         for field in payload.model_fields_set:
             if field in _NAMESPACE_TAG_FIELD_TO_CONFIG_PATH:
                 self._validate_config_tag_exists(field, getattr(payload, field))
@@ -120,6 +125,11 @@ class NamespaceManager:
             raise NamespaceConflict("Namespace with this name already exists")
         if invalidate_webhooks:
             WebhookManager.invalidate(self.ns.id)
+        if bump_transformator_revision:
+            Namespace.objects.filter(pk=self.ns.pk).update(transformators_revision=F("transformators_revision") + 1)
+            self.ns.transformators_revision = (
+                Namespace.objects.filter(pk=self.ns.pk).values_list("transformators_revision", flat=True).get()
+            )
         return self.ns
 
     @audit("namespace", object_id_attr="ns_name", operation=OP_DELETE_NAMESPACE)

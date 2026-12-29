@@ -108,6 +108,7 @@ export interface Namespace {
   change_requests_auto_reject_on_new_version: boolean;
   change_requests_max_open_per_user_per_resource: number;
   change_requests_reset_approvals_on_change: boolean;
+  transformators_enabled: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -127,6 +128,7 @@ export interface NamespacePatch {
   change_requests_auto_reject_on_new_version?: boolean;
   change_requests_max_open_per_user_per_resource?: number;
   change_requests_reset_approvals_on_change?: boolean;
+  transformators_enabled?: boolean;
 }
 
 export type ChangeRequestStatus = "open" | "rejected" | "withdrawn" | "applied";
@@ -548,6 +550,9 @@ export interface Task {
   ended_at?: string | null;
   error_summary?: string | null;
   origin?: string | null;
+  config_path?: string | null;
+  transformators?: string[] | null;
+  display_name?: string | null;
 }
 
 export interface TaskDetail extends Task {
@@ -570,8 +575,59 @@ export interface TaskStatusTotals {
   failed: number;
 }
 
+export interface TaskRetentionInfo {
+  default_result_ttl_seconds: number;
+  default_failure_ttl_seconds: number;
+  transformator_result_ttl_seconds: number;
+  scan_limit_per_registry: number;
+  housekeeping_schedule: string;
+}
+
 export interface TaskStatsResponse {
   totals: TaskStatusTotals;
   task_types: string[];
   namespaces: string[];
+  retention: TaskRetentionInfo;
+}
+
+export type TransformatorType = "simple" | "global";
+
+export interface TransformatorSummary {
+  name: string;
+  type: TransformatorType;
+  description: string;
+  revision: number;
+  updated_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Transformator extends TransformatorSummary {
+  code: string;
+}
+
+export interface TransformatorsList {
+  transformators: TransformatorSummary[];
+  count: number;
+}
+
+export interface TransformatorPayload {
+  type: TransformatorType;
+  description: string;
+  code: string;
+}
+
+export interface TransformatorTestPayload {
+  code: string;
+  config: string;
+  context: string;
+}
+
+export interface TransformatorTestResult {
+  ok: boolean;
+  result: string | null;
+  error: string | null;
+  line: number | null;
+  output: string;
+  output_truncated: boolean;
 }

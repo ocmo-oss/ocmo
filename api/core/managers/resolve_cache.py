@@ -119,7 +119,7 @@ logger = logging.getLogger(__name__)
 
 _CACHE_ALIAS = "resolve"
 # Bump when resolve semantics change so stale cache entries are not reused.
-RESOLVE_CACHE_SCHEMA_VERSION = 4
+RESOLVE_CACHE_SCHEMA_VERSION = 6
 
 
 def extend_cache_fingerprint(metadata) -> str:
@@ -160,6 +160,8 @@ def _make_resolution_key(
     no_creds: bool = False,
     content_version: int | None = None,
     extend_fingerprint: str = "",
+    transformators_revision: int = 0,
+    transformators_enabled: bool = False,
 ) -> str:
     parts = {
         "ns": namespace_name,
@@ -167,6 +169,8 @@ def _make_resolution_key(
         "v": version,
         "cv": content_version,
         "ext": extend_fingerprint,
+        "tr": transformators_revision,
+        "te": bool(transformators_enabled),
         "csv": RESOLVE_CACHE_SCHEMA_VERSION,
         "params": sorted((dynamic_params or {}).items()),
         "no_creds": bool(no_creds),
@@ -185,6 +189,8 @@ def _make_artifact_key(
     no_creds: bool = False,
     content_version: int | None = None,
     extend_fingerprint: str = "",
+    transformators_revision: int = 0,
+    transformators_enabled: bool = False,
 ) -> str:
     parts = {
         "ns": namespace_name,
@@ -192,6 +198,8 @@ def _make_artifact_key(
         "v": version,
         "cv": content_version,
         "ext": extend_fingerprint,
+        "tr": transformators_revision,
+        "te": bool(transformators_enabled),
         "csv": RESOLVE_CACHE_SCHEMA_VERSION,
         "fmt": cast_format or "",
         "opts": sorted((cast_options or {}).items()),
@@ -256,6 +264,8 @@ class ResolveCacheManager:
         no_creds: bool = False,
         content_version: int | None = None,
         extend_fingerprint: str = "",
+        transformators_revision: int = 0,
+        transformators_enabled: bool = False,
     ) -> str:
         """Layer 1 key: cast-independent."""
         return _make_resolution_key(
@@ -266,6 +276,8 @@ class ResolveCacheManager:
             no_creds=no_creds,
             content_version=content_version,
             extend_fingerprint=extend_fingerprint,
+            transformators_revision=transformators_revision,
+            transformators_enabled=transformators_enabled,
         )
 
     @staticmethod
@@ -280,6 +292,8 @@ class ResolveCacheManager:
         no_creds: bool = False,
         content_version: int | None = None,
         extend_fingerprint: str = "",
+        transformators_revision: int = 0,
+        transformators_enabled: bool = False,
     ) -> str:
         """Layer 2 key: includes cast format + options."""
         return _make_artifact_key(
@@ -292,6 +306,8 @@ class ResolveCacheManager:
             no_creds=no_creds,
             content_version=content_version,
             extend_fingerprint=extend_fingerprint,
+            transformators_revision=transformators_revision,
+            transformators_enabled=transformators_enabled,
         )
 
     # ------------------------------------------------------------------

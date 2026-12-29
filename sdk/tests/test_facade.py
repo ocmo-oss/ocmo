@@ -1,5 +1,7 @@
 """Tests for generated-operation facade on OcmoClient / NamespaceView."""
 
+import json
+
 import httpx
 import pytest
 
@@ -68,6 +70,27 @@ def test_facade_maps_error_schema_to_sdk_error(respx_mock):
     client = OcmoClient(config=_config())
     with pytest.raises(OcmoNotFoundError, match="not found"):
         client.ns("prod").get_item("missing")
+    client.close()
+
+
+def test_create_transformator_sends_wire_field_names(respx_mock):
+    route = respx_mock.post(f"{_SERVER}/api/v1/ns/prod/~transformator/fix").mock(
+        return_value=httpx.Response(
+            201,
+            json={
+                "name": "fix",
+                "type": "global",
+                "code": "return config",
+                "revision": 1,
+                "created_at": "2026-01-01T00:00:00Z",
+                "updated_at": "2026-01-01T00:00:00Z",
+            },
+        )
+    )
+    client = OcmoClient(config=_config())
+    created = client.ns("prod").create_transformator("fix", code="return config", type_="global")
+    assert json.loads(route.calls.last.request.content) == {"code": "return config", "type": "global"}
+    assert created.code == "return config"
     client.close()
 
 

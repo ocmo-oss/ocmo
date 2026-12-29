@@ -18,7 +18,7 @@ class TaskSchema:
     """
     Attributes:
         id (str): Task id
-        task_type (str): Category (Webhook, Transformer, System, …)
+        task_type (str): Category (Webhook, Transformator, System, …)
         status (TaskSchemaStatus):
         namespace (None | str | Unset): Namespace context when known
         enqueued_at (datetime.datetime | None | Unset):
@@ -26,6 +26,9 @@ class TaskSchema:
         ended_at (datetime.datetime | None | Unset):
         error_summary (None | str | Unset): Short failure message when status is failed
         origin (None | str | Unset): Worker origin metadata when set
+        config_path (None | str | Unset): Config path for transformator sandbox jobs
+        transformators (list[str] | None | Unset): Transformator names run in this sandbox job
+        display_name (None | str | Unset): Webhook entry id, transformator name(s), or registered system task name
     """
 
     id: str
@@ -37,6 +40,9 @@ class TaskSchema:
     ended_at: datetime.datetime | None | Unset = UNSET
     error_summary: None | str | Unset = UNSET
     origin: None | str | Unset = UNSET
+    config_path: None | str | Unset = UNSET
+    transformators: list[str] | None | Unset = UNSET
+    display_name: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -88,6 +94,27 @@ class TaskSchema:
         else:
             origin = self.origin
 
+        config_path: None | str | Unset
+        if isinstance(self.config_path, Unset):
+            config_path = UNSET
+        else:
+            config_path = self.config_path
+
+        transformators: list[str] | None | Unset
+        if isinstance(self.transformators, Unset):
+            transformators = UNSET
+        elif isinstance(self.transformators, list):
+            transformators = self.transformators
+
+        else:
+            transformators = self.transformators
+
+        display_name: None | str | Unset
+        if isinstance(self.display_name, Unset):
+            display_name = UNSET
+        else:
+            display_name = self.display_name
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -109,6 +136,12 @@ class TaskSchema:
             field_dict["error_summary"] = error_summary
         if origin is not UNSET:
             field_dict["origin"] = origin
+        if config_path is not UNSET:
+            field_dict["config_path"] = config_path
+        if transformators is not UNSET:
+            field_dict["transformators"] = transformators
+        if display_name is not UNSET:
+            field_dict["display_name"] = display_name
 
         return field_dict
 
@@ -199,6 +232,41 @@ class TaskSchema:
 
         origin = _parse_origin(d.pop("origin", UNSET))
 
+        def _parse_config_path(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        config_path = _parse_config_path(d.pop("config_path", UNSET))
+
+        def _parse_transformators(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                transformators_type_0 = cast(list[str], data)
+
+                return transformators_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        transformators = _parse_transformators(d.pop("transformators", UNSET))
+
+        def _parse_display_name(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        display_name = _parse_display_name(d.pop("display_name", UNSET))
+
         task_schema = cls(
             id=id,
             task_type=task_type,
@@ -209,6 +277,9 @@ class TaskSchema:
             ended_at=ended_at,
             error_summary=error_summary,
             origin=origin,
+            config_path=config_path,
+            transformators=transformators,
+            display_name=display_name,
         )
 
         task_schema.additional_properties = d

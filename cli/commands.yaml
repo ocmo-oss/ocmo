@@ -239,6 +239,30 @@ operations:
     resource: lock
     confirm: destructive
     scope: namespace
+  list_transformators:
+    action: get
+    resource: transformator
+    scope: namespace
+  get_transformator:
+    action: get
+    resource: transformator
+    scope: namespace
+  create_transformator:
+    action: create
+    resource: transformator
+    scope: namespace
+  replace_transformator:
+    action: update
+    resource: transformator
+    scope: namespace
+  delete_transformator:
+    action: delete
+    resource: transformator
+    confirm: destructive
+    scope: namespace
+  test_transformator:
+    skip: Dry run of unsaved transformator code for the web UI editor; not exposed in the SDK or CLI.
+    scope: namespace
   propagate_config:
     action: propagate
     resource: config

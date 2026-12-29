@@ -172,3 +172,10 @@ properties:
 
         # Idempotent: packaged content already applied.
         self.assertEqual(sync_permissions_webhooks_schema_configs(ns), [])
+
+    def test_sync_creates_missing_schema(self):
+        ns = Namespace.objects.create(name="no-special-configs")
+
+        updated = sync_permissions_webhooks_schema_configs(ns)
+
+        self.assertEqual(updated, ["_permissions.schema", "_webhooks.schema"])

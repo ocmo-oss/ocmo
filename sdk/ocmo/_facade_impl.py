@@ -66,6 +66,11 @@ import ocmo._generated.api.system.health as _op_health
 import ocmo._generated.api.system.version as _op_version
 import ocmo._generated.api.template.create_template as _op_create_template
 import ocmo._generated.api.template.update_template as _op_update_template
+import ocmo._generated.api.transformator.create_transformator as _op_create_transformator
+import ocmo._generated.api.transformator.delete_transformator as _op_delete_transformator
+import ocmo._generated.api.transformator.get_transformator as _op_get_transformator
+import ocmo._generated.api.transformator.list_transformators as _op_list_transformators
+import ocmo._generated.api.transformator.replace_transformator as _op_replace_transformator
 import ocmo._generated.api.tree.copy_item as _op_copy_item
 import ocmo._generated.api.tree.delete_item as _op_delete_item
 import ocmo._generated.api.tree.describe_item as _op_describe_item
@@ -246,13 +251,13 @@ class _ClientFacadeMixin:
             client=self._api,
         )
 
-    def update_namespace(self, namespace: Any, *, name: Any = UNSET, description: Any = UNSET, permissions_tag: Any = UNSET, webhooks_tag: Any = UNSET, git_sync_tag: Any = UNSET, change_requests_enabled: Any = UNSET, change_requests_required_approvals: Any = UNSET, change_requests_auto_reject_on_new_version: Any = UNSET, change_requests_max_open_per_user_per_resource: Any = UNSET, change_requests_reset_approvals_on_change: Any = UNSET, body: Any = UNSET):
+    def update_namespace(self, namespace: Any, *, name: Any = UNSET, description: Any = UNSET, permissions_tag: Any = UNSET, webhooks_tag: Any = UNSET, git_sync_tag: Any = UNSET, change_requests_enabled: Any = UNSET, change_requests_required_approvals: Any = UNSET, change_requests_auto_reject_on_new_version: Any = UNSET, change_requests_max_open_per_user_per_resource: Any = UNSET, change_requests_reset_approvals_on_change: Any = UNSET, transformators_enabled: Any = UNSET, body: Any = UNSET):
         """OpenAPI operation ``update_namespace``."""
 
         return execute_sync(
             "update_namespace",
             _op_update_namespace.sync_detailed,
-            namespace, name=name, description=description, permissions_tag=permissions_tag, webhooks_tag=webhooks_tag, git_sync_tag=git_sync_tag, change_requests_enabled=change_requests_enabled, change_requests_required_approvals=change_requests_required_approvals, change_requests_auto_reject_on_new_version=change_requests_auto_reject_on_new_version, change_requests_max_open_per_user_per_resource=change_requests_max_open_per_user_per_resource, change_requests_reset_approvals_on_change=change_requests_reset_approvals_on_change, body=body,
+            namespace, name=name, description=description, permissions_tag=permissions_tag, webhooks_tag=webhooks_tag, git_sync_tag=git_sync_tag, change_requests_enabled=change_requests_enabled, change_requests_required_approvals=change_requests_required_approvals, change_requests_auto_reject_on_new_version=change_requests_auto_reject_on_new_version, change_requests_max_open_per_user_per_resource=change_requests_max_open_per_user_per_resource, change_requests_reset_approvals_on_change=change_requests_reset_approvals_on_change, transformators_enabled=transformators_enabled, body=body,
             client=self._api,
         )
 
@@ -443,13 +448,13 @@ class _AsyncClientFacadeMixin:
             client=self._api,
         )
 
-    async def update_namespace(self, namespace: Any, *, name: Any = UNSET, description: Any = UNSET, permissions_tag: Any = UNSET, webhooks_tag: Any = UNSET, git_sync_tag: Any = UNSET, change_requests_enabled: Any = UNSET, change_requests_required_approvals: Any = UNSET, change_requests_auto_reject_on_new_version: Any = UNSET, change_requests_max_open_per_user_per_resource: Any = UNSET, change_requests_reset_approvals_on_change: Any = UNSET, body: Any = UNSET):
+    async def update_namespace(self, namespace: Any, *, name: Any = UNSET, description: Any = UNSET, permissions_tag: Any = UNSET, webhooks_tag: Any = UNSET, git_sync_tag: Any = UNSET, change_requests_enabled: Any = UNSET, change_requests_required_approvals: Any = UNSET, change_requests_auto_reject_on_new_version: Any = UNSET, change_requests_max_open_per_user_per_resource: Any = UNSET, change_requests_reset_approvals_on_change: Any = UNSET, transformators_enabled: Any = UNSET, body: Any = UNSET):
         """OpenAPI operation ``update_namespace``."""
 
         return await execute_async(
             "update_namespace",
             _op_update_namespace.asyncio_detailed,
-            namespace, name=name, description=description, permissions_tag=permissions_tag, webhooks_tag=webhooks_tag, git_sync_tag=git_sync_tag, change_requests_enabled=change_requests_enabled, change_requests_required_approvals=change_requests_required_approvals, change_requests_auto_reject_on_new_version=change_requests_auto_reject_on_new_version, change_requests_max_open_per_user_per_resource=change_requests_max_open_per_user_per_resource, change_requests_reset_approvals_on_change=change_requests_reset_approvals_on_change, body=body,
+            namespace, name=name, description=description, permissions_tag=permissions_tag, webhooks_tag=webhooks_tag, git_sync_tag=git_sync_tag, change_requests_enabled=change_requests_enabled, change_requests_required_approvals=change_requests_required_approvals, change_requests_auto_reject_on_new_version=change_requests_auto_reject_on_new_version, change_requests_max_open_per_user_per_resource=change_requests_max_open_per_user_per_resource, change_requests_reset_approvals_on_change=change_requests_reset_approvals_on_change, transformators_enabled=transformators_enabled, body=body,
             client=self._api,
         )
 
@@ -574,6 +579,16 @@ class _NamespaceFacadeMixin:
             client=self._api,
         )
 
+    def create_transformator(self, name: Any, *, code: Any = UNSET, type_: Any = UNSET, description: Any = UNSET, body: Any = UNSET):
+        """OpenAPI operation ``create_transformator``."""
+
+        return execute_sync(
+            "create_transformator",
+            _op_create_transformator.sync_detailed,
+            self._namespace, name, code=code, type_=type_, description=description, body=body,
+            client=self._api,
+        )
+
     def delete_change_request_comment(self, path: Any, comment_id: Any, *, number: Any = UNSET):
         """OpenAPI operation ``delete_change_request_comment``."""
 
@@ -601,6 +616,16 @@ class _NamespaceFacadeMixin:
             "delete_lock",
             _op_delete_lock.sync_detailed,
             self._namespace, path,
+            client=self._api,
+        )
+
+    def delete_transformator(self, name: Any):
+        """OpenAPI operation ``delete_transformator``."""
+
+        return execute_sync(
+            "delete_transformator",
+            _op_delete_transformator.sync_detailed,
+            self._namespace, name,
             client=self._api,
         )
 
@@ -704,6 +729,16 @@ class _NamespaceFacadeMixin:
             client=self._api,
         )
 
+    def get_transformator(self, name: Any):
+        """OpenAPI operation ``get_transformator``."""
+
+        return execute_sync(
+            "get_transformator",
+            _op_get_transformator.sync_detailed,
+            self._namespace, name,
+            client=self._api,
+        )
+
     def list_change_request_comments(self, path: Any, *, number: Any = UNSET, limit: Any = UNSET, offset: Any = UNSET):
         """OpenAPI operation ``list_change_request_comments``."""
 
@@ -751,6 +786,16 @@ class _NamespaceFacadeMixin:
             "list_namespace_audit",
             _op_list_namespace_audit.sync_detailed,
             self._namespace, auth_id=auth_id, auth_email=auth_email, auth_type=auth_type, object_type=object_type, object_id=object_id, http_method=http_method, api_endpoint=api_endpoint, permission_ok=permission_ok, resolve_type=resolve_type, from_cache=from_cache, event_kind=event_kind, category=category, parent_event_id=parent_event_id, client_ip=client_ip, user_agent=user_agent, token_number=token_number, object_version=object_version, operation=operation, subresource_type=subresource_type, subresource=subresource, event_id=event_id, error=error, search=search, from_=from_, to=to, limit=limit, offset=offset,
+            client=self._api,
+        )
+
+    def list_transformators(self, *, limit: Any = UNSET, offset: Any = UNSET):
+        """OpenAPI operation ``list_transformators``."""
+
+        return execute_sync(
+            "list_transformators",
+            _op_list_transformators.sync_detailed,
+            self._namespace, limit=limit, offset=offset,
             client=self._api,
         )
 
@@ -841,6 +886,16 @@ class _NamespaceFacadeMixin:
             "replace_lock",
             _op_replace_lock.sync_detailed,
             self._namespace, path, reason=reason, expires_at=expires_at, body=body,
+            client=self._api,
+        )
+
+    def replace_transformator(self, name: Any, *, code: Any = UNSET, type_: Any = UNSET, description: Any = UNSET, body: Any = UNSET):
+        """OpenAPI operation ``replace_transformator``."""
+
+        return execute_sync(
+            "replace_transformator",
+            _op_replace_transformator.sync_detailed,
+            self._namespace, name, code=code, type_=type_, description=description, body=body,
             client=self._api,
         )
 
@@ -1086,6 +1141,16 @@ class _AsyncNamespaceFacadeMixin:
             client=self._api,
         )
 
+    async def create_transformator(self, name: Any, *, code: Any = UNSET, type_: Any = UNSET, description: Any = UNSET, body: Any = UNSET):
+        """OpenAPI operation ``create_transformator``."""
+
+        return await execute_async(
+            "create_transformator",
+            _op_create_transformator.asyncio_detailed,
+            self._namespace, name, code=code, type_=type_, description=description, body=body,
+            client=self._api,
+        )
+
     async def delete_change_request_comment(self, path: Any, comment_id: Any, *, number: Any = UNSET):
         """OpenAPI operation ``delete_change_request_comment``."""
 
@@ -1113,6 +1178,16 @@ class _AsyncNamespaceFacadeMixin:
             "delete_lock",
             _op_delete_lock.asyncio_detailed,
             self._namespace, path,
+            client=self._api,
+        )
+
+    async def delete_transformator(self, name: Any):
+        """OpenAPI operation ``delete_transformator``."""
+
+        return await execute_async(
+            "delete_transformator",
+            _op_delete_transformator.asyncio_detailed,
+            self._namespace, name,
             client=self._api,
         )
 
@@ -1216,6 +1291,16 @@ class _AsyncNamespaceFacadeMixin:
             client=self._api,
         )
 
+    async def get_transformator(self, name: Any):
+        """OpenAPI operation ``get_transformator``."""
+
+        return await execute_async(
+            "get_transformator",
+            _op_get_transformator.asyncio_detailed,
+            self._namespace, name,
+            client=self._api,
+        )
+
     async def list_change_request_comments(self, path: Any, *, number: Any = UNSET, limit: Any = UNSET, offset: Any = UNSET):
         """OpenAPI operation ``list_change_request_comments``."""
 
@@ -1263,6 +1348,16 @@ class _AsyncNamespaceFacadeMixin:
             "list_namespace_audit",
             _op_list_namespace_audit.asyncio_detailed,
             self._namespace, auth_id=auth_id, auth_email=auth_email, auth_type=auth_type, object_type=object_type, object_id=object_id, http_method=http_method, api_endpoint=api_endpoint, permission_ok=permission_ok, resolve_type=resolve_type, from_cache=from_cache, event_kind=event_kind, category=category, parent_event_id=parent_event_id, client_ip=client_ip, user_agent=user_agent, token_number=token_number, object_version=object_version, operation=operation, subresource_type=subresource_type, subresource=subresource, event_id=event_id, error=error, search=search, from_=from_, to=to, limit=limit, offset=offset,
+            client=self._api,
+        )
+
+    async def list_transformators(self, *, limit: Any = UNSET, offset: Any = UNSET):
+        """OpenAPI operation ``list_transformators``."""
+
+        return await execute_async(
+            "list_transformators",
+            _op_list_transformators.asyncio_detailed,
+            self._namespace, limit=limit, offset=offset,
             client=self._api,
         )
 
@@ -1353,6 +1448,16 @@ class _AsyncNamespaceFacadeMixin:
             "replace_lock",
             _op_replace_lock.asyncio_detailed,
             self._namespace, path, reason=reason, expires_at=expires_at, body=body,
+            client=self._api,
+        )
+
+    async def replace_transformator(self, name: Any, *, code: Any = UNSET, type_: Any = UNSET, description: Any = UNSET, body: Any = UNSET):
+        """OpenAPI operation ``replace_transformator``."""
+
+        return await execute_async(
+            "replace_transformator",
+            _op_replace_transformator.asyncio_detailed,
+            self._namespace, name, code=code, type_=type_, description=description, body=body,
             client=self._api,
         )
 

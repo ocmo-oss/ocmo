@@ -97,6 +97,14 @@ CREATE_LOCK = "create_lock"
 REPLACE_LOCK = "replace_lock"
 DELETE_LOCK = "delete_lock"
 
+# Transformators
+LIST_TRANSFORMATORS = "list_transformators"
+GET_TRANSFORMATOR = "get_transformator"
+CREATE_TRANSFORMATOR = "create_transformator"
+REPLACE_TRANSFORMATOR = "replace_transformator"
+DELETE_TRANSFORMATOR = "delete_transformator"
+TEST_TRANSFORMATOR = "test_transformator"
+
 # Propagation
 PROPAGATE_CONFIG = "propagate_config"
 
@@ -181,6 +189,12 @@ ALL: frozenset[str] = frozenset(
         CREATE_LOCK,
         REPLACE_LOCK,
         DELETE_LOCK,
+        LIST_TRANSFORMATORS,
+        GET_TRANSFORMATOR,
+        CREATE_TRANSFORMATOR,
+        REPLACE_TRANSFORMATOR,
+        DELETE_TRANSFORMATOR,
+        TEST_TRANSFORMATOR,
         PROPAGATE_CONFIG,
         LIST_CHANGE_REQUESTS,
         CREATE_CHANGE_REQUEST,

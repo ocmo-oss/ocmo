@@ -33,7 +33,7 @@ export function NamespaceConfigTagField({
   return (
     <div className="space-y-1">
       <div>
-        <p className="text-sm font-medium leading-tight text-gray-700 dark:text-gray-300">
+        <p className="text-xs font-medium leading-tight text-gray-600 dark:text-gray-400">
           {label}
         </p>
         {description && (

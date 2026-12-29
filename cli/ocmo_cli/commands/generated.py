@@ -136,6 +136,7 @@ _RESOURCE_HELP: dict[str, str] = {
     "folder": "A folder in the tree.",
     "version": "Version history for an item.",
     "lock": "An active edit lock.",
+    "transformator": "A Python function that changes or rejects config data during resolve.",
     "audit": "Audit log events.",
     "globalpermission": "A global permission rule.",
     "cast": "Available resolve cast formats.",
@@ -174,6 +175,18 @@ _ACTION_RESOURCE_HELP: dict[tuple[str, str], str] = {
     ("create", "lock"): ("Create a lock. ADDRESS is the tree path; use --reason and optionally --expires-at."),
     ("update", "lock"): ("Update a lock. ADDRESS is the tree path; use --reason and optionally --expires-at."),
     ("delete", "lock"): "Remove a lock. ADDRESS is the tree path.",
+    ("get", "transformator"): (
+        "List transformators or show one. ADDRESS is the name (omit to list all). "
+        "Use --field code to print the Python body."
+    ),
+    ("create", "transformator"): (
+        "Create a transformator. ADDRESS is the name; -f holds the body of transform(config, context). "
+        "A global one takes effect on every resolve in the namespace immediately."
+    ),
+    ("update", "transformator"): (
+        "Replace a transformator's code. ADDRESS is the name; --type and --description are kept when omitted."
+    ),
+    ("delete", "transformator"): "Delete a transformator. ADDRESS is the name.",
     ("get", "globalpermission"): (
         "List global permission rules or show one. "
         "ADDRESS is the rule id (user-defined id or UUID; omit to list all)."
@@ -456,8 +469,9 @@ def _build_resource_command(action: str, resource: str, op_ids: list[str], confi
         )(resource_cmd)
     if is_mutating:
         if supports_file_body:
+            body_kind = "Python function body" if resource == "transformator" else "YAML/JSON body"
             resource_cmd = click.option(
-                "-f", "--file", "file_path", default=None, help="YAML/JSON body from file ('-' for stdin)."
+                "-f", "--file", "file_path", default=None, help=f"{body_kind} from file ('-' for stdin)."
             )(resource_cmd)
         if confirm_mode == "destructive":
             resource_cmd = click.option("--yes", "-y", is_flag=True, default=False, help="Skip confirmation prompts.")(
@@ -646,7 +660,7 @@ def _execute_generated(
             except ValueError as exc:
                 print(f"Error: {format_usage_error(exc)}", file=sys.stderr)
                 raise SystemExit(USAGE_ERROR)
-            if action == "create" or op_id == "replace_lock":
+            if action == "create" or op_id in ("replace_lock", "replace_transformator"):
                 validate_create_request(op_id, address=path, payload=body_payload)
             content = None
             merged_extra = {}

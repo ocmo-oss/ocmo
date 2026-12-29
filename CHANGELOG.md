@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from `1.0.0` onward.
 Before `1.0.0`, minor releases may include breaking API or behavior changes.
 
+## [0.11.0]
+
+### Added
+
+- **[feat] API:** Transformators: per-namespace Python functions that change or validate config data during resolve, after extend and before render. Simple ones are listed in `_ocmo.transformators` (limit `OCMO_MAX_CONFIG_TRANSFORMATORS`, default 3); global ones run on every resolve in the namespace. Code is validated on save and executed in the WASI sandbox (issue #51).
+- **[feat] API:** `~transformator/` endpoints, `transformator:read`, `transformator:write` and `transformator:delete` policy actions, audit operations.
+- **[feat] Frontend:** **Transformators** area with list and Python editor; name completion for `_ocmo.transformators`.
+- **[feat] API / Frontend:** **Test** button in the transformator editor: runs unsaved code on dummy config and context and shows the result and `print()` output (`~transformator/{name}/~test/`, needs `transformator:write`; not exposed in the SDK or CLI).
+- **[feat] API:** Transformators can use `print()` for debugging (discarded during resolve) and the path-string subset of `os` / `os.path`.
+- **[feat] SDK / CLI:** Manage transformators (`ocmo create|get|update|delete transformator`).
+- **[feat] API / Frontend:** Transformators are opt-in per namespace (`transformators_enabled`); enable in **Namespace settings** like change requests.
+
+### Fixed
+
+- **[fix] API:** Resolve no longer runs or serves cached transformator output when transformators are disabled for the namespace.
+- **[fix] API:** Canceling a running transformator job no longer SIGKILLs the worker; started sandbox jobs cannot be canceled and end at the sandbox timeout.
+- **[fix] API:** Global task stats count logical transformator failures as failed, matching the task list.
+- **[fix] Frontend:** Transformator pages explain when the feature is disabled instead of a generic not-found state; the activity bar shows Transformators for read or write.
+
+### Changed
+
+- **[feat] API:** Existing policies that grant `*:*` or `*:write` on `**` now also grant `transformator:write`, including for global transformators. Review them before upgrading.
+- **[feat] API:** Resolving a config that uses transformators needs the task broker and a worker on the `sandbox` queue; `sandbox` jobs run in the worker process without forking.
+- **[chore] API:** The resolve cache key format changed, so entries cached by earlier versions are not reused.
+
+### Fixed
+
+- **[fix] API:** Syncing built-in schemas during migration no longer fails on a namespace that lacks `_permissions.schema`; the schema is created.
+
 ## [0.10.0]
 
 ### Added

@@ -6,6 +6,7 @@ export interface TaskListParams {
   task_type?: string;
   namespace?: string;
   id?: string;
+  name?: string;
   enqueued_from?: string;
   enqueued_to?: string;
   page?: number;
@@ -22,8 +23,11 @@ export const tasksApi = {
     });
   },
 
-  stats(signal?: AbortSignal) {
-    return api.get<TaskStatsResponse>("/tasks/~stats/", { signal });
+  stats(namespace?: string, signal?: AbortSignal) {
+    return api.get<TaskStatsResponse>("/tasks/~stats/", {
+      params: namespace ? { namespace } : undefined,
+      signal,
+    });
   },
 
   get(taskId: string, signal?: AbortSignal) {

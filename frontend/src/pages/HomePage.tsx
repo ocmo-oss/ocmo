@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, ClipboardList, Shield, ListTodo } from "lucide-react";
+import { Plus } from "lucide-react";
 import { formatUserDateTimeRelative } from "../lib/datetime";
 import { namespacesApi } from "../api/namespaces";
 import { useAuth } from "../auth/useAuth";
@@ -16,6 +16,7 @@ import type { Namespace } from "../api/types";
 import { DefaultNamespaceToggle } from "../components/home/DefaultNamespaceToggle";
 import { useDefaultNamespace } from "../store/defaultNamespace";
 import { NamespaceRowActions } from "../components/home/NamespaceRowActions";
+import { PlatformAdminMenu } from "../components/home/PlatformAdminMenu";
 import { useCanCreateNamespace } from "../hooks/useCanCreateNamespace";
 
 function CreateNamespaceModal({
@@ -152,7 +153,6 @@ function DeleteNamespaceModal({
 }
 
 export function HomePage() {
-  const navigate = useNavigate();
   const { isGlobalAdmin } = useAuth();
   const { canCreate: canCreateNamespace, isLoading: createPermLoading } =
     useCanCreateNamespace();
@@ -183,8 +183,8 @@ export function HomePage() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-8">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
             Namespaces
           </h1>
@@ -192,43 +192,17 @@ export function HomePage() {
             Select a namespace to start managing configs
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {isGlobalAdmin && (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/audit")}
-              >
-                <ClipboardList className="h-4 w-4" />
-                Global audit
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/permissions/global")}
-              >
-                <Shield className="h-4 w-4" />
-                Global permissions
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate("/tasks")}
-              >
-                <ListTodo className="h-4 w-4" />
-                Background tasks
-              </Button>
-            </>
-          )}
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          {isGlobalAdmin && <PlatformAdminMenu />}
           {!createPermLoading && canCreateNamespace && (
             <Button
               variant="primary"
               size="sm"
+              className="whitespace-nowrap"
               onClick={() => setCreateOpen(true)}
             >
-              <Plus className="h-4 w-4" />
-              New namespace
+              <Plus className="h-4 w-4 shrink-0" aria-hidden />
+              Namespace
             </Button>
           )}
         </div>

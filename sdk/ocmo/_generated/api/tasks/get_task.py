@@ -71,7 +71,7 @@ def sync_detailed(
 ) -> Response[ErrorSchema | TaskDetailSchema]:
     """Get Task
 
-     Get one background task (global administrator only).
+     Get one background task (global administrator, or ``namespace:write`` on the job's namespace).
 
     Args:
         task_id (str):
@@ -102,7 +102,7 @@ def sync(
 ) -> ErrorSchema | TaskDetailSchema | None:
     """Get Task
 
-     Get one background task (global administrator only).
+     Get one background task (global administrator, or ``namespace:write`` on the job's namespace).
 
     Args:
         task_id (str):
@@ -128,7 +128,7 @@ async def asyncio_detailed(
 ) -> Response[ErrorSchema | TaskDetailSchema]:
     """Get Task
 
-     Get one background task (global administrator only).
+     Get one background task (global administrator, or ``namespace:write`` on the job's namespace).
 
     Args:
         task_id (str):
@@ -157,7 +157,7 @@ async def asyncio(
 ) -> ErrorSchema | TaskDetailSchema | None:
     """Get Task
 
-     Get one background task (global administrator only).
+     Get one background task (global administrator, or ``namespace:write`` on the job's namespace).
 
     Args:
         task_id (str):
